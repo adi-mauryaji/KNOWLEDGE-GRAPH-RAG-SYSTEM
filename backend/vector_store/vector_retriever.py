@@ -15,7 +15,7 @@ class VectorRetriever:
         self,
         query: str,
         top_k: int = 5,
-        doc_ids: list[str] = None,
+        doc_ids: list[str] | None = None,
         min_score: float = 0.5 ) -> list[RetrievedChunk]:
 
         """ Embed the query, search Qudrant, return typed results"""
