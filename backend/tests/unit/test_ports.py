@@ -22,12 +22,15 @@ from models.document import DocumentMetadata, RetrievedChunk
 from models.graph import Entity, ExtractionResult, Relationship
 from retrieval.hybrid_retriever import HybridRetriever
 from retrieval.reranker import SimpleReranker
-from services import ingestion_service
+from db.document_repository import PostgresDocumentRepository
+from fakes import InMemoryDocumentRepository
 from services.chat_service import ChatService
 from services.ingestion_service import IngestionService
 from vector_store.vector_retriever import VectorRetriever
 
 ADAPTERS = [
+    (ports.DocumentRepository, PostgresDocumentRepository),
+    (ports.DocumentRepository, InMemoryDocumentRepository),
     (ports.LLMGateway, OpenAILLM), (ports.LLMGateway, GeminiLLM),
     (ports.Embedder, BGEEmbedder), (ports.Embedder, OpenAIEmbedder), (ports.Embedder, GeminiEmbedder),
     (ports.Parser, PDFLoader), (ports.Extractor, EntityExtractor),
@@ -168,56 +171,79 @@ class FakeExtractor:
         )
 
 
-def make_ingestion(tmp_path, vector=None, graph=None, skip_extraction=False):
+def make_ingestion(tmp_path, vector=None, graph=None, repository=None, parser=None, skip_extraction=False):
     return IngestionService(
-        parser=FakeParser(),
+        parser=parser or FakeParser(),
         chunker=Chunker(strategy=ChunkingStrategy("recursive"), chunk_size=512, chunk_overlap=50),
         vector_index=vector or FakeVectorIndex(),
         extractor=FakeExtractor(),
         graph_writer=graph or MagicMock(),
+        repository=repository or InMemoryDocumentRepository(),
         upload_dir=str(tmp_path),
         skip_extraction=skip_extraction,
     )
 
 
-@pytest.fixture
-def document_store(monkeypatch):
-    store = {}
-    monkeypatch.setattr(ingestion_service, "_document_store", store)
-    return store
+def pdf_upload():
+    return UploadFile(BytesIO(b"%PDF"), filename="a.pdf")
 
 
-async def test_ingestion_pipeline_runs_through_the_ports(tmp_path, document_store):
-    vector, graph = FakeVectorIndex(), MagicMock()
-    service = make_ingestion(tmp_path, vector, graph)
+async def test_ingestion_pipeline_runs_through_the_ports(tmp_path):
+    vector, graph, repo = FakeVectorIndex(), MagicMock(), InMemoryDocumentRepository()
+    service = make_ingestion(tmp_path, vector, graph, repo)
 
-    result = await service.process_document(UploadFile(BytesIO(b"%PDF"), filename="a.pdf"), "d1")
+    result = await service.process_document(pdf_upload(), "d1", "t1")
 
     assert (tmp_path / "d1_a.pdf").read_bytes() == b"%PDF"
     assert result.status == "completed" and result.chunks_created == 1 and result.entities_extracted == 2
     assert vector.upserted[0]["doc_id"] == "d1" and vector.upserted[0]["page_number"] == 1
     graph.build_from_extraction.assert_called_once()
-    assert document_store["d1"].file_hash == "hash"
-    assert document_store["d1"].relationships_extracted == 1
+    saved = await repo.get("d1", "t1")
+    assert saved is not None and saved.status == "completed" and saved.processed_at is not None
+    assert (saved.file_hash, saved.total_chunks, saved.relationships_extracted) == ("hash", 1, 1)
+    assert [c.chunk_id for c in await repo.list_chunks("d1", "t1")] == [vector.upserted[0]["chunk_id"]]
+    assert await repo.get_stages("d1") == {s: ("done", None) for s in ("parse", "chunk", "embed", "extract")}
 
 
-async def test_skip_extraction_leaves_the_graph_alone(tmp_path, document_store):
-    graph = MagicMock()
-    service = make_ingestion(tmp_path, graph=graph, skip_extraction=True)
+async def test_skip_extraction_leaves_the_graph_alone(tmp_path):
+    graph, repo = MagicMock(), InMemoryDocumentRepository()
+    service = make_ingestion(tmp_path, graph=graph, repository=repo, skip_extraction=True)
 
-    result = await service.process_document(UploadFile(BytesIO(b"%PDF"), filename="a.pdf"), "d1")
+    result = await service.process_document(pdf_upload(), "d1", "t1")
 
     assert result.entities_extracted == 0
     graph.build_from_extraction.assert_not_called()
+    assert (await repo.get_stages("d1"))["extract"] == ("skipped", None)
 
 
-async def test_delete_document_goes_through_both_stores(tmp_path, document_store):
-    vector, graph = FakeVectorIndex(), MagicMock()
-    service = make_ingestion(tmp_path, vector, graph)
-    document_store["d1"] = DocumentMetadata(doc_id="d1", filename="a.pdf", file_hash="h",
-                                            file_size_bytes=1, total_pages=1)
+class BrokenParser(FakeParser):
+    def load(self, file_path, doc_id):
+        raise ValueError("not a PDF")
 
-    assert await service.delete_document("d1") is True
+
+async def test_failed_stage_is_recorded_with_its_error(tmp_path):
+    vector, repo = FakeVectorIndex(), InMemoryDocumentRepository()
+    service = make_ingestion(tmp_path, vector, repository=repo, parser=BrokenParser())
+
+    with pytest.raises(ValueError):
+        await service.process_document(pdf_upload(), "d1", "t1")
+
+    saved = await repo.get("d1", "t1")
+    assert saved is not None and (saved.status, saved.error_message) == ("failed", "not a PDF")
+    assert await repo.get_stages("d1") == {"parse": ("failed", "not a PDF"), "chunk": ("pending", None),
+                                           "embed": ("pending", None), "extract": ("pending", None)}
+    assert vector.upserted == []
+
+
+async def test_delete_document_goes_through_every_store(tmp_path):
+    vector, graph, repo = FakeVectorIndex(), MagicMock(), InMemoryDocumentRepository()
+    service = make_ingestion(tmp_path, vector, graph, repo)
+    await repo.add(DocumentMetadata(doc_id="d1", filename="a.pdf", file_hash="h",
+                                    file_size_bytes=1, total_pages=1), "t1")
+
+    assert await service.delete_document("d1", "other-tenant") is False
+    assert await service.delete_document("d1", "t1") is True
     assert vector.deleted == ["d1"]
     graph.delete_document_graph.assert_called_once_with("d1")
-    assert await service.delete_document("d1") is False
+    assert await repo.get("d1", "t1") is None
+    assert await service.delete_document("d1", "t1") is False

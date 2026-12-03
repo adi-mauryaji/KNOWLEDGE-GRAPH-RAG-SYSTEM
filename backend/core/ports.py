@@ -10,8 +10,33 @@ from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from llama_index.core import Document
-    from models.document import RetrievedChunk
+    from models.document import Chunk, DocumentMetadata, RetrievedChunk
     from models.graph import Entity, ExtractionResult, Relationship
+
+# Ingestion stages in pipeline order; each has a status row per document
+INGESTION_STAGES = ("parse", "chunk", "embed", "extract")
+
+
+class DocumentRepository(Protocol):
+    """System of record for documents, their chunks and ingestion stages (ADR-003)."""
+
+    async def add(self, meta: DocumentMetadata, tenant_id: str) -> None: ...
+
+    async def get(self, doc_id: str, tenant_id: str) -> DocumentMetadata | None: ...
+
+    async def list_for_tenant(self, tenant_id: str) -> list[DocumentMetadata]: ...
+
+    async def update(self, meta: DocumentMetadata, tenant_id: str) -> None: ...
+
+    async def delete(self, doc_id: str, tenant_id: str) -> bool: ...
+
+    async def add_chunks(self, chunks: list[Chunk], tenant_id: str) -> None: ...
+
+    async def list_chunks(self, doc_id: str, tenant_id: str) -> list[Chunk]: ...
+
+    async def set_stage(self, doc_id: str, stage: str, status: str, error: str | None = None) -> None: ...
+
+    async def get_stages(self, doc_id: str) -> dict[str, tuple[str, str | None]]: ...
 
 
 class LLMGateway(Protocol):

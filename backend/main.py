@@ -7,6 +7,7 @@ from utils.config import get_settings
 from vector_store.qdrant_client import init_qdrant
 from graph.neo4j_client import init_neo4j
 from bootstrap import build_services
+from db.session import check_schema
 
 settings = get_settings()
 
@@ -17,10 +18,12 @@ async def lifespan(app: FastAPI):
     # Adapters and services are built once per process (bootstrap.py);
     # routes read them from app.state
     services = build_services(settings)
+    await check_schema(services.engine)
     app.state.ingestion_service = services.ingestion
     app.state.chat_service = services.chat
     print("💚 All connections are initialized")
     yield
+    await services.engine.dispose()
     print("😒 Bas itta hi kaam tha -\n  -------Shutting down .......")
 
 app = FastAPI(

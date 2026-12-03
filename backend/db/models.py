@@ -1,0 +1,73 @@
+"""Postgres tables. Postgres is the system of record; Qdrant and Neo4j are
+indexes derived from it (ADR-003). Every table carries tenant_id."""
+import uuid
+from datetime import datetime
+
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, MetaData, Text, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+NAMING_CONVENTION = {
+    "pk": "%(table_name)s_pkey",
+    "fk": "%(table_name)s_%(column_0_name)s_fkey",
+    "ck": "%(table_name)s_%(constraint_name)s_check",
+    "uq": "%(table_name)s_%(column_0_name)s_key",
+}
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class DocumentRow(Base):
+    __tablename__ = "documents"
+    __table_args__ = (
+        CheckConstraint("status in ('processing', 'completed', 'failed')", name="status"),
+        Index("documents_tenant_id_uploaded_at_idx", "tenant_id", "uploaded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(Text)
+    filename: Mapped[str] = mapped_column(Text)
+    file_hash: Mapped[str] = mapped_column(Text, server_default="")
+    file_size_bytes: Mapped[int] = mapped_column(BigInteger)
+    total_pages: Mapped[int] = mapped_column(Integer, server_default="0")
+    total_chunks: Mapped[int] = mapped_column(Integer, server_default="0")
+    entities_extracted: Mapped[int] = mapped_column(Integer, server_default="0")
+    relationships_extracted: Mapped[int] = mapped_column(Integer, server_default="0")
+    status: Mapped[str] = mapped_column(Text)
+    error_message: Mapped[str | None] = mapped_column(Text)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChunkRow(Base):
+    __tablename__ = "chunks"
+    # leading document_id also serves the foreign key (cascade deletes, joins)
+    __table_args__ = (Index("chunks_document_id_chunk_index_idx", "document_id", "chunk_index"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    tenant_id: Mapped[str] = mapped_column(Text)
+    chunk_index: Mapped[int] = mapped_column(Integer)
+    page_number: Mapped[int] = mapped_column(Integer, server_default="0")
+    text: Mapped[str] = mapped_column(Text)
+    token_count: Mapped[int | None] = mapped_column(Integer)
+
+
+class IngestionStageRow(Base):
+    __tablename__ = "ingestion_stages"
+    __table_args__ = (
+        CheckConstraint("stage in ('parse', 'chunk', 'embed', 'extract')", name="stage"),
+        CheckConstraint("status in ('pending', 'running', 'done', 'failed', 'skipped')", name="status"),
+    )
+
+    # primary key (document_id, stage) also serves the foreign key
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    stage: Mapped[str] = mapped_column(Text, primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)
+    error: Mapped[str | None] = mapped_column(Text)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

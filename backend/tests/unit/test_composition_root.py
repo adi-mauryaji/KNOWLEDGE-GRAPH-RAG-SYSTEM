@@ -2,6 +2,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import bootstrap
+from db.document_repository import PostgresDocumentRepository
 from embeddings import embedder_factory
 from api.routes.documents import get_ingestion_service
 from api.routes.chat import get_chat_service
@@ -62,3 +63,5 @@ def test_build_services_wires_one_set_of_adapters():
     assert vector_index.collection == "col"
     assert services.chat.llm is llm.return_value
     assert (services.ingestion.upload_dir, services.ingestion.skip_extraction) == ("up", True)
+    assert isinstance(services.ingestion.repository, PostgresDocumentRepository)
+    assert services.engine.url == settings.database_url

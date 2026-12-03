@@ -21,20 +21,26 @@ Upload PDFs and ask questions about them. The system searches a vector database 
                              | HTTP
                    +---------v---------+
                    | FastAPI    :8000  | ------> Gemini or OpenAI
-                   +----+---------+----+
-                        |         |
-           +------------v--+   +--v------------+
-           | Qdrant  :6333 |   | Neo4j   :7687 |
-           | chunks and    |   | entities and  |
-           | embeddings    |   | relationships |
-           +---------------+   +---------------+
+                   +--+------+------+--+
+                      |      |      |
+      +---------------+      |      +---------------+
+      |                      |                      |
++-----v----------+   +-------v-------+   +----------v----+
+| Postgres :5433 |   | Qdrant  :6333 |   | Neo4j   :7687 |
+| documents,     |   | chunk         |   | entities and  |
+| chunks, stages |   | embeddings    |   | relationships |
++----------------+   +---------------+   +---------------+
 ```
+
+Postgres is the system of record. Qdrant and Neo4j are search indexes built from the same chunks.
 
 **When you upload a PDF:**
 
-1. The text is extracted, cleaned and split into chunks.
+1. The text is extracted, cleaned and split into chunks. The document and its chunks are saved in Postgres.
 2. Each chunk is embedded and stored in Qdrant.
 3. An LLM extracts entities and relationships from each chunk, and these are stored in Neo4j.
+
+Postgres also records each step's status (`parse`, `chunk`, `embed`, `extract`), so a failed upload shows which step failed and why.
 
 **When you ask a question:**
 
@@ -50,6 +56,7 @@ Upload PDFs and ask questions about them. The system searches a vector database 
 | API | FastAPI, Uvicorn |
 | Frontend | Streamlit, pyvis |
 | Document processing | LlamaIndex, pypdf |
+| Database | PostgreSQL 18, SQLAlchemy 2.0, Alembic, psycopg 3 |
 | Vector database | Qdrant |
 | Graph database | Neo4j 5.15 Community |
 | LLM | Gemini or OpenAI |
@@ -90,6 +97,7 @@ Open `.env` and set the lines below. Replace a line if it already exists, and ad
 ```bash
 GEMINI_API_KEY=your-gemini-key
 NEO4J_PASSWORD=choose-a-password
+POSTGRES_PASSWORD=choose-another-password
 APP_PROFILE=local-free
 ```
 
@@ -102,6 +110,7 @@ Gemini has a free tier, but Google may use free-tier data to improve its product
 ```bash
 OPENAI_API_KEY=your-openai-key
 NEO4J_PASSWORD=choose-a-password
+POSTGRES_PASSWORD=choose-another-password
 APP_PROFILE=paid
 ```
 
@@ -111,7 +120,7 @@ Keep `.env` in the project root. Git ignores it, so your keys stay out of the re
 
 ### 3. Create the database containers
 
-Run this once. Use the same `NEO4J_PASSWORD` you set in `.env`. It must be at least 8 characters long.
+Run this once. Use the same `NEO4J_PASSWORD` and `POSTGRES_PASSWORD` you set in `.env`. The Neo4j password must be at least 8 characters long.
 
 ```bash
 docker run -d --name kg-rag-qdrant \
@@ -124,14 +133,35 @@ docker run -d --name kg-rag-neo4j \
   -e NEO4J_AUTH=neo4j/choose-a-password \
   -v neo4j_data:/data -v neo4j_logs:/logs \
   neo4j:5.15-community
+
+docker run -d --name kg-rag-postgres \
+  -p 127.0.0.1:5433:5432 \
+  -e POSTGRES_USER=kgrag -e POSTGRES_DB=kgrag \
+  -e POSTGRES_PASSWORD=choose-another-password \
+  -v kg_rag_postgres:/var/lib/postgresql \
+  postgres:18
 ```
+
+Postgres listens on port 5433, so it doesn't clash with another Postgres on the usual 5432, and only accepts connections from your own machine.
+
+### 4. Create the tables
+
+Run this once now, and again whenever you pull code with new files in `backend/migrations/versions/`:
+
+```bash
+source .venv/bin/activate
+cd backend
+alembic upgrade head
+```
+
+The backend refuses to start if the tables are missing or out of date, and tells you to run this command.
 
 ## Run the project
 
 **1. Start the databases.** Skip this right after creating the containers, because they're already running.
 
 ```bash
-docker start kg-rag-qdrant kg-rag-neo4j
+docker start kg-rag-qdrant kg-rag-neo4j kg-rag-postgres
 ```
 
 Neo4j can take around 30 seconds to become ready.
@@ -165,7 +195,7 @@ streamlit run app.py
 **To stop the project:** press `Ctrl+C` in both terminals, then run:
 
 ```bash
-docker stop kg-rag-qdrant kg-rag-neo4j
+docker stop kg-rag-qdrant kg-rag-neo4j kg-rag-postgres
 ```
 
 Your data stays in the Docker volumes.
@@ -185,7 +215,7 @@ The base URL is `http://localhost:8000`. Full request and response details are a
 | `GET` | `/health` | Checks that the backend is running |
 | `POST` | `/api/v1/upload` | Uploads and processes a PDF (form field: `file`) |
 | `GET` | `/api/v1/documents` | Lists processed documents |
-| `DELETE` | `/api/v1/document/{doc_id}` | Deletes a document and its data |
+| `DELETE` | `/api/v1/document/{doc_id}` | Deletes a document and its data (`doc_id` must be a UUID) |
 | `POST` | `/api/v1/chat` | Answers a question with citations |
 | `GET` | `/api/v1/graph` | Returns graph data (optional: `doc_id`, `entity_type`, `limit`) |
 
@@ -217,6 +247,9 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `OPENAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI model for answers |
 | `EXTRACTION_MODEL` | `gpt-4o-mini` | OpenAI model for entity extraction |
 | `NEO4J_PASSWORD` | `password` | Must match the Neo4j container |
+| `POSTGRES_PASSWORD` | `password` | Must match the Postgres container |
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_DB` | `localhost`, `5433`, `kgrag`, `kgrag` | Where Postgres runs |
+| `POSTGRES_URL` | empty | A full connection URL, for example from a hosted Postgres. When set, it's used instead of the five settings above |
 | `CHUNK_SIZE` | `512` | Chunk size |
 | `CHUNK_OVERLAP` | `50` | Overlap between chunks |
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
@@ -235,7 +268,7 @@ cd backend
 python -m pytest tests/unit -q
 ```
 
-The unit tests don't need Docker or API keys.
+The tests don't need API keys. When the `kg-rag-postgres` container is running, the repository tests also run against Postgres, in a separate `kgrag_test` database. Otherwise those tests are skipped.
 
 ## Project structure
 
@@ -247,6 +280,8 @@ The unit tests don't need Docker or API keys.
 │   ├── core/ports.py       # Interfaces the services depend on
 │   ├── api/routes/         # Upload, document, chat and graph endpoints
 │   ├── services/           # Ingestion, chat and citation logic
+│   ├── db/                 # Postgres tables and document repository
+│   ├── migrations/         # Alembic migrations (alembic upgrade head)
 │   ├── ingestion/          # PDF loading, text cleaning, chunking
 │   ├── embeddings/         # OpenAI, BGE and Gemini embedders
 │   ├── vector_store/       # Qdrant client and vector search
@@ -274,6 +309,9 @@ The unit tests don't need Docker or API keys.
 | Neo4j `Unauthorized` error | `NEO4J_PASSWORD` doesn't match the password the Neo4j data volume was created with. Changing `NEO4J_AUTH` later doesn't update an existing volume. |
 | Neo4j can't create `entity_name_unique` | The existing graph has duplicate entity names. Run `MATCH (e:Entity) DETACH DELETE e` in Neo4j Browser, which deletes all entities, then restart the backend and upload your documents again. |
 | `RuntimeError` about the collection dimension | The embedding model changed. See [Configuration](#configuration). |
+| `Postgres is not reachable` when the backend starts | Run `docker start kg-rag-postgres`. If port 5433 is taken, map another port in `docker run` and set `POSTGRES_PORT`. |
+| `Database schema is at revision ...` | Run `alembic upgrade head` from `backend/`. |
+| Postgres `password authentication failed` | `POSTGRES_PASSWORD` doesn't match the password the Postgres data volume was created with. |
 | Gemini model error | Set `GEMINI_CHAT_MODEL` in `.env` to a model that's currently available. |
 | Connection error on a Streamlit page | Make sure the backend is running. If it's on another address, set `BACKEND_API_URL`. |
 
@@ -281,7 +319,8 @@ The unit tests don't need Docker or API keys.
 
 - **PDF only, no OCR:** only `.pdf` files are accepted, and scanned PDFs won't produce usable text.
 - **No authentication:** the API is open to anyone who can reach it, so run it only on your own machine.
-- **Document list is kept in memory:** it's empty after a backend restart, and those documents can't be deleted through the API, even though their data is still in Qdrant and Neo4j.
+- **Uploaded files stay on disk:** deleting a document removes it from Postgres, Qdrant and Neo4j, but not the PDF in `UPLOAD_DIR`.
+- **Uploads run inside the request:** a large PDF keeps the upload request open until every step finishes.
 - **Rate limits:** extraction makes one LLM call per chunk, up to five at a time. Large PDFs can hit free-tier limits, which can leave some chunks out of the graph.
-- **No upload size limit:** `MAX_FILE_SIZE_MB` is defined but not enforced.
-- **Unused settings:** `USE_POSTGRES`, `POSTGRES_URL`, `MIN_RELEVANCE_SCORE`, `VECTOR_WEIGHT`, `DEFAULT_TOP_K` and `DEBUG` currently have no effect, and neither does `vector_weight` in chat requests.
+- **Upload size:** the limit is a fixed 50 MB. `MAX_FILE_SIZE_MB` is defined but not used.
+- **Unused settings:** `MIN_RELEVANCE_SCORE`, `VECTOR_WEIGHT`, `DEFAULT_TOP_K` and `DEBUG` currently have no effect, and neither does `vector_weight` in chat requests.

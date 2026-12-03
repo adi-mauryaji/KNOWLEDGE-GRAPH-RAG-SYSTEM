@@ -1,11 +1,11 @@
 from pydantic import BaseModel, Field
 from typing import Optional, Literal 
-from datetime import datetime
-import uuid
+from datetime import datetime, timezone
+from core.ids import uuid7
 
 class DocumentMetadata(BaseModel):
     """YE STORE HOGA postgreSQL me YA KISI ME BHI JISME HUMEIN STORE KARNA HAI"""
-    doc_id: str = Field(default_factory=lambda:str(uuid.uuid4()))
+    doc_id: str = Field(default_factory=lambda:str(uuid7()))
     filename: str
     file_hash: str                          #MD5 for duplicate detection-> mtlb yeh humein ye batayega ki file duplicate hai ya nahi
     file_size_bytes: int
@@ -15,12 +15,12 @@ class DocumentMetadata(BaseModel):
     relationships_extracted: int = 0
     status: Literal["processing", "completed", "failed"] = "processing"
     error_message: Optional[str] = None
-    uploaded_at: datetime = Field(default_factory=datetime.now)
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     processed_at: Optional[datetime] = None
 
 class Chunk(BaseModel):
         """YE HOGA CHUNK KA MODEL JISME HUMEIN CHUNK KA DATA STORE KARNA HAI"""
-        chunk_id: str = Field(default_factory=lambda:str(uuid.uuid4()))
+        chunk_id: str = Field(default_factory=lambda:str(uuid7()))
         doc_id: str
         text: str
         page_number: int = 0

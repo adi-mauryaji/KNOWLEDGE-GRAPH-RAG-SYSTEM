@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import model_validator
+from sqlalchemy.engine import URL, make_url
 from functools import lru_cache
 from typing import Any, Literal
 
@@ -60,10 +61,20 @@ class Settings(BaseSettings):
     NEO4J_PASSWORD: str = "password"
 
 
-    # PostgreSQL (ye optional hai boleto)
+    # PostgreSQL: the system of record (ADR-003). POSTGRES_URL, when set,
+    # wins over the parts, e.g. a hosted database's connection string
 
-    POSTGRES_URL: str = "postgresql://user:password@localhost:5432/ragdb"
-    USE_POSTGRES: bool = False
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5433
+    POSTGRES_USER: str = "kgrag"
+    POSTGRES_PASSWORD: str = "password"
+    POSTGRES_DB: str = "kgrag"
+    POSTGRES_URL: str | None = None
+
+
+    # Tenancy: every request uses this tenant until auth arrives (ADR-003, Phase 3)
+
+    DEFAULT_TENANT_ID: str = "default"
 
 
     # Chunking
@@ -101,11 +112,25 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
 
 
+    @property
+    def database_url(self) -> URL:
+        if self.POSTGRES_URL:
+            return make_url(self.POSTGRES_URL).set(drivername="postgresql+psycopg")
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_HOST,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
+        )
+
+
     @model_validator(mode="before")
     @classmethod
     def _apply_profile(cls, data: Any) -> Any:
         if isinstance(data, dict):
-            for key, value in PROFILE_DEFAULTS.get(data.get("APP_PROFILE"), {}).items():
+            for key, value in PROFILE_DEFAULTS.get(data.get("APP_PROFILE", "local-free"), {}).items():
                 data.setdefault(key, value)
         return data
 

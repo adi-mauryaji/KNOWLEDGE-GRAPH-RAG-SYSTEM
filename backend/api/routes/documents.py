@@ -1,7 +1,13 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Request
-from services.ingestion_service import IngestionService
-from models.chat import DocumentUploadResponse
 import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Request
+
+from api.tenancy import TenantId
+from core.ids import uuid7
+from models.chat import DocumentUploadResponse
+from models.document import DocumentMetadata
+from services.ingestion_service import IngestionService
 
 router = APIRouter()
 
@@ -9,45 +15,39 @@ def get_ingestion_service(request: Request) -> IngestionService:
     """Shared instance built once in main.lifespan (composition root)."""
     return request.app.state.ingestion_service
 
+Ingestion = Annotated[IngestionService, Depends(get_ingestion_service)]
+
 @router.post("/upload",response_model=DocumentUploadResponse)
 async def upload_document(
-    file: UploadFile = File(...),
-    service: IngestionService = Depends(get_ingestion_service)
+    file: Annotated[UploadFile, File()],
+    service: Ingestion,
+    tenant_id: TenantId,
 ):
-    
+
     # Validation --Jo sari mangti hain
-    if not file.filename.endswith('.pdf'):
+    if not file.filename or not file.filename.endswith('.pdf'):
         raise HTTPException(status_code=400,detail='Only PDF files accepted')
-    
-    if file.size > 50*1024*1024:
+
+    if file.size is not None and file.size > 50*1024*1024:
         raise HTTPException(status_code=413, detail="File too large. Max 50MB")
-    
-    doc_id = str(uuid.uuid4())
+
+    doc_id = str(uuid7())
 
     try:
-        result = await service.process_document(
-            file=file,
-            doc_id=doc_id
-        )
-        return result
+        return await service.process_document(file=file, doc_id=doc_id, tenant_id=tenant_id)
     except Exception as e:
         raise HTTPException(status_code=500,detail=f"processing failed: {str(e)}")
 
-@router.get("/documents")
-async def list_documents(
-    service: IngestionService = Depends(get_ingestion_service)
-):
+@router.get("/documents", response_model=list[DocumentMetadata])
+async def list_documents(service: Ingestion, tenant_id: TenantId):
     """List all processed documents"""
-    return await service.list_documents()
+    return await service.list_documents(tenant_id)
 
-   
+
 @router.delete("/document/{doc_id}")
-async def delete_document(
-    doc_id : str,
-    service: IngestionService = Depends(get_ingestion_service)
-):
-    
-    success = await service.delete_document(doc_id)
+async def delete_document(doc_id: uuid.UUID, service: Ingestion, tenant_id: TenantId):
+
+    success = await service.delete_document(str(doc_id), tenant_id)
     if not success:
         raise HTTPException(status_code=404, detail="Document not found")
-    return {"status":"deleted", "doc_id":doc_id}
+    return {"status":"deleted", "doc_id":str(doc_id)}
