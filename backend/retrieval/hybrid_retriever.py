@@ -1,17 +1,16 @@
 import asyncio
-from vector_store.vector_retriever import VectorRetriever
-from graph.graph_retriever import GraphRetriever
-from retrieval.reranker import SimpleReranker
+from core.ports import GraphSearch, Reranker, VectorIndex
 from retrieval.context_builder import ContextBuilder
 from models.document import RetrievedChunk
 
 class HybridRetriever:
 
-    def __init__(self):
-        self.vector_retriever = VectorRetriever()
-        self.graph_retriever = GraphRetriever()
-        self.reranker = SimpleReranker()
-        self.context_builder = ContextBuilder()
+    def __init__(self, vector_index: VectorIndex, graph_search: GraphSearch, reranker: Reranker,
+                 context_builder: ContextBuilder | None = None):
+        self.vector_index = vector_index
+        self.graph_search = graph_search
+        self.reranker = reranker
+        self.context_builder = context_builder or ContextBuilder()
 
     async def retrieve(
             self,
@@ -25,10 +24,10 @@ class HybridRetriever:
         # Step 1 : We will be doing Parallel retreival (so if both dbs will be hitted at once it will be faster)
 
         vector_task = asyncio.to_thread(
-            self.vector_retriever.search, query, top_k*2, doc_ids
+            self.vector_index.search, query, top_k*2, doc_ids
         )
         graph_task = asyncio.to_thread(
-            self.graph_retriever.search, query, top_k*2
+            self.graph_search.search, query, top_k*2
         )
         vector_results, graph_chunks_refs = await asyncio.gather(vector_task, graph_task)
 
@@ -37,7 +36,7 @@ class HybridRetriever:
         graph_chunks = []
         if graph_chunks_refs:
             chunk_ids = [c["chunk_id"] for c in graph_chunks_refs]
-            graph_chunks = self.vector_retriever.fetch_by_ids(chunk_ids)
+            graph_chunks = self.vector_index.fetch_by_ids(chunk_ids)
             for chunk in graph_chunks:
                 chunk.score *= graph_weight
 

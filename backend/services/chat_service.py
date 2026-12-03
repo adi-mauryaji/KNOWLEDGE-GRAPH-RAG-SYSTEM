@@ -1,15 +1,16 @@
+from core.ports import LLMGateway
 from retrieval.hybrid_retriever import HybridRetriever
-from llm.llm_factory import get_llm
 from services.citation_service import CitationService
 from models.chat import Citation
 from llm.prompt_templates import RAG_SYSTEM_PROMPT, RAG_USER_TEMPLATE
 
 class ChatService:
 
-    def __init__(self):
-        self.retriever = HybridRetriever()
-        self.llm = get_llm()
-        self.citation_service = CitationService()
+    def __init__(self, retriever: HybridRetriever, llm: LLMGateway,
+                 citation_service: CitationService | None = None):
+        self.retriever = retriever
+        self.llm = llm
+        self.citation_service = citation_service or CitationService()
 
     async def answer_query(
         self, query: str, doc_ids: list[str] = None, top_k: int = 5

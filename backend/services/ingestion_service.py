@@ -4,19 +4,14 @@ import time
 from pathlib import Path
 from fastapi import UploadFile
 
-from ingestion.pdf_loader import PDFLoader
+from core.ports import Extractor, GraphWriter, Parser, VectorIndex
 from ingestion.text_cleaner import TextCleaner
-from ingestion.chunker import Chunker, ChunkingStrategy
-from vector_store.vector_retriever import VectorRetriever
-from graph.entity_extractor import EntityExtractor
-from graph.graph_builder import GraphBuilder
+from ingestion.chunker import Chunker
 from models.document import DocumentMetadata, Chunk
 from models.chat import DocumentUploadResponse
-from utils.config import get_settings
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
-settings = get_settings()
 
 # Simple in-memory document store (replace with PostgreSQL for production scale)
 _document_store: dict[str, DocumentMetadata] = {}
@@ -25,24 +20,24 @@ _document_store: dict[str, DocumentMetadata] = {}
 class IngestionService:
     """Orchestrates the full PDF → Qdrant + Neo4j ingestion pipeline"""
 
-    def __init__(self):
-        self.loader = PDFLoader()
-        self.cleaner = TextCleaner()
-        self.chunker = Chunker(
-            strategy=ChunkingStrategy(settings.CHUNKING_STRATEGY),
-            chunk_size=settings.CHUNK_SIZE,
-            chunk_overlap=settings.CHUNK_OVERLAP,
-        )
-        self.vector_retriever = VectorRetriever()
-        self.entity_extractor = EntityExtractor()
-        self.graph_builder = GraphBuilder()
+    def __init__(self, parser: Parser, chunker: Chunker, vector_index: VectorIndex,
+                 extractor: Extractor, graph_writer: GraphWriter, upload_dir: str,
+                 skip_extraction: bool = False, cleaner: TextCleaner | None = None):
+        self.parser = parser
+        self.cleaner = cleaner or TextCleaner()
+        self.chunker = chunker
+        self.vector_index = vector_index
+        self.extractor = extractor
+        self.graph_writer = graph_writer
+        self.upload_dir = upload_dir
+        self.skip_extraction = skip_extraction
 
     async def process_document(self, file: UploadFile, doc_id: str) -> DocumentUploadResponse:
         """Full pipeline: Upload → save → parse → clean → chunk → embed+store → extract → graph"""
         start = time.time()
 
         # 1. Save uploaded file
-        upload_dir = Path(settings.UPLOAD_DIR)
+        upload_dir = Path(self.upload_dir)
         upload_dir.mkdir(parents=True, exist_ok=True)
         file_path = upload_dir / f"{doc_id}_{file.filename}"
 
@@ -59,9 +54,9 @@ class IngestionService:
 
         try:
             # 2. Load PDF
-            documents = self.loader.load(str(file_path), doc_id)
+            documents = self.parser.load(str(file_path), doc_id)
             meta.total_pages = len(documents)
-            meta.file_hash = self.loader._compute_hash(str(file_path))
+            meta.file_hash = self.parser.compute_hash(str(file_path))
 
             # 3. Clean
             for doc in documents:
@@ -82,11 +77,11 @@ class IngestionService:
 
             # 5. Embed + Store in Qdrant
             chunk_dicts = [c.model_dump() for c in chunks]
-            self.vector_retriever.upsert_chunks(chunk_dicts)
+            self.vector_index.upsert_chunks(chunk_dicts)
             logger.info(f"[{doc_id}] Stored {len(chunks)} chunks in Qdrant")
 
             # 6. Entity extraction + Graph
-            if not settings.SKIP_EXTRACTION:
+            if not self.skip_extraction:
                 total_entities, total_rels = await self._extract_and_build_graph(chunks, doc_id)
                 meta.entities_extracted = total_entities
                 meta.relationships_extracted = total_rels
@@ -117,10 +112,10 @@ class IngestionService:
         async def extract_one(chunk: Chunk):
             nonlocal total_entities, total_rels
             async with semaphore:
-                result = await asyncio.to_thread(self.entity_extractor.extract, chunk.text, chunk.chunk_id)
+                result = await asyncio.to_thread(self.extractor.extract, chunk.text, chunk.chunk_id)
                 if result.entities:
                     await asyncio.to_thread(
-                        self.graph_builder.build_from_extraction,
+                        self.graph_writer.build_from_extraction,
                         result.entities, result.relationships, doc_id, chunk.chunk_id,
                     )
                     total_entities += len(result.entities)
@@ -136,12 +131,8 @@ class IngestionService:
         if doc_id not in _document_store:
             return False
 
-        from qdrant_client.models import Filter, FieldCondition, MatchValue
-        self.vector_retriever.client.delete(
-            collection_name=settings.COLLECTION_NAME,
-            points_selector=Filter(must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))]),
-        )
-        self.graph_builder.delete_document_graph(doc_id)
+        self.vector_index.delete_document(doc_id)
+        self.graph_writer.delete_document_graph(doc_id)
         del _document_store[doc_id]
         logger.info(f"Deleted document {doc_id}")
         return True

@@ -1,9 +1,11 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import bootstrap
 from embeddings import embedder_factory
 from api.routes.documents import get_ingestion_service
 from api.routes.chat import get_chat_service
+from utils.config import Settings
 
 
 class TestEmbedderFactory:
@@ -43,3 +45,20 @@ def test_route_dependencies_return_shared_services():
 
     assert get_ingestion_service(request) is ingestion
     assert get_chat_service(request) is chat
+
+
+def test_build_services_wires_one_set_of_adapters():
+    settings = Settings(_env_file=None, COLLECTION_NAME="col", UPLOAD_DIR="up", SKIP_EXTRACTION=True)
+    with patch.object(bootstrap, "get_qdrant_client") as qdrant, \
+         patch.object(bootstrap, "get_embedder") as embedder, \
+         patch.object(bootstrap, "get_llm") as llm, \
+         patch.object(bootstrap, "EntityExtractor"):
+        services = bootstrap.build_services(settings)
+
+    vector_index = services.ingestion.vector_index
+    assert vector_index is services.chat.retriever.vector_index
+    assert vector_index.client is qdrant.return_value
+    assert vector_index.embedder is embedder.return_value
+    assert vector_index.collection == "col"
+    assert services.chat.llm is llm.return_value
+    assert (services.ingestion.upload_dir, services.ingestion.skip_extraction) == ("up", True)

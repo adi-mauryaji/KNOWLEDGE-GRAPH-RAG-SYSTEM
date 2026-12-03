@@ -1,0 +1,64 @@
+"""Ports: the interfaces services depend on (ADR-003).
+
+Adapters stay in llm/, embeddings/, ingestion/, graph/, vector_store/ and
+retrieval/; bootstrap.py picks them from the settings and builds them once.
+A new provider is a new adapter that satisfies one of these protocols.
+"""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from llama_index.core import Document
+    from models.document import RetrievedChunk
+    from models.graph import Entity, ExtractionResult, Relationship
+
+
+class LLMGateway(Protocol):
+    async def complete(self, system: str, user: str, temperature: float = 0.1, max_tokens: int = 1000) -> str: ...
+
+
+class Embedder(Protocol):
+    @property
+    def dimension(self) -> int: ...
+
+    def embed_text(self, text: str) -> list[float]: ...
+
+    def embed_batch(self, texts: list[str]) -> list[list[float]]: ...
+
+
+class Parser(Protocol):
+    def load(self, file_path: str, doc_id: str) -> list[Document]: ...
+
+    def compute_hash(self, file_path: str) -> str: ...
+
+
+class Extractor(Protocol):
+    def extract(self, text: str, chunk_id: str) -> ExtractionResult: ...
+
+
+class VectorIndex(Protocol):
+    def search(self, query: str, top_k: int = 5, doc_ids: list[str] | None = None,
+               min_score: float = 0.5) -> list[RetrievedChunk]: ...
+
+    def fetch_by_ids(self, chunk_ids: list[str]) -> list[RetrievedChunk]: ...
+
+    def upsert_chunks(self, chunks: list[dict]) -> None: ...
+
+    def delete_document(self, doc_id: str) -> None: ...
+
+
+# ADR-003's GraphStore, split into its write side and its read side
+class GraphWriter(Protocol):
+    def build_from_extraction(self, entities: list[Entity], relationships: list[Relationship],
+                              doc_id: str, chunk_id: str) -> None: ...
+
+    def delete_document_graph(self, doc_id: str) -> None: ...
+
+
+class GraphSearch(Protocol):
+    def search(self, query: str, top_k: int = 5) -> list[dict]: ...
+
+
+class Reranker(Protocol):
+    def rerank(self, chunks: list[RetrievedChunk], query: str) -> list[RetrievedChunk]: ...

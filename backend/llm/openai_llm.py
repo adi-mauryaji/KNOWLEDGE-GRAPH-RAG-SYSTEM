@@ -5,7 +5,7 @@ settings = get_settings()
 
 class OpenAILLM:
     def __init__(self):
-        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, base_url=settings.OPENAI_BASE_URL)
         self.model = settings.OPENAI_CHAT_MODEL
 
     async def complete(self, system: str, user: str, temperature: float = 0.1, max_tokens: int = 1000) -> str:

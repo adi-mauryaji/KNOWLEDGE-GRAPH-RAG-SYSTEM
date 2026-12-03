@@ -1,7 +1,20 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field, field_validator
+from pydantic import model_validator
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
+
+# A profile changes these defaults only; any value set in .env or the
+# environment wins. The field defaults below are the local-free profile (₹0).
+# cloud-free comes with the hosted adapters (ADR-003, Phase 3).
+PROFILE_DEFAULTS: dict[str, dict[str, Any]] = {
+    "local-free": {},
+    "paid": {
+        "LLM_PROVIDER": "openai",
+        "EMBEDDING_PROVIDER": "openai",
+        "COLLECTION_NAME": "documents",
+    },
+}
+
 
 class Settings(BaseSettings):
     model_config=SettingsConfigDict(
@@ -11,11 +24,15 @@ class Settings(BaseSettings):
         extra = "ignore"
     )
 
+    APP_PROFILE: Literal["local-free", "paid"] = "local-free"
+
 
     #LLM Provider(Suplier mafiq boleto)
 
-    LLM_PROVIDER: Literal["openai","gemini"]="openai"
+    LLM_PROVIDER: Literal["openai","gemini"]="gemini"
     OPENAI_API_KEY: str = ""
+    # Any OpenAI-compatible API (Groq, OpenRouter, Ollama); None = OpenAI itself
+    OPENAI_BASE_URL: str | None = None
     OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
     GEMINI_API_KEY: str = ""
@@ -24,7 +41,7 @@ class Settings(BaseSettings):
 
     # Embeddings
 
-    EMBEDDING_PROVIDER: Literal["openai","bge","gemini"]="openai"
+    EMBEDDING_PROVIDER: Literal["openai","bge","gemini"]="bge"
     EMBEDDING_DIMENSION: int = 1536
     BGE_MODEL_NAME: str = "BAAI/bge-small-en-v1.5"
 
@@ -33,7 +50,7 @@ class Settings(BaseSettings):
 
     QDRANT_HOST: str = "localhost"
     QDRANT_PORT: int = 6333
-    COLLECTION_NAME: str = "documents"
+    COLLECTION_NAME: str = "documents_bge"
 
 
     # Neo4j
@@ -82,6 +99,15 @@ class Settings(BaseSettings):
 
     DEBUG: bool = False
     LOG_LEVEL: str = "INFO"
+
+
+    @model_validator(mode="before")
+    @classmethod
+    def _apply_profile(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            for key, value in PROFILE_DEFAULTS.get(data.get("APP_PROFILE"), {}).items():
+                data.setdefault(key, value)
+        return data
 
 
     def get_embedding_dimension(self) -> int:

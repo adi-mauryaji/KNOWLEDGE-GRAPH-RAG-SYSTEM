@@ -90,12 +90,10 @@ Open `.env` and set the lines below. Replace a line if it already exists, and ad
 ```bash
 GEMINI_API_KEY=your-gemini-key
 NEO4J_PASSWORD=choose-a-password
-LLM_PROVIDER=gemini
-EMBEDDING_PROVIDER=bge
-EMBEDDING_DIMENSION=384
-COLLECTION_NAME=documents_bge
-GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
+APP_PROFILE=local-free
 ```
+
+`local-free` is the default profile. It uses Gemini for answers and entity extraction, BGE embeddings on your machine, and the Qdrant collection `documents_bge`.
 
 Gemini has a free tier, but Google may use free-tier data to improve its products, so don't upload confidential documents on it. The BGE model (about 130 MB) downloads the first time it's used.
 
@@ -104,9 +102,10 @@ Gemini has a free tier, but Google may use free-tier data to improve its product
 ```bash
 OPENAI_API_KEY=your-openai-key
 NEO4J_PASSWORD=choose-a-password
-LLM_PROVIDER=openai
-EMBEDDING_PROVIDER=openai
+APP_PROFILE=paid
 ```
+
+**Other OpenAI-compatible providers:** to send answers and entity extraction to another API with an OpenAI-compatible endpoint, such as Groq, OpenRouter or a local Ollama, set `LLM_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL` and `EXTRACTION_MODEL`. Embeddings still follow `EMBEDDING_PROVIDER`.
 
 Keep `.env` in the project root. Git ignores it, so your keys stay out of the repository.
 
@@ -206,13 +205,15 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 
 | Setting | Default | Purpose |
 |---|---|---|
-| `LLM_PROVIDER` | `openai` | `openai` or `gemini` |
-| `EMBEDDING_PROVIDER` | `openai` | `openai`, `bge` or `gemini` |
-| `EMBEDDING_DIMENSION` | `1536` | Vector size, which is 384 for the default BGE model |
-| `COLLECTION_NAME` | `documents` | Qdrant collection name |
+| `APP_PROFILE` | `local-free` | `local-free` (Gemini + local BGE) or `paid` (OpenAI). Sets the defaults of the next three settings; a value you set yourself wins |
+| `LLM_PROVIDER` | `gemini` (`paid`: `openai`) | `openai` or `gemini` |
+| `EMBEDDING_PROVIDER` | `bge` (`paid`: `openai`) | `openai`, `bge` or `gemini` |
+| `COLLECTION_NAME` | `documents_bge` (`paid`: `documents`) | Qdrant collection name |
+| `EMBEDDING_DIMENSION` | `1536` | Used only for an embedding model the code doesn't know. Known models set their own size, which is 384 for the default BGE model |
 | `GEMINI_API_KEY` | empty | Needed for Gemini |
 | `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | Gemini model for answers and entity extraction |
-| `OPENAI_API_KEY` | empty | Needed for OpenAI |
+| `OPENAI_API_KEY` | empty | Needed for OpenAI or another OpenAI-compatible API |
+| `OPENAI_BASE_URL` | empty | Address of an OpenAI-compatible API. Empty means OpenAI itself |
 | `OPENAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI model for answers |
 | `EXTRACTION_MODEL` | `gpt-4o-mini` | OpenAI model for entity extraction |
 | `NEO4J_PASSWORD` | `password` | Must match the Neo4j container |
@@ -242,6 +243,8 @@ The unit tests don't need Docker or API keys.
 .
 ├── backend/
 │   ├── main.py             # FastAPI app and startup connections
+│   ├── bootstrap.py        # Builds the adapters and services once at startup
+│   ├── core/ports.py       # Interfaces the services depend on
 │   ├── api/routes/         # Upload, document, chat and graph endpoints
 │   ├── services/           # Ingestion, chat and citation logic
 │   ├── ingestion/          # PDF loading, text cleaning, chunking

@@ -1,17 +1,15 @@
+from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchValue, PointStruct, ScoredPoint
-from vector_store.qdrant_client import get_qdrant_client
-from embeddings.embedder_factory import get_embedder
-from utils.config import get_settings
+from core.ports import Embedder
 from models.document import RetrievedChunk
 
-settings = get_settings()
-
 class VectorRetriever:
+    """Qdrant adapter for the VectorIndex port"""
 
-    def __init__(self):
-        self.client = get_qdrant_client()
-        self.embedder = get_embedder()
-        self.collection = settings.COLLECTION_NAME
+    def __init__(self, client: QdrantClient, embedder: Embedder, collection: str):
+        self.client = client
+        self.embedder = embedder
+        self.collection = collection
 
     def search(
         self,
@@ -108,6 +106,9 @@ class VectorRetriever:
                 wait = True
             )
 
-
-
-           
+    def delete_document(self, doc_id: str) -> None:
+        """Remove every chunk of one document"""
+        self.client.delete(
+            collection_name = self.collection,
+            points_selector = Filter(must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))])
+        )

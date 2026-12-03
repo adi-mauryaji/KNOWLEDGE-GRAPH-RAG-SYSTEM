@@ -66,7 +66,7 @@ class EntityExtractor:
             )
             self.model = settings.GEMINI_CHAT_MODEL
         else:
-            self.client = OpenAI(api_key=settings.OPENAI_API_KEY)
+            self.client = OpenAI(api_key=settings.OPENAI_API_KEY, base_url=settings.OPENAI_BASE_URL)
             self.model = settings.EXTRACTION_MODEL
             
         #self.client = OpenAI(api_key=settings.OPENAI_API_KEY)
