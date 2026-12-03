@@ -20,10 +20,12 @@ qdrant-client==1.12.0
 # Graph database
 neo4j==5.24.0
 
-# Database (optional - PostgreSQL for production-scale metadata)
+# Database: PostgreSQL system of record + job queue (ADR-006)
 sqlalchemy==2.0.35
 alembic==1.13.3
-psycopg2-binary==2.9.9
+psycopg[binary,pool]==3.3.9
+psycopg-pool==3.3.3
+procrastinate==3.12.0
 
 # Settings & config 
 pydantic==2.9.0
