@@ -6,6 +6,8 @@ from api.routes import documents, chat, graph
 from utils.config import get_settings
 from vector_store.qdrant_client import init_qdrant
 from graph.neo4j_client import init_neo4j
+from services.ingestion_service import IngestionService
+from services.chat_service import ChatService
 
 settings = get_settings()
 
@@ -13,6 +15,10 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     await init_qdrant()
     init_neo4j()
+    # Composition root: services (and the embedder / LLM clients inside them)
+    # are built once per process; routes read them from app.state
+    app.state.ingestion_service = IngestionService()
+    app.state.chat_service = ChatService()
     print("💚 All connections are initialized")
     yield
     print("😒 Bas itta hi kaam tha -\n  -------Shutting down .......")

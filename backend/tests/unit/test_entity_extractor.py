@@ -1,6 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from graph.entity_extractor import EntityExtractor
+from utils.config import get_settings
 import json
 
 class TestEntityExtractor:
@@ -59,4 +60,29 @@ class TestEntityExtractor:
         result = extractor._validate_and_clean(raw, "chunk-1")
         assert len(result.relationships) == 0
 
-        
+    @patch('graph.entity_extractor.OpenAI')
+    def test_uses_configured_max_tokens(self, mock_openai):
+        """Token budget comes from settings, not a hardcoded 1000"""
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value.choices[0].message.content = \
+            '{"entities": [], "relationships": []}'
+        mock_openai.return_value = mock_client
+
+        EntityExtractor().extract("Some text.", "chunk-1")
+
+        sent = mock_client.chat.completions.create.call_args.kwargs
+        assert sent["max_tokens"] == get_settings().EXTRACTION_MAX_TOKENS
+
+    @patch('graph.entity_extractor.OpenAI')
+    def test_cut_off_output_is_flagged(self, mock_openai, caplog):
+        """finish_reason=length → warning logged, chunk returns no entities"""
+        mock_client = MagicMock()
+        choice = mock_client.chat.completions.create.return_value.choices[0]
+        choice.finish_reason = "length"
+        choice.message.content = '{"entities": [{"name": "BE'
+        mock_openai.return_value = mock_client
+
+        result = EntityExtractor().extract("BERT was created by Google.", "chunk-1")
+
+        assert result.entities == []
+        assert "EXTRACTION_MAX_TOKENS" in caplog.text

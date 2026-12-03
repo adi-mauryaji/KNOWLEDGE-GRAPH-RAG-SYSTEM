@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
     GEMINI_API_KEY: str = ""
-    GEMINI_CHAT_MODEL: str = "gemini-1.5-flash"
+    GEMINI_CHAT_MODEL: str = "gemini-3.5-flash-lite"
 
 
     # Embeddings
@@ -60,6 +60,9 @@ class Settings(BaseSettings):
 
     EXTRACTION_MODEL: str = "gpt-4o-mini"
     SKIP_EXTRACTION: bool = False
+    # Thinking models spend part of this budget before the JSON starts;
+    # 1000 cut gemini-3.8-flash output off mid-JSON (2026-11-05 run)
+    EXTRACTION_MAX_TOKENS: int = 4000
 
 
     # Retrieval

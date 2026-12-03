@@ -94,7 +94,7 @@ LLM_PROVIDER=gemini
 EMBEDDING_PROVIDER=bge
 EMBEDDING_DIMENSION=384
 COLLECTION_NAME=documents_bge
-GEMINI_CHAT_MODEL=gemini-3.8-flash
+GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
 ```
 
 Gemini has a free tier, but Google may use free-tier data to improve its products, so don't upload confidential documents on it. The BGE model (about 130 MB) downloads the first time it's used.
@@ -211,7 +211,7 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `EMBEDDING_DIMENSION` | `1536` | Vector size, which is 384 for the default BGE model |
 | `COLLECTION_NAME` | `documents` | Qdrant collection name |
 | `GEMINI_API_KEY` | empty | Needed for Gemini |
-| `GEMINI_CHAT_MODEL` | `gemini-1.5-flash` | This default has been retired, so set a current model |
+| `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | Gemini model for answers and entity extraction |
 | `OPENAI_API_KEY` | empty | Needed for OpenAI |
 | `OPENAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI model for answers |
 | `EXTRACTION_MODEL` | `gpt-4o-mini` | OpenAI model for entity extraction |
@@ -219,6 +219,7 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `CHUNK_SIZE` | `512` | Chunk size |
 | `CHUNK_OVERLAP` | `50` | Overlap between chunks |
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
+| `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
 | `UPLOAD_DIR` | `/app/uploads` | Where PDFs are saved. Use `uploads` when running locally |
 
 The frontend reads one setting from its environment: `BACKEND_API_URL`, which defaults to `http://localhost:8000/api/v1`.

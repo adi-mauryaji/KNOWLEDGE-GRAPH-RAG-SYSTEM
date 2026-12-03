@@ -94,9 +94,15 @@ class EntityExtractor:
             ],
             response_format={"type": "json_object"},
             temperature=0.0,
-            max_tokens=1000
+            max_tokens=settings.EXTRACTION_MAX_TOKENS
         )
-        return json.loads(response.choices[0].message.content)
+        choice = response.choices[0]
+        if choice.finish_reason == "length":
+            logger.warning(
+                f"Extraction output hit EXTRACTION_MAX_TOKENS={settings.EXTRACTION_MAX_TOKENS} "
+                f"on model {self.model}; the JSON is probably cut off"
+            )
+        return json.loads(choice.message.content)
 
     def _validate_and_clean(self, raw: dict, chunk_id: str) -> ExtractionResult:
         """Validate LLM output — never trust it blindly"""

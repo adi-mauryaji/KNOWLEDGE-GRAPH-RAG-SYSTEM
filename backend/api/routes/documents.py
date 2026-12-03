@@ -1,12 +1,13 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Request
 from services.ingestion_service import IngestionService
 from models.chat import DocumentUploadResponse
 import uuid
 
 router = APIRouter()
 
-def get_ingestion_service() -> IngestionService:
-    return IngestionService()
+def get_ingestion_service(request: Request) -> IngestionService:
+    """Shared instance built once in main.lifespan (composition root)."""
+    return request.app.state.ingestion_service
 
 @router.post("/upload",response_model=DocumentUploadResponse)
 async def upload_document(

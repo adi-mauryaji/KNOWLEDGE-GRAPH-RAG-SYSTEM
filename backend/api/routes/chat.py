@@ -1,14 +1,18 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from services.chat_service import ChatService
 from models.chat import ChatRequest, ChatResponse
 import time, uuid
 
 router = APIRouter()
 
+def get_chat_service(http_request: Request) -> ChatService:
+    """Shared instance built once in main.lifespan (composition root)."""
+    return http_request.app.state.chat_service
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat(
     request: ChatRequest,
-    service: ChatService = Depends(ChatService)
+    service: ChatService = Depends(get_chat_service)
 ):
     
     start_time = time.time()
