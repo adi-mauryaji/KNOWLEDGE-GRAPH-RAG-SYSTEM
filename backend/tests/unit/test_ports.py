@@ -25,6 +25,7 @@ from retrieval.reranker import SimpleReranker
 from db.document_repository import PostgresDocumentRepository
 from fakes import FakeJobQueue, InMemoryDocumentRepository
 from jobs.procrastinate_queue import ProcrastinateJobQueue
+from storage.local_blob_store import LocalBlobStore
 from services.chat_service import ChatService
 from services.ingestion_service import IngestionService
 from vector_store.vector_retriever import VectorRetriever
@@ -33,6 +34,7 @@ ADAPTERS = [
     (ports.DocumentRepository, PostgresDocumentRepository),
     (ports.DocumentRepository, InMemoryDocumentRepository),
     (ports.JobQueue, ProcrastinateJobQueue), (ports.JobQueue, FakeJobQueue),
+    (ports.BlobStore, LocalBlobStore),
     (ports.LLMGateway, OpenAILLM), (ports.LLMGateway, GeminiLLM),
     (ports.Embedder, BGEEmbedder), (ports.Embedder, OpenAIEmbedder), (ports.Embedder, GeminiEmbedder),
     (ports.Parser, PDFLoader), (ports.Extractor, EntityExtractor),
@@ -194,7 +196,7 @@ def make_ingestion(tmp_path, vector=None, graph=None, repository=None, parser=No
         graph_writer=graph or MagicMock(),
         repository=repository or InMemoryDocumentRepository(),
         job_queue=jobs or FakeJobQueue(),
-        upload_dir=str(tmp_path),
+        blob_store=LocalBlobStore(str(tmp_path)),
         skip_extraction=skip_extraction,
     )
 
@@ -213,7 +215,7 @@ async def test_upload_saves_records_and_queues_without_processing(tmp_path):
     result = await service.accept_upload(pdf_upload(), "d1", "t1")
 
     assert (result.status, result.job_id) == ("queued", 1)
-    assert (tmp_path / "d1_a.pdf").read_bytes() == b"%PDF"
+    assert (tmp_path / "t1" / "d1.pdf").read_bytes() == b"%PDF"
     assert jobs.jobs == [(1, "d1", "t1")]
     saved = await repo.get("d1", "t1")
     assert saved is not None and saved.status == "processing"
@@ -346,12 +348,44 @@ async def test_document_status_lists_stages_in_order_with_the_job(tmp_path):
 async def test_delete_document_goes_through_every_store(tmp_path):
     vector, graph, repo = FakeVectorIndex(), MagicMock(), InMemoryDocumentRepository()
     service = make_ingestion(tmp_path, vector, graph, repo)
-    await repo.add(DocumentMetadata(doc_id="d1", filename="a.pdf", file_hash="h",
-                                    file_size_bytes=1, total_pages=1), "t1")
+    await service.accept_upload(pdf_upload(), "d1", "t1")
+    assert (tmp_path / "t1" / "d1.pdf").exists()
 
     assert await service.delete_document("d1", "other-tenant") is False
     assert await service.delete_document("d1", "t1") is True
     assert vector.deleted == ["d1"]
     graph.delete_document_graph.assert_called_once_with("d1")
+    assert not (tmp_path / "t1" / "d1.pdf").exists()
     assert await repo.get("d1", "t1") is None
     assert await service.delete_document("d1", "t1") is False
+
+
+async def test_upload_filename_never_reaches_a_path(tmp_path):
+    repo = InMemoryDocumentRepository()
+    service = make_ingestion(tmp_path / "store", repository=repo)
+
+    result = await service.accept_upload(UploadFile(BytesIO(b"%PDF"), filename="../../evil.pdf"), "d1", "t1")
+
+    assert result.filename == "evil.pdf"
+    assert (tmp_path / "store" / "t1" / "d1.pdf").read_bytes() == b"%PDF"
+    assert not (tmp_path / "evil.pdf").exists()
+
+
+async def test_deleted_during_processing_undoes_what_the_run_wrote(tmp_path):
+    """Issue 12: the document disappears while Qdrant is being written"""
+    repo, graph = InMemoryDocumentRepository(), MagicMock()
+
+    class DeletingVectorIndex(FakeVectorIndex):
+        def upsert_chunks(self, chunks):
+            super().upsert_chunks(chunks)
+            repo.documents.pop("d1")  # a DELETE request lands right now
+
+    vector = DeletingVectorIndex()
+    service = make_ingestion(tmp_path, vector, graph, repo)
+    await service.accept_upload(pdf_upload(), "d1", "t1")
+
+    await service.run_pipeline("d1", "t1")
+
+    assert vector.deleted == ["d1"]
+    graph.delete_document_graph.assert_called_once_with("d1")
+    graph.build_from_extraction.assert_not_called()

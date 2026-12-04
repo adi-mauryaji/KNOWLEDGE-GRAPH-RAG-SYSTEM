@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -63,7 +64,8 @@ def test_build_services_wires_one_set_of_adapters():
     assert vector_index.embedder is embedder.return_value
     assert vector_index.collection == "col"
     assert services.chat.llm is llm.return_value
-    assert (services.ingestion.upload_dir, services.ingestion.skip_extraction) == ("up", True)
+    assert services.ingestion.skip_extraction is True
+    assert services.ingestion.blob_store.root == Path("up").resolve()
     assert isinstance(services.ingestion.repository, PostgresDocumentRepository)
     assert services.engine.url == settings.database_url
     assert isinstance(services.ingestion.job_queue, ProcrastinateJobQueue)

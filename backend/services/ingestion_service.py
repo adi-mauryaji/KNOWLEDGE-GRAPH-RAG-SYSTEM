@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from fastapi import UploadFile
 
-from core.ports import INGESTION_STAGES, DocumentRepository, Extractor, GraphWriter, JobQueue, Parser, VectorIndex
+from core.ports import (INGESTION_STAGES, BlobStore, DocumentRepository, Extractor, GraphWriter, JobQueue,
+                        Parser, VectorIndex)
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
 from models.document import DocumentMetadata, DocumentStatus, Chunk, StageStatus
@@ -14,6 +15,11 @@ from models.chat import DocumentUploadResponse
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+def document_key(tenant_id: str, doc_id: str) -> str:
+    """Blob key of an uploaded PDF; the user's filename stays out of paths"""
+    return f"{tenant_id}/{doc_id}.pdf"
 
 
 @dataclass
@@ -27,7 +33,7 @@ class IngestionService:
 
     def __init__(self, parser: Parser, chunker: Chunker, vector_index: VectorIndex,
                  extractor: Extractor, graph_writer: GraphWriter, repository: DocumentRepository,
-                 job_queue: JobQueue, upload_dir: str, skip_extraction: bool = False,
+                 job_queue: JobQueue, blob_store: BlobStore, skip_extraction: bool = False,
                  extraction_concurrency: int = 5, cleaner: TextCleaner | None = None):
         self.parser = parser
         self.cleaner = cleaner or TextCleaner()
@@ -37,21 +43,15 @@ class IngestionService:
         self.graph_writer = graph_writer
         self.repository = repository
         self.job_queue = job_queue
-        self.upload_dir = upload_dir
+        self.blob_store = blob_store
         self.skip_extraction = skip_extraction
         self.extraction_concurrency = extraction_concurrency
 
-    def _file_path(self, doc_id: str, filename: str) -> Path:
-        return Path(self.upload_dir) / f"{doc_id}_{filename}"
-
     async def accept_upload(self, file: UploadFile, doc_id: str, tenant_id: str) -> DocumentUploadResponse:
-        """Save the file, record the document, queue the pipeline; returns before any processing"""
-        filename = file.filename or "document.pdf"
-        file_path = self._file_path(doc_id, filename)
-        file_path.parent.mkdir(parents=True, exist_ok=True)
+        """Record the document, store the file, queue the pipeline; returns before any processing"""
+        # display name only: a name like "../../x.pdf" keeps its last part and never reaches a path
+        filename = Path(file.filename or "").name or "document.pdf"
         content = await file.read()
-        await asyncio.to_thread(file_path.write_bytes, content)
-        logger.info(f"[{doc_id}] Saved file: {filename} ({len(content)} bytes)")
 
         meta = DocumentMetadata(
             doc_id=doc_id, filename=filename, file_hash="",
@@ -59,9 +59,11 @@ class IngestionService:
         )
         await self.repository.add(meta, tenant_id)
         try:
+            await self.blob_store.put(document_key(tenant_id, doc_id), content)
+            logger.info(f"[{doc_id}] Stored file: {filename} ({len(content)} bytes)")
             job_id = await self.job_queue.enqueue_ingestion(doc_id, tenant_id)
         except Exception as e:
-            meta.status, meta.error_message = "failed", f"could not queue the job: {e}"
+            meta.status, meta.error_message = "failed", f"upload could not be stored or queued: {e}"
             await self.repository.update(meta, tenant_id)
             raise
         logger.info(f"[{doc_id}] Queued as job {job_id}")
@@ -88,10 +90,10 @@ class IngestionService:
             else:
                 # 1. Load PDF + clean
                 async with self._stage(doc_id, "parse"):
-                    file_path = self._file_path(doc_id, meta.filename)
-                    documents = await asyncio.to_thread(self._parse, file_path, doc_id)
-                    meta.total_pages = len(documents)
-                    meta.file_hash = self.parser.compute_hash(str(file_path))
+                    async with self.blob_store.local_copy(document_key(tenant_id, doc_id)) as file_path:
+                        documents = await asyncio.to_thread(self._parse, file_path, doc_id)
+                        meta.total_pages = len(documents)
+                        meta.file_hash = await asyncio.to_thread(self.parser.compute_hash, str(file_path))
 
                 # 2. Chunk; the chunks are kept in Postgres (system of record)
                 async with self._stage(doc_id, "chunk"):
@@ -105,6 +107,8 @@ class IngestionService:
                 async with self._stage(doc_id, "embed"):
                     await asyncio.to_thread(self.vector_index.upsert_chunks, [c.model_dump() for c in chunks])
                 logger.info(f"[{doc_id}] Stored {len(chunks)} chunks in Qdrant")
+                if await self._deleted_meanwhile(doc_id, tenant_id):
+                    return
 
             # 4. Entity extraction + graph (MERGE, safe to repeat)
             if self.skip_extraction:
@@ -118,6 +122,8 @@ class IngestionService:
                         run.note = f"extraction failed for {len(errors)} of {len(chunks)} chunks: {errors[0]}"
                         logger.warning(f"[{doc_id}] {run.note}")
                 meta.entities_extracted, meta.relationships_extracted = entities, rels
+                if await self._deleted_meanwhile(doc_id, tenant_id):
+                    return
 
             meta.status = "completed"
             meta.processed_at = datetime.datetime.now(datetime.timezone.utc)
@@ -129,6 +135,15 @@ class IngestionService:
             await self.repository.update(meta, tenant_id)
             logger.error(f"[{doc_id}] Ingestion failed: {e}", exc_info=True)
             raise
+
+    async def _deleted_meanwhile(self, doc_id: str, tenant_id: str) -> bool:
+        """The document was deleted while this run worked: remove what the run wrote, then stop"""
+        if await self.repository.get(doc_id, tenant_id) is not None:
+            return False
+        logger.info(f"[{doc_id}] Deleted during processing; removing its vectors and graph data")
+        await asyncio.to_thread(self.vector_index.delete_document, doc_id)
+        await asyncio.to_thread(self.graph_writer.delete_document_graph, doc_id)
+        return True
 
     def _parse(self, file_path: Path, doc_id: str) -> list:
         documents = self.parser.load(str(file_path), doc_id)
@@ -201,9 +216,10 @@ class IngestionService:
         if await self.repository.get(doc_id, tenant_id) is None:
             return False
 
-        # derived indexes first, so a failure leaves the record for a retry
+        # derived data and the file first, the record last, so a failure leaves the record for a retry
         self.vector_index.delete_document(doc_id)
         self.graph_writer.delete_document_graph(doc_id)
+        await self.blob_store.delete(document_key(tenant_id, doc_id))
         await self.repository.delete(doc_id, tenant_id)
         logger.info(f"Deleted document {doc_id}")
         return True

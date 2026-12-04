@@ -265,7 +265,8 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
 | `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |
 | `RUN_WORKER_IN_API` | `true` | Runs the upload worker inside the backend. Set to `false` and run `python worker.py` to keep them separate |
-| `UPLOAD_DIR` | `/app/uploads` | Where PDFs are saved. Use `uploads` when running locally |
+| `UPLOAD_DIR` | `/app/uploads` | Folder for uploaded PDFs, kept as `<tenant>/<doc_id>.pdf`. Use `uploads` when running locally |
+| `MAX_FILE_SIZE_MB` | `50` | Largest PDF the upload accepts |
 
 The frontend reads one setting from its environment: `BACKEND_API_URL`, which defaults to `http://localhost:8000/api/v1`.
 
@@ -294,6 +295,7 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 │   ├── db/                 # Postgres tables and document repository
 │   ├── migrations/         # Alembic migrations (alembic upgrade heads)
 │   ├── jobs/               # Job queue (Procrastinate) and the upload task
+│   ├── storage/            # File storage for uploaded PDFs (local folder)
 │   ├── worker.py           # Optional separate worker process
 │   ├── ingestion/          # PDF loading, text cleaning, chunking
 │   ├── embeddings/         # OpenAI, BGE and Gemini embedders
@@ -333,9 +335,6 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 
 - **PDF only, no OCR:** only `.pdf` files are accepted, and scanned PDFs won't produce usable text.
 - **No authentication:** the API is open to anyone who can reach it, so run it only on your own machine.
-- **Uploaded files stay on disk:** deleting a document removes it from Postgres, Qdrant and Neo4j, but not the PDF in `UPLOAD_DIR`.
 - **Rate limits:** extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time. If some chunks fail, the document still completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
-- **Deleting during processing:** deleting a document while its upload is still being processed can leave some of its data in Qdrant or Neo4j.
 - **Duplicate uploads:** uploading the same file twice creates two documents.
-- **Upload size:** the limit is a fixed 50 MB. `MAX_FILE_SIZE_MB` is defined but not used.
 - **Unused settings:** `MIN_RELEVANCE_SCORE`, `VECTOR_WEIGHT`, `DEFAULT_TOP_K` and `DEBUG` currently have no effect, and neither does `vector_weight` in chat requests.

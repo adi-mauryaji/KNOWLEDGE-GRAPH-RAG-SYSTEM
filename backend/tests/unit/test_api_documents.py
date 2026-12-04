@@ -39,3 +39,15 @@ def test_bad_requests_are_rejected(api):
     assert client.get("/api/v1/document/01a23b76-0000-7000-8000-000000000000").status_code == 404
     assert client.delete("/api/v1/document/not-a-uuid").status_code == 422
     assert jobs.jobs == []
+
+
+def test_upload_over_the_size_limit_is_rejected(api, monkeypatch):
+    from api.routes import documents
+    from utils.config import Settings
+    client, jobs = api
+    monkeypatch.setattr(documents, "get_settings", lambda: Settings(_env_file=None, MAX_FILE_SIZE_MB=0))
+
+    response = client.post("/api/v1/upload", files={"file": ("a.pdf", b"%PDF", "application/pdf")})
+
+    assert response.status_code == 413 and "Max 0 MB" in response.json()["detail"]
+    assert jobs.jobs == []

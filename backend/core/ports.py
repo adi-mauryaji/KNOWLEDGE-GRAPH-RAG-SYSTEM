@@ -6,6 +6,8 @@ A new provider is a new adapter that satisfies one of these protocols.
 """
 from __future__ import annotations
 
+from contextlib import AbstractAsyncContextManager
+from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
@@ -45,6 +47,18 @@ class JobQueue(Protocol):
     async def enqueue_ingestion(self, doc_id: str, tenant_id: str) -> int: ...
 
     async def latest_job(self, doc_id: str) -> JobInfo | None: ...
+
+
+class BlobStore(Protocol):
+    """Uploaded files by key, e.g. `<tenant>/<doc_id>.pdf` (ADR-003). Local folder now, S3-compatible later."""
+
+    async def put(self, key: str, data: bytes) -> None: ...
+
+    def local_copy(self, key: str) -> AbstractAsyncContextManager[Path]:
+        """A local file path for the blob while the context is open (parsers need a path)"""
+        ...
+
+    async def delete(self, key: str) -> None: ...
 
 
 class LLMGateway(Protocol):

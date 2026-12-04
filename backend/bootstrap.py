@@ -17,6 +17,7 @@ from ingestion.pdf_loader import PDFLoader
 from llm.llm_factory import get_llm
 from retrieval.hybrid_retriever import HybridRetriever
 from retrieval.reranker import SimpleReranker
+from storage.local_blob_store import LocalBlobStore
 from services.chat_service import ChatService
 from services.ingestion_service import IngestionService
 from utils.config import Settings
@@ -50,7 +51,7 @@ def build_services(settings: Settings) -> Services:
         graph_writer=GraphBuilder(),
         repository=repository,
         job_queue=ProcrastinateJobQueue(queue_app),
-        upload_dir=settings.UPLOAD_DIR,
+        blob_store=LocalBlobStore(settings.UPLOAD_DIR),
         skip_extraction=settings.SKIP_EXTRACTION,
         extraction_concurrency=settings.EXTRACTION_CONCURRENCY,
     )

@@ -8,6 +8,7 @@ from core.ids import uuid7
 from models.chat import DocumentUploadResponse
 from models.document import DocumentMetadata, DocumentStatus
 from services.ingestion_service import IngestionService
+from utils.config import get_settings
 
 router = APIRouter()
 
@@ -28,8 +29,9 @@ async def upload_document(
     if not file.filename or not file.filename.endswith('.pdf'):
         raise HTTPException(status_code=400,detail='Only PDF files accepted')
 
-    if file.size is not None and file.size > 50*1024*1024:
-        raise HTTPException(status_code=413, detail="File too large. Max 50MB")
+    max_mb = get_settings().MAX_FILE_SIZE_MB
+    if file.size is not None and file.size > max_mb*1024*1024:
+        raise HTTPException(status_code=413, detail=f"File too large. Max {max_mb} MB")
 
     doc_id = str(uuid7())
 

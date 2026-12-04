@@ -111,6 +111,7 @@ class Settings(BaseSettings):
 
     # Upload
 
+    # Root of the local blob store: files are kept as <tenant>/<doc_id>.pdf
     UPLOAD_DIR: str = "/app/uploads"
     MAX_FILE_SIZE_MB: int = 50
 
