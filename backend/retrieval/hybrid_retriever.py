@@ -26,10 +26,14 @@ class HybridRetriever:
         self.min_score = min_score
         self.rrf_k = rrf_k
 
+    @staticmethod
+    def pool_size(top_k: int) -> int:
+        """Each retriever goes deeper than top_k so fusion has candidates to work with."""
+        return max(top_k * 4, 20)
+
     async def retrieve(self, query: str, top_k: int, doc_ids: list[str] | None, tenant_id: str,
                        use_graph: bool = True) -> Retrieval:
-        # each list goes deeper than top_k so fusion has candidates to work with
-        pool = max(top_k * 4, 20)
+        pool = self.pool_size(top_k)
 
         async def graph_hits() -> list[tuple[str, float]]:
             if not use_graph:
@@ -41,6 +45,12 @@ class HybridRetriever:
             asyncio.to_thread(self.vector_index.keyword_search, query, pool, doc_ids, tenant_id),
             graph_hits(),
         )
+        return await self.fuse(query, dense, keyword, graph, top_k)
+
+    async def fuse(self, query: str, dense: list[RetrievedChunk], keyword: list[RetrievedChunk],
+                   graph: list[tuple[str, float]], top_k: int) -> Retrieval:
+        """Fusion onwards, on lists already retrieved: the eval harness scores RRF k and the
+        reranker by calling this with one query pass (evaluation/strategies.py)."""
         fused = reciprocal_rank_fusion({
             "vector": [c.chunk_id for c in dense],
             "keyword": [c.chunk_id for c in keyword],

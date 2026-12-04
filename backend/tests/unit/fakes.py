@@ -1,7 +1,9 @@
 """In-memory adapters for unit tests. Each one passes the same contract tests
 as its real adapter (test_document_repository.py)."""
+from typing import Literal
+
 from core.ports import INGESTION_STAGES
-from models.document import Chunk, DocumentMetadata, JobInfo
+from models.document import Chunk, DocumentMetadata, JobInfo, RetrievedChunk
 
 
 class InMemoryDocumentRepository:
@@ -72,3 +74,49 @@ class FakeJobQueue:
     async def latest_job(self, doc_id: str) -> JobInfo | None:
         ids = [job_id for job_id, d, _ in self.jobs if d == doc_id]
         return JobInfo(id=ids[-1], status="todo", attempts=0) if ids else None
+
+
+def chunk(chunk_id: str, score: float = 0.0, text: str = "unrelated words",
+          source: Literal["vector", "keyword", "graph", "hybrid"] = "vector") -> RetrievedChunk:
+    return RetrievedChunk(chunk_id=chunk_id, doc_id="d1", text=text, filename="f.pdf",
+                          page_number=1, score=score, source=source)
+
+
+class FakeVectorIndex:
+    def __init__(self, hits=(), keyword_hits=(), by_id=None):
+        self.hits, self.keyword_hits, self.by_id = list(hits), list(keyword_hits), by_id or {}
+        self.search_calls, self.keyword_calls, self.upserted, self.deleted = [], [], [], []
+        self.tenants = []
+
+    def search(self, query, top_k, doc_ids, tenant_id, min_score=0.5):
+        self.search_calls.append((query, top_k, doc_ids, tenant_id, min_score))
+        return [c.model_copy() for c in self.hits]
+
+    def keyword_search(self, query, top_k, doc_ids, tenant_id):
+        self.keyword_calls.append((query, top_k, doc_ids, tenant_id))
+        return [c.model_copy() for c in self.keyword_hits]
+
+    def fetch_by_ids(self, chunk_ids):
+        return [self.by_id[i].model_copy() for i in chunk_ids if i in self.by_id]
+
+    def upsert_chunks(self, chunks, tenant_id):
+        if getattr(self, "fail_next", False):
+            self.fail_next = False
+            raise ConnectionError("qdrant down")
+        self.upserted.extend(chunks)
+        self.tenants.append(tenant_id)
+
+    def delete_document(self, doc_id):
+        self.deleted.append(doc_id)
+
+
+class FakeGraphSearch:
+    def __init__(self, hits=()):
+        self.hits, self.calls = list(hits), []
+
+    def search(self, query, top_k, doc_ids, tenant_id):
+        self.calls.append((query, top_k, doc_ids, tenant_id))
+        return self.hits
+
+    def subgraph(self, tenant_id, doc_id=None, entity_type=None, limit=100):
+        return {"nodes": [], "edges": []}

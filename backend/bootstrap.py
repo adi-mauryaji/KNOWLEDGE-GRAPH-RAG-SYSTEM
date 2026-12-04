@@ -25,6 +25,16 @@ from vector_store.vector_retriever import VectorRetriever
 
 
 @dataclass(frozen=True)
+class RetrievalStack:
+    """The query side on its own: Qdrant + Neo4j + reranker, no Postgres, queue or LLM.
+    The eval harness (evaluation/run.py) builds this and nothing else."""
+    vector_index: VectorRetriever
+    graph_store: Neo4jGraphStore
+    reranker: PassThroughReranker
+    retriever: HybridRetriever
+
+
+@dataclass(frozen=True)
 class Services:
     ingestion: IngestionService
     chat: ChatService
@@ -33,12 +43,22 @@ class Services:
     graph_store: Neo4jGraphStore  # graph view route
 
 
+def build_retrieval_stack(settings: Settings) -> RetrievalStack:
+    """Everything a query needs, built once. Shared by build_services and the eval harness."""
+    vector_index = VectorRetriever(get_qdrant_client(), get_embedder(), settings.COLLECTION_NAME)
+    graph_store = Neo4jGraphStore()
+    reranker = PassThroughReranker()
+    retriever = HybridRetriever(vector_index, graph_store, reranker,
+                                min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K)
+    return RetrievalStack(vector_index=vector_index, graph_store=graph_store,
+                          reranker=reranker, retriever=retriever)
+
+
 def build_services(settings: Settings) -> Services:
     engine = create_engine(settings.database_url)
     repository = PostgresDocumentRepository(create_session_factory(engine))
     queue_app = create_queue_app(settings.database_url)
-    vector_index = VectorRetriever(get_qdrant_client(), get_embedder(), settings.COLLECTION_NAME)
-    graph_store = Neo4jGraphStore()
+    stack = build_retrieval_stack(settings)
 
     ingestion = IngestionService(
         parser=PDFLoader(),
@@ -47,16 +67,15 @@ def build_services(settings: Settings) -> Services:
             chunk_size=settings.CHUNK_SIZE,
             chunk_overlap=settings.CHUNK_OVERLAP,
         ),
-        vector_index=vector_index,
+        vector_index=stack.vector_index,
         extractor=EntityExtractor(),
-        graph_writer=graph_store,
+        graph_writer=stack.graph_store,
         repository=repository,
         job_queue=ProcrastinateJobQueue(queue_app),
         blob_store=LocalBlobStore(settings.UPLOAD_DIR),
         skip_extraction=settings.SKIP_EXTRACTION,
         extraction_concurrency=settings.EXTRACTION_CONCURRENCY,
     )
-    retriever = HybridRetriever(vector_index, graph_store, PassThroughReranker(),
-                                min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K)
-    chat = ChatService(retriever, get_llm())
-    return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app, graph_store=graph_store)
+    chat = ChatService(stack.retriever, get_llm())
+    return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app,
+                    graph_store=stack.graph_store)

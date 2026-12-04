@@ -22,7 +22,7 @@ from models.graph import Entity, ExtractionResult, Relationship
 from retrieval.hybrid_retriever import HybridRetriever, Retrieval
 from retrieval.reranker import PassThroughReranker
 from db.document_repository import PostgresDocumentRepository
-from fakes import FakeJobQueue, InMemoryDocumentRepository
+from fakes import FakeGraphSearch, FakeJobQueue, FakeVectorIndex, InMemoryDocumentRepository, chunk
 from jobs.procrastinate_queue import ProcrastinateJobQueue
 from storage.local_blob_store import LocalBlobStore
 from services.chat_service import NO_ANSWER, ChatService
@@ -60,51 +60,6 @@ def test_adapter_satisfies_port(port, adapter):
         assert [p.name for p in got[:len(want)]] == want, f"{adapter.__name__}.{name}"
         # extra adapter parameters must be optional
         assert all(p.default is not inspect.Parameter.empty for p in got[len(want):])
-
-
-def chunk(chunk_id, score=0.0, text="unrelated words", source="vector"):
-    return RetrievedChunk(chunk_id=chunk_id, doc_id="d1", text=text, filename="f.pdf",
-                          page_number=1, score=score, source=source)
-
-
-class FakeVectorIndex:
-    def __init__(self, hits=(), keyword_hits=(), by_id=None):
-        self.hits, self.keyword_hits, self.by_id = list(hits), list(keyword_hits), by_id or {}
-        self.search_calls, self.keyword_calls, self.upserted, self.deleted = [], [], [], []
-        self.tenants = []
-
-    def search(self, query, top_k, doc_ids, tenant_id, min_score=0.5):
-        self.search_calls.append((query, top_k, doc_ids, tenant_id, min_score))
-        return [c.model_copy() for c in self.hits]
-
-    def keyword_search(self, query, top_k, doc_ids, tenant_id):
-        self.keyword_calls.append((query, top_k, doc_ids, tenant_id))
-        return [c.model_copy() for c in self.keyword_hits]
-
-    def fetch_by_ids(self, chunk_ids):
-        return [self.by_id[i].model_copy() for i in chunk_ids if i in self.by_id]
-
-    def upsert_chunks(self, chunks, tenant_id):
-        if getattr(self, "fail_next", False):
-            self.fail_next = False
-            raise ConnectionError("qdrant down")
-        self.upserted.extend(chunks)
-        self.tenants.append(tenant_id)
-
-    def delete_document(self, doc_id):
-        self.deleted.append(doc_id)
-
-
-class FakeGraphSearch:
-    def __init__(self, hits=()):
-        self.hits, self.calls = list(hits), []
-
-    def search(self, query, top_k, doc_ids, tenant_id):
-        self.calls.append((query, top_k, doc_ids, tenant_id))
-        return self.hits
-
-    def subgraph(self, tenant_id, doc_id=None, entity_type=None, limit=100):
-        return {"nodes": [], "edges": []}
 
 
 async def test_hybrid_retriever_fuses_dense_keyword_and_graph():

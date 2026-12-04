@@ -1,0 +1,144 @@
+"""Score retrieval on the golden set: `python -m evaluation.run` from backend/.
+
+Needs Qdrant and Neo4j running with the corpus the golden set refers to; Postgres and the LLM are
+not touched, so a run makes no API calls and costs nothing. `--list-corpus` prints the ingested
+documents, which is how the expectations in the golden set are written.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+from qdrant_client import QdrantClient, models
+
+from bootstrap import build_retrieval_stack
+from evaluation.golden_set import DEFAULT_PATH, EXAMPLE_PATH, GoldenQuestion, GoldenSet
+from evaluation.harness import evaluate
+from evaluation.metrics import score_ranking
+from evaluation.report import as_json, format_misses, format_per_question, format_table
+from evaluation.strategies import Knobs, Ranking
+from graph.neo4j_client import get_driver
+from utils.config import Settings, get_settings
+from vector_store.qdrant_client import get_qdrant_client, init_qdrant
+
+
+def _ints(raw: str) -> tuple[int, ...]:
+    values = tuple(int(part) for part in raw.split(",") if part.strip())
+    if not values or any(v < 1 for v in values):
+        raise argparse.ArgumentTypeError(f"expected comma-separated positive integers, got {raw!r}")
+    return values
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    settings = get_settings()
+    parser = argparse.ArgumentParser(prog="python -m evaluation.run", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--golden", type=Path, default=DEFAULT_PATH, help=f"golden set JSON (default {DEFAULT_PATH.name})")
+    parser.add_argument("--cutoffs", type=_ints, default=(1, 3, 5), help="k values to score at (default 1,3,5)")
+    parser.add_argument("--rrf-k", type=_ints, default=(settings.RRF_K,),
+                        help=f"RRF k values, one fused row each (default {settings.RRF_K})")
+    parser.add_argument("--min-score", type=float, default=settings.MIN_RELEVANCE_SCORE,
+                        help=f"dense score threshold (default {settings.MIN_RELEVANCE_SCORE})")
+    parser.add_argument("--no-graph", action="store_true", help="skip the graph retriever")
+    parser.add_argument("--no-rerank", action="store_true", help="skip the configured reranker's row")
+    parser.add_argument("--tenant", help="tenant to query (default: the golden set's, else DEFAULT_TENANT_ID)")
+    parser.add_argument("--per-question", action="store_true", help="also print every question's scores")
+    parser.add_argument("--json", type=Path, help="write the full result to this file")
+    parser.add_argument("--quiet", action="store_true", help="no progress lines")
+    parser.add_argument("--list-corpus", action="store_true", help="list the ingested documents and exit")
+    return parser.parse_args(argv)
+
+
+def resolve_golden_path(path: Path) -> Path:
+    if path.exists():
+        return path
+    hint = f"copy {EXAMPLE_PATH.name} to {DEFAULT_PATH.name} and point it at your own documents"
+    raise SystemExit(f"no golden set at {path}: {hint}, or pass --golden")
+
+
+def tenant_filter(tenant_id: str) -> models.Filter:
+    return models.Filter(must=[models.FieldCondition(key="tenant_id", match=models.MatchValue(value=tenant_id))])
+
+
+def list_corpus(client: QdrantClient, collection: str, tenant_id: str) -> str:
+    """Ingested documents, for writing `filename` / `doc_id` expectations."""
+    documents: dict[tuple[str, str], int] = {}
+    offset = None
+    while True:
+        points, offset = client.scroll(collection_name=collection, scroll_filter=tenant_filter(tenant_id),
+                                       with_payload=["filename", "doc_id"], limit=256, offset=offset)
+        for point in points:
+            payload = point.payload or {}
+            key = (str(payload.get("filename", "")), str(payload.get("doc_id", "")))
+            documents[key] = documents.get(key, 0) + 1
+        if offset is None:
+            break
+    if not documents:
+        return f"collection {collection} holds no chunks for tenant {tenant_id}"
+    lines = [f"{len(documents)} documents in {collection} for tenant {tenant_id}:"]
+    lines += [f"  {chunks:5d} chunks · {filename} · doc_id {doc_id}"
+              for (filename, doc_id), chunks in sorted(documents.items())]
+    return "\n".join(lines)
+
+
+def _progress(total: int, knobs: Knobs) -> object:
+    done = 0
+
+    def report(question: GoldenQuestion, rankings: list[Ranking]) -> None:
+        nonlocal done
+        done += 1
+        last = rankings[-1]
+        score = score_ranking(question.match_ranking(last.chunks), len(question.relevant), knobs.max_k)
+        print(f"[{done:>{len(str(total))}}/{total}] {question.id} · {last.strategy}"
+              f" recall@{knobs.max_k} {score.recall:.2f}", file=sys.stderr)
+
+    return report
+
+
+async def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    settings: Settings = get_settings()
+
+    # the golden set is read and validated first, so a typo in it does not need a running service
+    golden = None
+    tenant_id = args.tenant or settings.DEFAULT_TENANT_ID
+    if not args.list_corpus:
+        golden = GoldenSet.load(resolve_golden_path(args.golden))
+        tenant_id = args.tenant or golden.tenant_id or settings.DEFAULT_TENANT_ID
+
+    await init_qdrant()  # refuses to run on an embedding dimension the collection does not hold
+    client = get_qdrant_client()
+
+    if args.list_corpus:
+        print(list_corpus(client, settings.COLLECTION_NAME, tenant_id))
+        return 0
+
+    assert golden is not None
+    chunks = client.count(settings.COLLECTION_NAME, count_filter=tenant_filter(tenant_id), exact=True).count
+    if not chunks:
+        raise SystemExit(f"no chunks for tenant {tenant_id} in {settings.COLLECTION_NAME}: ingest the corpus first")
+
+    knobs = Knobs(cutoffs=args.cutoffs, min_score=args.min_score, rrf_ks=args.rrf_k,
+                  use_graph=not args.no_graph, rerank=not args.no_rerank)
+    stack = build_retrieval_stack(settings)
+    if knobs.use_graph:
+        get_driver().verify_connectivity()
+
+    evaluation = await evaluate(golden, stack.vector_index, stack.graph_store, stack.reranker,
+                                tenant_id=tenant_id, knobs=knobs,
+                                progress=None if args.quiet else _progress(len(golden.questions), knobs))  # type: ignore[arg-type]
+
+    print(f"\n{format_table(evaluation)}\n\n{format_misses(evaluation)}")
+    if args.per_question:
+        print(f"\n{format_per_question(evaluation)}")
+    if args.json:
+        args.json.write_text(json.dumps(as_json(evaluation, str(args.golden)), indent=2), encoding="utf-8")
+        print(f"\nwritten to {args.json}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))

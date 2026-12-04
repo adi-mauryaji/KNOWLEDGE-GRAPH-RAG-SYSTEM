@@ -1,0 +1,103 @@
+"""One ranked list of chunks per retrieval strategy, so each can be scored on its own.
+
+dense, BM25 and graph come straight from the ports at the same pool depth fusion sees; every
+`fused(k=…)` row then re-fuses those three lists through the production HybridRetriever, so a
+whole RRF k sweep costs one query pass and no fusion logic is duplicated here.
+"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from time import perf_counter
+
+from core.ports import GraphSearch, Reranker, VectorIndex
+from evaluation.golden_set import GoldenQuestion
+from models.document import RetrievedChunk
+from retrieval.hybrid_retriever import HybridRetriever
+from retrieval.reranker import PassThroughReranker
+
+VECTOR, KEYWORD, GRAPH = "vector", "keyword", "graph"
+
+
+@dataclass(frozen=True)
+class Knobs:
+    """What a run is measuring. Defaults mirror the application's settings."""
+    cutoffs: tuple[int, ...] = (1, 3, 5)
+    min_score: float = 0.5          # dense score threshold (MIN_RELEVANCE_SCORE)
+    rrf_ks: tuple[int, ...] = (60,)  # one fused row per value (RRF_K)
+    use_graph: bool = True
+    rerank: bool = True              # also score the configured Reranker on top of the first fused row
+
+    @property
+    def max_k(self) -> int:
+        return max(self.cutoffs)
+
+    @property
+    def pool(self) -> int:
+        return HybridRetriever.pool_size(self.max_k)
+
+
+@dataclass(frozen=True)
+class Ranking:
+    """What one strategy returned for one question, best first."""
+    strategy: str
+    chunks: list[RetrievedChunk]
+    elapsed_ms: float
+
+
+def fused_name(rrf_k: int) -> str:
+    return f"fused(k={rrf_k})"
+
+
+def _elapsed_ms(since: float) -> float:
+    return (perf_counter() - since) * 1000
+
+
+async def retrieve_all(vector_index: VectorIndex, graph_search: GraphSearch, reranker: Reranker,
+                       question: GoldenQuestion, tenant_id: str, knobs: Knobs) -> list[Ranking]:
+    """Every strategy's ranking for one question. The three retrievers are timed one at a time,
+    so each row's ms is that retriever's own cost; the API runs them concurrently."""
+    query, doc_ids, pool = question.question, question.doc_ids, knobs.pool
+
+    started = perf_counter()
+    dense = await asyncio.to_thread(vector_index.search, query, pool, doc_ids, tenant_id, knobs.min_score)
+    rankings = [Ranking(VECTOR, dense, _elapsed_ms(started))]
+
+    started = perf_counter()
+    keyword = await asyncio.to_thread(vector_index.keyword_search, query, pool, doc_ids, tenant_id)
+    rankings.append(Ranking(KEYWORD, keyword, _elapsed_ms(started)))
+
+    graph_hits: list[tuple[str, float]] = []
+    if knobs.use_graph:
+        started = perf_counter()
+        graph_hits = await asyncio.to_thread(graph_search.search, query, pool, doc_ids, tenant_id)
+        graph_chunks = await _hydrate(vector_index, graph_hits)
+        rankings.append(Ranking(GRAPH, graph_chunks, _elapsed_ms(started)))
+
+    for rrf_k in knobs.rrf_ks:
+        fuser = HybridRetriever(vector_index, graph_search, _FUSION_ONLY, min_score=knobs.min_score, rrf_k=rrf_k)
+        started = perf_counter()
+        fused = await fuser.fuse(query, dense, keyword, graph_hits, knobs.max_k)
+        rankings.append(Ranking(fused_name(rrf_k), fused.chunks, _elapsed_ms(started)))
+
+    if knobs.rerank:
+        rrf_k = knobs.rrf_ks[0]
+        fuser = HybridRetriever(vector_index, graph_search, reranker, min_score=knobs.min_score, rrf_k=rrf_k)
+        started = perf_counter()
+        reranked = await fuser.fuse(query, dense, keyword, graph_hits, knobs.max_k)
+        rankings.append(Ranking(f"{fused_name(rrf_k)}+rerank", reranked.chunks, _elapsed_ms(started)))
+
+    return rankings
+
+
+async def _hydrate(vector_index: VectorIndex, hits: list[tuple[str, float]]) -> list[RetrievedChunk]:
+    """Chunk text for the graph's ids, kept in the graph's own order (fetch_by_ids promises none);
+    ids no longer in Qdrant drop out, as they do in production."""
+    if not hits:
+        return []
+    found = {c.chunk_id: c for c in await asyncio.to_thread(vector_index.fetch_by_ids, [cid for cid, _ in hits])}
+    return [found[cid].model_copy(update={"score": score}) for cid, score in hits if cid in found]
+
+
+# `fused(k=…)` rows are fusion on its own, whatever Reranker the application is configured with
+_FUSION_ONLY = PassThroughReranker()

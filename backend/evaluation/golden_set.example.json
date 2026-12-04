@@ -1,0 +1,43 @@
+{
+  "name": "example golden set (replace with your own corpus)",
+  "notes": "Every expectation form is shown once. Copy this file to golden_set.json, run `python -m evaluation.run --list-corpus` to see the filenames and doc_ids that are actually ingested, and write questions against them. tenant_id: null means the configured DEFAULT_TENANT_ID.",
+  "tenant_id": null,
+  "questions": [
+    {
+      "id": "q1-phrase",
+      "question": "What does BERT stand for?",
+      "notes": "Simplest form: the passage is named by a phrase it has to contain.",
+      "relevant": [
+        {"must_contain": ["Bidirectional Encoder Representations from Transformers"]}
+      ]
+    },
+    {
+      "id": "q2-two-passages",
+      "question": "How is BERT pre-trained?",
+      "notes": "Two passages answer this one, so recall@k can be 0.5. Both phrases of one expectation have to be in the same chunk.",
+      "tags": ["multi-passage"],
+      "relevant": [
+        {"filename": "bert.pdf", "must_contain": ["masked language model"]},
+        {"filename": "bert.pdf", "must_contain": ["next sentence prediction"]}
+      ]
+    },
+    {
+      "id": "q3-document-level",
+      "question": "Which paper introduced the transformer architecture?",
+      "notes": "No must_contain: any chunk of this document counts, which is the loosest useful expectation.",
+      "relevant": [
+        {"filename": "attention-is-all-you-need.pdf"}
+      ]
+    },
+    {
+      "id": "q4-scoped",
+      "question": "What is the size of the BERT-base model?",
+      "notes": "doc_ids scopes the retrievers the way the chat request's document filter does; page pins the expectation to one page. Replace the doc_id with one from --list-corpus.",
+      "tags": ["scoped"],
+      "doc_ids": ["0194a1c2-3d4e-7f00-8899-aabbccddeeff"],
+      "relevant": [
+        {"doc_id": "0194a1c2-3d4e-7f00-8899-aabbccddeeff", "page": 3, "must_contain": ["110M parameters"]}
+      ]
+    }
+  ]
+}

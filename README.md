@@ -286,6 +286,20 @@ python -m pytest tests/unit -q
 
 The tests don't need API keys. When the `kg-rag-postgres` container is running, the repository tests also run against Postgres, in a separate `kgrag_test` database. Otherwise those tests are skipped.
 
+## Retrieval quality
+
+`backend/evaluation/` scores dense, BM25, graph and fused retrieval on a golden set of questions,
+so a retrieval change can be judged on numbers. It calls no LLM.
+
+```bash
+cd backend
+python -m evaluation.run --list-corpus   # the ingested documents, for writing the golden set
+python -m evaluation.run                 # recall@k, MRR, hit rate and precision per strategy
+```
+
+See [backend/evaluation/README.md](backend/evaluation/README.md) for the golden set format and
+what the numbers mean.
+
 ## Project structure
 
 ```text
@@ -309,6 +323,7 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 │   ├── llm/                # Gemini and OpenAI clients, prompts
 │   ├── models/             # Pydantic models
 │   ├── utils/              # Settings and logging
+│   ├── evaluation/         # Retrieval eval harness and the golden set
 │   └── tests/unit/         # Unit tests
 ├── frontend/
 │   ├── app.py              # Streamlit home page
