@@ -65,6 +65,19 @@ def test_expectations_match_on_case_and_whitespace_insensitive_text():
     assert not Expectation(chunk_id="c2").matches(found)
 
 
+def test_normalise_folds_what_pdf_extraction_does_to_text():
+    """Measured on a real paper: ligatures, curly quotes, en-dashes and line-end hyphens are all in
+    the stored text, and a golden phrase is typed in plain ASCII. Each of these was a silent miss."""
+    found = chunk("c1", text="The \ufb01rst big challenge is the general IT infrastruc-\nture, "
+                             "the \u201cDigital Twin\u201d \u2013 see pages 10\u201320.")
+
+    assert Expectation(must_contain=["the first big challenge"]).matches(found)    # fi ligature
+    assert Expectation(must_contain=["general IT infrastructure"]).matches(found)  # hyphen + line break
+    assert Expectation(must_contain=['the "Digital Twin"']).matches(found)         # curly quotes
+    assert Expectation(must_contain=["see pages 10-20"]).matches(found)            # en-dash
+    assert not Expectation(must_contain=["the second big challenge"]).matches(found)
+
+
 def test_every_phrase_of_one_expectation_has_to_be_in_the_same_chunk():
     found = chunk("c1", text="masked language model")
 
@@ -258,9 +271,11 @@ async def test_the_report_carries_every_strategy_in_both_shapes():
     assert "recall@1" in table and "recall@3" in table and "mrr@3" in table
     assert all(name in table for name in ("vector", "keyword", "graph", "fused(k=60)"))
     assert "2 questions · tenant t1" in table
+    assert "reranker BadReranker" in table  # a pass-through row must not read as a real rerank
 
     payload = json.loads(json.dumps(as_json(evaluation, "golden.json")))
     assert payload["golden_set"] == {"name": "fake set", "path": "golden.json", "questions": 2}
+    assert payload["reranker"] == "BadReranker"
     assert payload["knobs"]["pool"] == 20 and payload["knobs"]["rrf_ks"] == [60]
     assert [s["strategy"] for s in payload["strategies"]][0] == "vector"
     assert payload["strategies"][0]["averages"]["3"]["recall"] == pytest.approx(0.75)

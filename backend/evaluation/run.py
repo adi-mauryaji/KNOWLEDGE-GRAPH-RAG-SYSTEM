@@ -12,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
 from qdrant_client import QdrantClient, models
 
 from bootstrap import build_retrieval_stack
@@ -52,11 +53,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def resolve_golden_path(path: Path) -> Path:
-    if path.exists():
-        return path
-    hint = f"copy {EXAMPLE_PATH.name} to {DEFAULT_PATH.name} and point it at your own documents"
-    raise SystemExit(f"no golden set at {path}: {hint}, or pass --golden")
+def load_golden(path: Path) -> GoldenSet:
+    """Read and validate before anything connects, and report a bad file without a traceback."""
+    if not path.exists():
+        hint = f"copy {EXAMPLE_PATH.name} to {DEFAULT_PATH.name} and point it at your own documents"
+        raise SystemExit(f"no golden set at {path}: {hint}, or pass --golden")
+    try:
+        return GoldenSet.load(path)
+    except ValidationError as error:
+        raise SystemExit(f"{path} is not a valid golden set:\n{error}") from None
+    except json.JSONDecodeError as error:
+        raise SystemExit(f"{path} is not valid JSON: {error}") from None
 
 
 def tenant_filter(tenant_id: str) -> models.Filter:
@@ -106,7 +113,7 @@ async def main(argv: list[str] | None = None) -> int:
     golden = None
     tenant_id = args.tenant or settings.DEFAULT_TENANT_ID
     if not args.list_corpus:
-        golden = GoldenSet.load(resolve_golden_path(args.golden))
+        golden = load_golden(args.golden)
         tenant_id = args.tenant or golden.tenant_id or settings.DEFAULT_TENANT_ID
 
     await init_qdrant()  # refuses to run on an embedding dimension the collection does not hold

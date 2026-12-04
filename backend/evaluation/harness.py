@@ -38,6 +38,7 @@ class Evaluation:
     tenant_id: str
     knobs: Knobs
     strategies: list[StrategyScore]
+    reranker: str = "unknown"  # the configured Reranker's class, named in the report
 
     def unreachable(self) -> dict[str, list[int]]:
         """Expectations no strategy found at all: a stale golden set, or a document never ingested."""
@@ -78,7 +79,8 @@ async def evaluate(golden: GoldenSet, vector_index: VectorIndex, graph_search: G
         if progress:
             progress(question, rankings)
 
-    return Evaluation(golden=golden, tenant_id=tenant_id, knobs=knobs, strategies=[
+    return Evaluation(golden=golden, tenant_id=tenant_id, knobs=knobs, reranker=type(reranker).__name__,
+                      strategies=[
         StrategyScore(
             strategy=strategy,
             questions=questions,
@@ -86,4 +88,4 @@ async def evaluate(golden: GoldenSet, vector_index: VectorIndex, graph_search: G
             ms_per_question=fmean(q.elapsed_ms for q in questions),
         )
         for strategy, questions in scored.items()
-    ])
+                      ])

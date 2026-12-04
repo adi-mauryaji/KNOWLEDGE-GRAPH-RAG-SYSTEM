@@ -16,7 +16,7 @@ def format_table(evaluation: Evaluation) -> str:
         f" · tenant {evaluation.tenant_id}",
         f"knobs: cutoffs {','.join(str(k) for k in knobs.cutoffs)} · pool {knobs.pool}"
         f" · min_score {knobs.min_score} · rrf k {','.join(str(k) for k in knobs.rrf_ks)}"
-        f" · graph {'on' if knobs.use_graph else 'off'}",
+        f" · graph {'on' if knobs.use_graph else 'off'} · reranker {evaluation.reranker}",
         "",
     ]
     header = "strategy".ljust(_NAME_WIDTH) + "".join(f"recall@{k}".rjust(10) for k in knobs.cutoffs)
@@ -34,6 +34,8 @@ def format_table(evaluation: Evaluation) -> str:
         " first relevant chunk.",
         "ms/q: each retriever timed on its own (the API runs the three concurrently); a fused row times"
         " fusion, hydration and reranking.",
+        "only the dense row is cut by min_score; BM25 and the graph are not. A +rerank row equal to its"
+        " fused row means the reranker changed nothing.",
     ]
     return "\n".join(lines)
 
@@ -74,6 +76,7 @@ def as_json(evaluation: Evaluation, golden_path: str) -> dict:
         "golden_set": {"name": evaluation.golden.name, "path": golden_path,
                        "questions": len(evaluation.golden.questions)},
         "tenant_id": evaluation.tenant_id,
+        "reranker": evaluation.reranker,
         "knobs": asdict(evaluation.knobs) | {"pool": evaluation.knobs.pool},
         "strategies": [
             {

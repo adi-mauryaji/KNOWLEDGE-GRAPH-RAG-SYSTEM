@@ -27,9 +27,14 @@ graph                      0.08      0.25      0.33    0.17    0.42   0.07     4
 fused(k=60)                0.33      0.67      0.83    0.61    0.92   0.18      0.3
 ```
 
+Only the dense row is cut by `min_score`; BM25 and the graph are not, so a question can show
+`retrieved 0` for `vector` and hits for `keyword`. A `+rerank` row equal to its fused row means the
+configured reranker changed nothing — the header names the class, so a pass-through is visible.
+
 `recall@k` is passage-level: of the passages a question expects, how many are in the top k.
 `mrr@k` is 1/rank of the first relevant chunk, `hit@k` the share of questions with any relevant
-chunk, `p@k` relevant chunks ÷ k. Every question weighs the same (macro average).
+chunk, `p@k` relevant chunks ÷ k — with overlapping chunks two adjacent ones can satisfy the same
+expectation, which lifts precision but not recall. Every question weighs the same (macro average).
 `ms/q` times each retriever on its own — the API runs the three concurrently — and a fused row
 times fusion, hydration and reranking only.
 
@@ -52,7 +57,14 @@ id, because chunk ids are new on every re-ingestion:
 A retrieved chunk matches an expectation when every field given matches: `must_contain` (all
 phrases, case and whitespace insensitive), `filename`, `page`, `doc_id`, `chunk_id`. An expectation
 with only a `filename` means any chunk of that document counts. `doc_ids` on the question scopes
-the retrievers the way the chat request's document filter does.
+the retrievers the way the chat request's document filter does. `chunk_id` is the Qdrant point id,
+not a payload field.
+
+Copy phrases in plain ASCII and do not worry about how the PDF stored them: matching folds
+ligatures (`ﬁ`, `ﬂ`), curly quotes, en-dashes and words split by a line-end hyphen
+(`infrastruc-`/`ture`), on both sides. Two things still bite: a genuinely hyphenated word split
+across lines (`state-`/`of-the-art`), and boilerplate — a licence header repeated in many chunks
+makes a useless expectation. Keep a phrase 4–10 words long and specific to one passage.
 
 Keep it small and real: 10–30 questions a human has checked beats a large generated set. Add a
 question whenever a bad answer is found — that is how the set grows.

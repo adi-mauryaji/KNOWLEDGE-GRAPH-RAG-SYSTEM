@@ -1,0 +1,115 @@
+{
+  "name": "Digital Twin review paper (1911.01276v5) · draft v1",
+  "notes": "Drafted 2026-12-04 from the chunks actually ingested, for the human to review question by question. 17 questions over one document; add more documents and questions as the corpus grows. Phrases are copied verbatim from chunk text; matching folds ligatures, curly quotes, en-dashes and line-end hyphens, so plain ASCII is fine. q16 is the only question that names a doc_id, so it is the only one that needs editing after a re-upload.",
+  "tenant_id": null,
+  "questions": [
+    {
+      "id": "q01-definition",
+      "question": "When is a physical object and its digital counterpart actually a Digital Twin?",
+      "tags": ["definition"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "page": 2, "must_contain": ["fully integrated in both directions"]}]
+    },
+    {
+      "id": "q02-misconceptions",
+      "question": "What do the three definitions of digital model, shadow and twin help to clear up?",
+      "tags": ["definition"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["identify the common misconceptions seen in the literature"]}]
+    },
+    {
+      "id": "q03-manufacturing-driver",
+      "question": "Why do Digital Twins have their biggest impact in manufacturing?",
+      "tags": ["manufacturing"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "page": 3, "must_contain": ["tracked and monitored in an attempt to save time and money"]}]
+    },
+    {
+      "id": "q04-industry-40",
+      "question": "What is Industry 4.0 also called?",
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["coined the 4th industrial revolution"]}]
+    },
+    {
+      "id": "q05-healthcare-realtime",
+      "question": "Why does acting in real time matter more in healthcare than elsewhere?",
+      "tags": ["healthcare"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "page": 4, "must_contain": ["the difference between life or death"]}]
+    },
+    {
+      "id": "q06-compute-and-infrastructure",
+      "question": "What makes IT infrastructure a challenge for Digital Twins, and how can the compute demand be met?",
+      "notes": "Two passages: one names the infrastructure problem, the other the GPU answer. recall caps at 0.50 when only one is retrieved.",
+      "tags": ["challenges", "multi-passage"],
+      "relevant": [
+        {"filename": "1911.01276v5.pdf", "must_contain": ["The IT infrastructure currently in place is behind"]},
+        {"filename": "1911.01276v5.pdf", "must_contain": ["through the use of GPUs"]}
+      ]
+    },
+    {
+      "id": "q07-privacy-federated-learning",
+      "question": "How can user data stay private while still training a model for a Digital Twin?",
+      "notes": "Both phrases have to be in the same chunk.",
+      "tags": ["challenges"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["federated learning", "stay localised without any data sharing"]}]
+    },
+    {
+      "id": "q08-legacy-machines",
+      "question": "How is data collected from old machines that were never built for IoT?",
+      "tags": ["challenges"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "page": 6, "must_contain": ["Retrofitting machines and harvesting the data"]}]
+    },
+    {
+      "id": "q09-imputation",
+      "question": "What are imputation methods used for with IoT sensor data?",
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["finding replacement values for missing IoT sensor data"]}]
+    },
+    {
+      "id": "q10-data-quality",
+      "question": "What quality of data does a Digital Twin need to work well?",
+      "tags": ["challenges"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["noise-free with a constant, uninterrupted data stream"]}]
+    },
+    {
+      "id": "q11-ai-origin",
+      "question": "How far back does the definition of artificial intelligence go?",
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["dates back to the late 50s"]}]
+    },
+    {
+      "id": "q12-review-size",
+      "question": "How many papers did the review look at and over which years?",
+      "tags": ["method"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["there were 177 papers to look at from 2015 to present"]}]
+    },
+    {
+      "id": "q13-remote-surgery",
+      "question": "What open research is there around remote surgery with Digital Twins?",
+      "tags": ["healthcare", "open-research"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "must_contain": ["perform pre-surgery checks remotely through a Digital Twin"]}]
+    },
+    {
+      "id": "q14-conclusion-focus",
+      "question": "According to the conclusion, which field holds most of the Digital Twin research?",
+      "tags": ["conclusion"],
+      "relevant": [{"filename": "1911.01276v5.pdf", "page": 18, "must_contain": ["research is focused on the manufacturing"]}]
+    },
+    {
+      "id": "q15-document-level",
+      "question": "Which paper reviews Digital Twins across manufacturing, healthcare and smart cities?",
+      "notes": "Document-level: any chunk of the right paper counts.",
+      "relevant": [{"filename": "1911.01276v5.pdf"}]
+    },
+    {
+      "id": "q16-scoped-to-one-document",
+      "question": "Into which three broad areas are the reviewed papers ordered?",
+      "notes": "The only question naming a doc_id: it exercises the document filter, and needs the new id after a re-upload (python -m evaluation.run --list-corpus).",
+      "tags": ["scoped"],
+      "doc_ids": ["01a241a5-4c48-740d-b066-68ecd8e6c8dd"],
+      "relevant": [{"doc_id": "01a241a5-4c48-740d-b066-68ecd8e6c8dd", "page": 12,
+                    "must_contain": ["three broad areas, manufacturing, healthcare and smart cities"]}]
+    },
+    {
+      "id": "q17-control-unanswerable",
+      "question": "What learning rate did the authors use to fine-tune BERT?",
+      "notes": "Control: nothing in the corpus answers this. It must stay in the 'passages no strategy found' list; if it ever scores, the matching is too loose.",
+      "tags": ["control"],
+      "relevant": [{"must_contain": ["bidirectional encoder representations from transformers"]}]
+    }
+  ]
+}
