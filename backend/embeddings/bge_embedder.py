@@ -1,6 +1,8 @@
 from sentence_transformers import SentenceTransformer
 from .base_embedder import BaseEmbedder
 
+QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+
 class BGEEmbedder(BaseEmbedder):
     """ Locate krne ke liye BGE embeddings ko sentence transformers ke help se"""
     
@@ -14,15 +16,13 @@ class BGEEmbedder(BaseEmbedder):
         return self._dimension
 
     def embed_text(self, text: str) -> list[float]:
-        return self.model.encode(text, normalize_embeddings=True).tolist()
+        """Queries get BGE's retrieval instruction (BAAI model card: queries only, not passages)"""
+        return self.model.encode(QUERY_INSTRUCTION + text, normalize_embeddings=True).tolist()
      
     def embed_batch(self, texts: list[str]) -> list[list[float]]:
-        """ BGE works best with instructions prefix for retrieval"""
-        instruction = "Represent this sentence for searching relevant passages: "
-        prefixed = [instruction + t for t in texts]
-
+        """Passages are embedded as they are"""
         embeddings  = self.model.encode(
-            prefixed,
+            texts,
             normalize_embeddings=True,
             batch_size=32,
             show_progress_bar=len(texts) > 100

@@ -1,26 +1,11 @@
 from models.document import RetrievedChunk
 
-class SimpleReranker:
 
-    """ This will rerank based on 
-    1. Base similarity/weighted score
-    2. Boost for graph-discovered chunks (structural relevance signal)
-    3. Keyword overlap boost (lexical signal, complements semantic similarity)
+class PassThroughReranker:
+    """Keeps the fused order. The Reranker port is where a cross-encoder goes (ADR-003, Phase 2);
+    the old word-overlap bonus is gone because it outweighed RRF scores (~0.01-0.05)."""
 
-    """
-
-    def rerank(self, chunks: list[RetrievedChunk], query : str) -> list[RetrievedChunk]:
+    def rerank(self, chunks: list[RetrievedChunk], query: str) -> list[RetrievedChunk]:
         for chunk in chunks:
-            final_score = chunk.score
-
-            if chunk.source == "graph":
-                final_score *= 1.1
-
-            query_words = set(query.lower().split())
-            chunk_words = set(chunk.text.lower().split())
-            overlap = len(query_words & chunk_words) / max(len(query_words), 1)
-            final_score += overlap * 0.1
-
-            chunk.final_score = min(final_score, 1.0)
-
-        return sorted(chunks, key=lambda x: x.final_score, reverse=True)
+            chunk.final_score = chunk.score
+        return sorted(chunks, key=lambda c: c.final_score, reverse=True)

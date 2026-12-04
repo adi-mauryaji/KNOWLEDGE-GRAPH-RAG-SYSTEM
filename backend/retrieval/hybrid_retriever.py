@@ -1,74 +1,67 @@
 import asyncio
+from dataclasses import dataclass, field
+
 from core.ports import GraphSearch, Reranker, VectorIndex
-from retrieval.context_builder import ContextBuilder
 from models.document import RetrievedChunk
+from retrieval.context_builder import ContextBuilder
+from retrieval.fusion import reciprocal_rank_fusion
+
+
+@dataclass
+class Retrieval:
+    context: str
+    chunks: list[RetrievedChunk]
+    breakdown: dict[str, int] = field(default_factory=dict)  # retriever -> chunks it found among `chunks`
+
 
 class HybridRetriever:
+    """dense ∥ BM25 ∥ graph → reciprocal rank fusion → reranker → top_k → context (ADR-003 decision 8)"""
 
     def __init__(self, vector_index: VectorIndex, graph_search: GraphSearch, reranker: Reranker,
-                 context_builder: ContextBuilder | None = None):
+                 context_builder: ContextBuilder | None = None, min_score: float = 0.5, rrf_k: int = 60):
         self.vector_index = vector_index
         self.graph_search = graph_search
         self.reranker = reranker
         self.context_builder = context_builder or ContextBuilder()
+        self.min_score = min_score
+        self.rrf_k = rrf_k
 
-    async def retrieve(
-            self,
-            query: str,
-            top_k: int = 5,
-            doc_ids: list[str] = None,
-            vector_weight: float = 0.7,
-            graph_weight: float = 0.3
-    ) -> tuple[str, list[RetrievedChunk]]:
+    async def retrieve(self, query: str, top_k: int, doc_ids: list[str] | None, tenant_id: str,
+                       use_graph: bool = True) -> Retrieval:
+        # each list goes deeper than top_k so fusion has candidates to work with
+        pool = max(top_k * 4, 20)
 
-        # Step 1 : We will be doing Parallel retreival (so if both dbs will be hitted at once it will be faster)
+        async def graph_hits() -> list[tuple[str, float]]:
+            if not use_graph:
+                return []
+            return await asyncio.to_thread(self.graph_search.search, query, pool, doc_ids, tenant_id)
 
-        vector_task = asyncio.to_thread(
-            self.vector_index.search, query, top_k*2, doc_ids
+        dense, keyword, graph = await asyncio.gather(
+            asyncio.to_thread(self.vector_index.search, query, pool, doc_ids, tenant_id, self.min_score),
+            asyncio.to_thread(self.vector_index.keyword_search, query, pool, doc_ids, tenant_id),
+            graph_hits(),
         )
-        graph_task = asyncio.to_thread(
-            self.graph_search.search, query, top_k*2
-        )
-        vector_results, graph_chunks_refs = await asyncio.gather(vector_task, graph_task)
+        fused = reciprocal_rank_fusion({
+            "vector": [c.chunk_id for c in dense],
+            "keyword": [c.chunk_id for c in keyword],
+            "graph": [chunk_id for chunk_id, _ in graph],
+        }, k=self.rrf_k)
 
-        # Step 2 : we will fetch graph-refrenced chunks actual text from qdrant 
+        known = {c.chunk_id: c for c in dense + keyword}
+        missing = [chunk_id for chunk_id, _, _ in fused if chunk_id not in known]
+        if missing:  # graph-only hits: fetch their text
+            known.update({c.chunk_id: c for c in await asyncio.to_thread(self.vector_index.fetch_by_ids, missing)})
 
-        graph_chunks = []
-        if graph_chunks_refs:
-            chunk_ids = [c["chunk_id"] for c in graph_chunks_refs]
-            graph_chunks = self.vector_index.fetch_by_ids(chunk_ids)
-            for chunk in graph_chunks:
-                chunk.score *= graph_weight
+        found_by: dict[str, set[str]] = {}
+        candidates = []
+        for chunk_id, score, sources in fused:
+            chunk = known.get(chunk_id)
+            if chunk is None:  # in the graph but no longer in Qdrant
+                continue
+            found_by[chunk_id] = sources
+            source = next(iter(sources)) if len(sources) == 1 else "hybrid"
+            candidates.append(chunk.model_copy(update={"score": score, "source": source}))
 
-        # Apply vector weight
-
-        for chunk in vector_results:
-            chunk.score *= vector_weight
-
-        # Step 3 : Merging and Deduplicate
-
-        all_chunks = self._merge_deduplicate(vector_results, graph_chunks)
-
-        # step 4: Re-Rank
-
-        ranked_chunks = self.reranker.rerank(all_chunks, query)
-
-        # step 5 : Take top-k, build context 
-        top_chunks = ranked_chunks[:top_k]
-        context = self.context_builder.build(top_chunks, query)
-
-        return context, top_chunks
-
-    def _merge_deduplicate(
-            self, vector_results: list[RetrievedChunk], graph_results: list[RetrievedChunk]
-    ) -> list[RetrievedChunk]:
-
-        chunk_map : dict[str, RetrievedChunk] = {}
-        for chunk in vector_results + graph_results:
-            if chunk.chunk_id in chunk_map:
-                if chunk.score > chunk_map[chunk.chunk_id].score:
-                    chunk_map[chunk.chunk_id] = chunk
-            else:
-                chunk_map[chunk.chunk_id] = chunk
-
-        return list(chunk_map.values())
+        top = self.reranker.rerank(candidates, query)[:top_k]
+        breakdown = {name: sum(1 for c in top if name in found_by[c.chunk_id]) for name in ("vector", "keyword", "graph")}
+        return Retrieval(context=self.context_builder.build(top, query), chunks=top, breakdown=breakdown)

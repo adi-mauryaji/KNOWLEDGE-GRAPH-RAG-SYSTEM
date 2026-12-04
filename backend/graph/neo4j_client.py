@@ -24,10 +24,11 @@ def get_driver():
 def init_neo4j() -> None:
     driver = get_driver()
     driver.verify_connectivity()
+    from graph.neo4j_graph_store import SCHEMA
     with driver.session() as session:
-        session.run("CREATE CONSTRAINT entity_name_unique IF NOT EXISTS FOR (e:Entity) REQUIRE e.name IS UNIQUE")
-        session.run("CREATE INDEX entity_type IF NOT EXISTS FOR (e:Entity) ON (e.type)")
-    logger.info("Neo4j connected, indexes ready")
+        for statement in SCHEMA:
+            session.run(statement).consume()
+    logger.info("Neo4j connected, graph v2 schema ready")
 
 
 @contextmanager

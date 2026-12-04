@@ -1,30 +1,26 @@
-from fastapi import APIRouter, Query
-from graph.neo4j_client import get_neo4j_session
+import asyncio
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Request
+
+from api.tenancy import TenantId
+from core.ports import GraphSearch
 
 router = APIRouter()
 
+
+def get_graph_store(request: Request) -> GraphSearch:
+    """Shared instance built once in main.lifespan (composition root)."""
+    return request.app.state.graph_store
+
+
 @router.get("/graph")
 async def get_graph(
-    doc_id: str = Query(None, description="Filter by document"),
-    entity_type: str = Query(None, description="Filter by entity type"),
-    limit: int = Query(100, description="Max nodes to return")
+    store: Annotated[GraphSearch, Depends(get_graph_store)],
+    tenant_id: TenantId,
+    doc_id: str | None = Query(None, description="Filter by document"),
+    entity_type: str | None = Query(None, description="Filter by entity type"),
+    limit: int = Query(100, ge=1, le=1000, description="Max nodes to return"),
 ):
-    """Get graph data for visualization"""
-    with get_neo4j_session() as session:
-        query = """
-            MATCH (n:Entity)
-            WHERE ($doc_id IS NULL OR $doc_id IN n.doc_ids)
-            AND ($entity_type IS NULL OR n.type = $entity_type)
-            WITH n LIMIT $limit
-            OPTIONAL MATCH (n)-[r]->(m:Entity)
-            RETURN
-                collect(DISTINCT {id: id(n), name: n.name, type: n.type}) as nodes,
-                collect(DISTINCT {source: id(n), target: id(m), type: type(r)}) as edges
-        """
-        result = session.run(query, doc_id=doc_id,
-                           entity_type=entity_type, limit=limit).single()
-        node_ids = {n["id"] for n in result["nodes"]}
-        return {
-            "nodes": result["nodes"],
-            "edges": [e for e in result["edges"] if e["target"] in node_ids]
-        }
+    """Entities and their relationships for the graph view"""
+    return await asyncio.to_thread(store.subgraph, tenant_id, doc_id, entity_type, limit)

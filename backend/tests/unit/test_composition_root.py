@@ -72,6 +72,10 @@ def test_build_services_wires_one_set_of_adapters():
     assert services.ingestion.job_queue.app is services.queue_app
     assert INGEST_TASK in services.queue_app.tasks
     assert services.ingestion.extraction_concurrency == settings.EXTRACTION_CONCURRENCY
+    # one graph store serves ingestion (writes), chat (search) and the graph view
+    assert services.graph_store is services.ingestion.graph_writer is services.chat.retriever.graph_search
+    assert (services.chat.retriever.min_score, services.chat.retriever.rrf_k) == (
+        settings.MIN_RELEVANCE_SCORE, settings.RRF_K)
 
 
 def test_each_queue_app_registers_its_own_tasks():

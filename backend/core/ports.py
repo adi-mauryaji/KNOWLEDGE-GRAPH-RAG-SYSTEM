@@ -85,12 +85,17 @@ class Extractor(Protocol):
 
 
 class VectorIndex(Protocol):
-    def search(self, query: str, top_k: int = 5, doc_ids: list[str] | None = None,
+    """Chunk vectors plus a BM25 keyword index over the same chunks, filtered by tenant"""
+
+    def search(self, query: str, top_k: int, doc_ids: list[str] | None, tenant_id: str,
                min_score: float = 0.5) -> list[RetrievedChunk]: ...
+
+    def keyword_search(self, query: str, top_k: int, doc_ids: list[str] | None,
+                       tenant_id: str) -> list[RetrievedChunk]: ...
 
     def fetch_by_ids(self, chunk_ids: list[str]) -> list[RetrievedChunk]: ...
 
-    def upsert_chunks(self, chunks: list[dict]) -> None: ...
+    def upsert_chunks(self, chunks: list[dict], tenant_id: str) -> None: ...
 
     def delete_document(self, doc_id: str) -> None: ...
 
@@ -98,13 +103,21 @@ class VectorIndex(Protocol):
 # ADR-003's GraphStore, split into its write side and its read side
 class GraphWriter(Protocol):
     def build_from_extraction(self, entities: list[Entity], relationships: list[Relationship],
-                              doc_id: str, chunk_id: str) -> None: ...
+                              doc_id: str, chunk_id: str, tenant_id: str) -> None: ...
 
     def delete_document_graph(self, doc_id: str) -> None: ...
 
 
 class GraphSearch(Protocol):
-    def search(self, query: str, top_k: int = 5) -> list[dict]: ...
+    def search(self, query: str, top_k: int, doc_ids: list[str] | None,
+               tenant_id: str) -> list[tuple[str, float]]:
+        """(chunk_id, score) pairs, best first, for chunks that mention entities named in the query"""
+        ...
+
+    def subgraph(self, tenant_id: str, doc_id: str | None = None, entity_type: str | None = None,
+                 limit: int = 100) -> dict:
+        """{"nodes": [...], "edges": [...]} for the graph view"""
+        ...
 
 
 class Reranker(Protocol):

@@ -105,7 +105,7 @@ class IngestionService:
             # 3. Embed + store in Qdrant (upsert by chunk id, safe to repeat)
             if "embed" not in done:
                 async with self._stage(doc_id, "embed"):
-                    await asyncio.to_thread(self.vector_index.upsert_chunks, [c.model_dump() for c in chunks])
+                    await asyncio.to_thread(self.vector_index.upsert_chunks, [c.model_dump() for c in chunks], tenant_id)
                 logger.info(f"[{doc_id}] Stored {len(chunks)} chunks in Qdrant")
                 if await self._deleted_meanwhile(doc_id, tenant_id):
                     return
@@ -115,7 +115,7 @@ class IngestionService:
                 await self.repository.set_stage(doc_id, "extract", "skipped")
             elif "extract" not in done:
                 async with self._stage(doc_id, "extract") as run:
-                    entities, rels, errors = await self._extract_and_build_graph(chunks, doc_id)
+                    entities, rels, errors = await self._extract_and_build_graph(chunks, doc_id, tenant_id)
                     if chunks and len(errors) == len(chunks):
                         raise RuntimeError(f"extraction failed for all {len(chunks)} chunks: {errors[0]}")
                     if errors:
@@ -175,7 +175,8 @@ class IngestionService:
             raise
         await self.repository.set_stage(doc_id, stage, "done", run.note)
 
-    async def _extract_and_build_graph(self, chunks: list[Chunk], doc_id: str) -> tuple[int, int, list[str]]:
+    async def _extract_and_build_graph(self, chunks: list[Chunk], doc_id: str,
+                                      tenant_id: str) -> tuple[int, int, list[str]]:
         """Extract entities from all chunks concurrently, write to Neo4j; returns counts and per-chunk errors"""
         semaphore = asyncio.Semaphore(self.extraction_concurrency)
         total_entities, total_rels, errors = 0, 0, []
@@ -189,7 +190,7 @@ class IngestionService:
                 if result.entities:
                     await asyncio.to_thread(
                         self.graph_writer.build_from_extraction,
-                        result.entities, result.relationships, doc_id, chunk.chunk_id,
+                        result.entities, result.relationships, doc_id, chunk.chunk_id, tenant_id,
                     )
                     total_entities += len(result.entities)
                     total_rels += len(result.relationships)

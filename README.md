@@ -7,7 +7,7 @@ Upload PDFs and ask questions about them. The system searches a vector database 
 - **PDF ingestion:** parses, cleans and chunks uploaded PDFs.
 - **Vector search:** stores chunk embeddings in Qdrant.
 - **Knowledge graph:** an LLM extracts entities and relationships from each chunk and stores them in Neo4j.
-- **Hybrid retrieval:** runs vector and graph search in parallel, then merges and reranks the results.
+- **Hybrid retrieval:** runs vector, keyword (BM25) and graph search in parallel, then merges them with reciprocal rank fusion.
 - **Cited answers:** generates answers with Gemini or OpenAI and links them back to their sources.
 - **Graph view:** explores the extracted entities and relationships in an interactive Streamlit page.
 - **Local embeddings:** can use BGE embeddings on your own machine, with no embedding API costs.
@@ -46,10 +46,10 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 
 **When you ask a question:**
 
-1. Qdrant and Neo4j are searched in parallel.
-2. The results are merged, deduplicated and reranked.
+1. Three searches run in parallel: vector similarity and BM25 keyword search in Qdrant, and a graph search in Neo4j that finds the entities named in the question and the chunks that mention them or their neighbours.
+2. The three ranked lists are merged with reciprocal rank fusion, so a chunk that several searches find rises to the top.
 3. The top chunks are sent to the LLM as context.
-4. The answer is returned with citations.
+4. The answer is returned with citations, and the response says how many of the chunks each search found.
 
 ## Tech stack
 
@@ -59,8 +59,8 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 | Frontend | Streamlit, pyvis |
 | Document processing | LlamaIndex, pypdf |
 | Database | PostgreSQL 18, SQLAlchemy 2.0, Alembic, psycopg 3 |
-| Vector database | Qdrant |
-| Graph database | Neo4j 5.15 Community |
+| Vector database | Qdrant 1.20 (vectors and BM25) |
+| Graph database | Neo4j 2026.10 Community |
 | LLM | Gemini or OpenAI |
 | Embeddings | BGE (sentence-transformers), OpenAI or Gemini |
 | Tests | pytest |
@@ -126,15 +126,15 @@ Run this once. Use the same `NEO4J_PASSWORD` and `POSTGRES_PASSWORD` you set in 
 
 ```bash
 docker run -d --name kg-rag-qdrant \
-  -p 6333:6333 -p 6334:6334 \
+  -p 127.0.0.1:6333:6333 -p 127.0.0.1:6334:6334 \
   -v qdrant_storage:/qdrant/storage \
-  qdrant/qdrant
+  qdrant/qdrant:v1.20.3
 
 docker run -d --name kg-rag-neo4j \
-  -p 7474:7474 -p 7687:7687 \
+  -p 127.0.0.1:7474:7474 -p 127.0.0.1:7687:7687 \
   -e NEO4J_AUTH=neo4j/choose-a-password \
-  -v neo4j_data:/data -v neo4j_logs:/logs \
-  neo4j:5.15-community
+  -v kg_rag_neo4j_data:/data -v kg_rag_neo4j_logs:/logs \
+  neo4j:2026.10.2-community
 
 docker run -d --name kg-rag-postgres \
   -p 127.0.0.1:5433:5432 \
@@ -144,7 +144,9 @@ docker run -d --name kg-rag-postgres \
   postgres:18
 ```
 
-Postgres listens on port 5433, so it doesn't clash with another Postgres on the usual 5432, and only accepts connections from your own machine.
+All three databases accept connections from your own machine only. Postgres listens on port 5433, so it doesn't clash with another Postgres on the usual 5432. The app needs Qdrant 1.20 or newer for BM25 and Neo4j 2026.09 or newer for its graph queries.
+
+**Upgrading from an earlier version of this project:** documents indexed before these versions don't have the tenant field the searches now filter on, and the graph has a new shape. Delete those documents, recreate the Qdrant and Neo4j containers with the lines above (the old containers can stay stopped), and upload the documents again.
 
 ### 4. Create the tables
 
@@ -236,7 +238,7 @@ curl -X POST http://localhost:8000/api/v1/chat \
   -d '{"query": "What is the main contribution of this paper?", "top_k": 5}'
 ```
 
-In a chat request, `query` can be up to 500 characters, `top_k` can be 1 to 20 (default 5), and an optional `doc_ids` list limits the search to specific documents.
+In a chat request, `query` can be up to 500 characters, `top_k` can be 1 to 20 (default 5), an optional `doc_ids` list limits every search to specific documents, and `include_graph_context: false` leaves out the graph search. `vector_weight` is accepted but ignored, because rank fusion replaced weighted scores.
 
 ## Configuration
 
@@ -261,6 +263,8 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `POSTGRES_URL` | empty | A full connection URL, for example from a hosted Postgres. When set, it's used instead of the five settings above |
 | `CHUNK_SIZE` | `512` | Chunk size |
 | `CHUNK_OVERLAP` | `50` | Overlap between chunks |
+| `MIN_RELEVANCE_SCORE` | `0.5` | Lowest cosine similarity a vector search result needs |
+| `RRF_K` | `60` | Rank fusion constant: a higher value flattens the difference between first and later ranks |
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
 | `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |
@@ -322,7 +326,8 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 | `ValidationError` for `LLM_PROVIDER` or `EMBEDDING_PROVIDER` | The line in `.env` still has extra text after the value. Replace it as shown in [Create the `.env` file](#2-create-the-env-file). |
 | Connection error when the backend starts | Run `docker ps` to check that both containers are up. If Neo4j just started, wait about 30 seconds and try again. |
 | Neo4j `Unauthorized` error | `NEO4J_PASSWORD` doesn't match the password the Neo4j data volume was created with. Changing `NEO4J_AUTH` later doesn't update an existing volume. |
-| Neo4j can't create `entity_name_unique` | The existing graph has duplicate entity names. Run `MATCH (e:Entity) DETACH DELETE e` in Neo4j Browser, which deletes all entities, then restart the backend and upload your documents again. |
+| Neo4j syntax error near `SEARCH` or `CYPHER 25` | The Neo4j container is older than 2026.09. Create it with the image in [Create the database containers](#3-create-the-database-containers). |
+| Qdrant error about a text query or `using` | The Qdrant container is older than 1.20. Create it with the image in [Create the database containers](#3-create-the-database-containers). |
 | `RuntimeError` about the collection dimension | The embedding model changed. See [Configuration](#configuration). |
 | `Postgres is not reachable` when the backend starts | Run `docker start kg-rag-postgres`. If port 5433 is taken, map another port in `docker run` and set `POSTGRES_PORT`. |
 | `Database schema is at revisions ...` | Run `alembic upgrade heads` from `backend/`. |
@@ -337,4 +342,4 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 - **No authentication:** the API is open to anyone who can reach it, so run it only on your own machine.
 - **Rate limits:** extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time. If some chunks fail, the document still completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
 - **Duplicate uploads:** uploading the same file twice creates two documents.
-- **Unused settings:** `MIN_RELEVANCE_SCORE`, `VECTOR_WEIGHT`, `DEFAULT_TOP_K` and `DEBUG` currently have no effect, and neither does `vector_weight` in chat requests.
+- **Unused settings:** `VECTOR_WEIGHT`, `DEFAULT_TOP_K` and `DEBUG` currently have no effect.

@@ -11,8 +11,7 @@ from embeddings.bge_embedder import BGEEmbedder
 from embeddings.gemini_embedder import GeminiEmbedder
 from embeddings.openai_embedder import OpenAIEmbedder
 from graph.entity_extractor import EntityExtractor
-from graph.graph_builder import GraphBuilder
-from graph.graph_retriever import GraphRetriever
+from graph.neo4j_graph_store import Neo4jGraphStore
 from ingestion.chunker import Chunker, ChunkingStrategy
 from ingestion.pdf_loader import PDFLoader
 from llm.gemini_llm import GeminiLLM
@@ -20,13 +19,13 @@ from llm.openai_llm import OpenAILLM
 from llm.prompt_templates import RAG_SYSTEM_PROMPT
 from models.document import DocumentMetadata, RetrievedChunk
 from models.graph import Entity, ExtractionResult, Relationship
-from retrieval.hybrid_retriever import HybridRetriever
-from retrieval.reranker import SimpleReranker
+from retrieval.hybrid_retriever import HybridRetriever, Retrieval
+from retrieval.reranker import PassThroughReranker
 from db.document_repository import PostgresDocumentRepository
 from fakes import FakeJobQueue, InMemoryDocumentRepository
 from jobs.procrastinate_queue import ProcrastinateJobQueue
 from storage.local_blob_store import LocalBlobStore
-from services.chat_service import ChatService
+from services.chat_service import NO_ANSWER, ChatService
 from services.ingestion_service import IngestionService
 from vector_store.vector_retriever import VectorRetriever
 
@@ -39,8 +38,8 @@ ADAPTERS = [
     (ports.Embedder, BGEEmbedder), (ports.Embedder, OpenAIEmbedder), (ports.Embedder, GeminiEmbedder),
     (ports.Parser, PDFLoader), (ports.Extractor, EntityExtractor),
     (ports.VectorIndex, VectorRetriever),
-    (ports.GraphWriter, GraphBuilder), (ports.GraphSearch, GraphRetriever),
-    (ports.Reranker, SimpleReranker),
+    (ports.GraphWriter, Neo4jGraphStore), (ports.GraphSearch, Neo4jGraphStore),
+    (ports.Reranker, PassThroughReranker),
 ]
 
 
@@ -63,62 +62,94 @@ def test_adapter_satisfies_port(port, adapter):
         assert all(p.default is not inspect.Parameter.empty for p in got[len(want):])
 
 
-def chunk(chunk_id, score, text="unrelated words", source="vector"):
+def chunk(chunk_id, score=0.0, text="unrelated words", source="vector"):
     return RetrievedChunk(chunk_id=chunk_id, doc_id="d1", text=text, filename="f.pdf",
                           page_number=1, score=score, source=source)
 
 
 class FakeVectorIndex:
-    def __init__(self, hits=(), by_id=None):
-        self.hits, self.by_id = list(hits), by_id or {}
-        self.search_calls, self.upserted, self.deleted = [], [], []
+    def __init__(self, hits=(), keyword_hits=(), by_id=None):
+        self.hits, self.keyword_hits, self.by_id = list(hits), list(keyword_hits), by_id or {}
+        self.search_calls, self.keyword_calls, self.upserted, self.deleted = [], [], [], []
+        self.tenants = []
 
-    def search(self, query, top_k=5, doc_ids=None, min_score=0.5):
-        self.search_calls.append((query, top_k, doc_ids))
+    def search(self, query, top_k, doc_ids, tenant_id, min_score=0.5):
+        self.search_calls.append((query, top_k, doc_ids, tenant_id, min_score))
         return [c.model_copy() for c in self.hits]
+
+    def keyword_search(self, query, top_k, doc_ids, tenant_id):
+        self.keyword_calls.append((query, top_k, doc_ids, tenant_id))
+        return [c.model_copy() for c in self.keyword_hits]
 
     def fetch_by_ids(self, chunk_ids):
         return [self.by_id[i].model_copy() for i in chunk_ids if i in self.by_id]
 
-    def upsert_chunks(self, chunks):
+    def upsert_chunks(self, chunks, tenant_id):
         if getattr(self, "fail_next", False):
             self.fail_next = False
             raise ConnectionError("qdrant down")
         self.upserted.extend(chunks)
+        self.tenants.append(tenant_id)
 
     def delete_document(self, doc_id):
         self.deleted.append(doc_id)
 
 
 class FakeGraphSearch:
-    def __init__(self, refs=()):
-        self.refs = list(refs)
+    def __init__(self, hits=()):
+        self.hits, self.calls = list(hits), []
 
-    def search(self, query, top_k=5):
-        return self.refs
+    def search(self, query, top_k, doc_ids, tenant_id):
+        self.calls.append((query, top_k, doc_ids, tenant_id))
+        return self.hits
+
+    def subgraph(self, tenant_id, doc_id=None, entity_type=None, limit=100):
+        return {"nodes": [], "edges": []}
 
 
-async def test_hybrid_retriever_keeps_weights_and_order():
+async def test_hybrid_retriever_fuses_dense_keyword_and_graph():
     vector = FakeVectorIndex(
         hits=[chunk("c1", 0.9), chunk("c2", 0.6)],
+        keyword_hits=[chunk("c2", 7.0, source="keyword"), chunk("c4", 3.0, source="keyword")],
         by_id={"c3": chunk("c3", 1.0, source="graph")},
     )
-    retriever = HybridRetriever(vector, FakeGraphSearch([{"chunk_id": "c3"}]), SimpleReranker())
+    graph = FakeGraphSearch([("c3", 2.0), ("c2", 1.0)])
+    retriever = HybridRetriever(vector, graph, PassThroughReranker(), min_score=0.4, rrf_k=60)
 
-    context, top = await retriever.retrieve("zzz", top_k=2, doc_ids=["d1"])
+    result = await retriever.retrieve("who made bert", top_k=3, doc_ids=["d1"], tenant_id="t1")
 
-    assert vector.search_calls == [("zzz", 4, ["d1"])]
-    # vector 0.9×0.7, 0.6×0.7; graph 1.0×0.3×1.1 → c3 ranks last and is cut by top_k
-    assert [c.chunk_id for c in top] == ["c1", "c2"]
-    assert top[0].final_score == pytest.approx(0.63)
-    assert "[1] Source: f.pdf" in context
+    # every retriever gets the same scope and a deeper pool than top_k
+    assert vector.search_calls == [("who made bert", 20, ["d1"], "t1", 0.4)]
+    assert vector.keyword_calls == [("who made bert", 20, ["d1"], "t1")]
+    assert graph.calls == [("who made bert", 20, ["d1"], "t1")]
+    # c2: vector #2 + keyword #1 + graph #2 beats c1 (vector #1 only) and c3 (graph #1 only, text fetched)
+    assert [c.chunk_id for c in result.chunks] == ["c2", "c1", "c3"]
+    assert result.chunks[0].score == pytest.approx(1 / 62 + 1 / 61 + 1 / 62)
+    assert [c.source for c in result.chunks] == ["hybrid", "vector", "graph"]
+    assert result.breakdown == {"vector": 2, "keyword": 1, "graph": 2}
+    assert "[1] Source: f.pdf" in result.context
+
+
+async def test_hybrid_retriever_can_skip_the_graph_and_drops_missing_chunks():
+    vector = FakeVectorIndex(hits=[chunk("c1")])
+    graph = FakeGraphSearch([("gone", 5.0)])
+    retriever = HybridRetriever(vector, graph, PassThroughReranker())
+
+    without = await retriever.retrieve("q", top_k=5, doc_ids=None, tenant_id="t1", use_graph=False)
+    with_graph = await retriever.retrieve("q", top_k=5, doc_ids=None, tenant_id="t1")
+
+    assert graph.calls == [("q", 20, None, "t1")]
+    assert [c.chunk_id for c in without.chunks] == ["c1"]
+    assert [c.chunk_id for c in with_graph.chunks] == ["c1"]  # "gone" is in the graph but not in Qdrant
 
 
 class FakeRetriever:
-    def __init__(self, result):
-        self.result = result
+    def __init__(self, chunks, context="[1] ctx"):
+        self.result = Retrieval(context=context, chunks=chunks, breakdown={"vector": len(chunks)})
+        self.calls = []
 
-    async def retrieve(self, query, top_k=5, doc_ids=None):
+    async def retrieve(self, query, top_k, doc_ids, tenant_id, use_graph=True):
+        self.calls.append((query, top_k, doc_ids, tenant_id, use_graph))
         return self.result
 
 
@@ -133,21 +164,24 @@ class FakeLLM:
 
 async def test_chat_service_without_chunks_skips_the_llm():
     llm = FakeLLM("unused")
-    answer, citations = await ChatService(FakeRetriever(("", [])), llm).answer_query("q")
+    result = await ChatService(FakeRetriever([]), llm).answer_query("q", tenant_id="t1")
 
-    assert answer == "I couldn't find relevant information in the uploaded documents."
-    assert citations == [] and llm.calls == []
+    assert (result.answer, result.citations, result.chunks_retrieved) == (NO_ANSWER, [], 0)
+    assert llm.calls == []
 
 
 async def test_chat_service_cites_retrieved_chunks():
     llm = FakeLLM("BERT came from Google [1].")
-    service = ChatService(FakeRetriever(("[1] ctx", [chunk("c1", 0.9)])), llm)
+    retriever = FakeRetriever([chunk("c1", 0.03, source="hybrid"), chunk("c2", 0.02)])
+    service = ChatService(retriever, llm)
 
-    answer, citations = await service.answer_query("Who made BERT?")
+    result = await service.answer_query("Who made BERT?", tenant_id="t1", doc_ids=["d1"], top_k=2, use_graph=False)
 
-    assert answer == "BERT came from Google [1]."
+    assert retriever.calls == [("Who made BERT?", 2, ["d1"], "t1", False)]
+    assert result.answer == "BERT came from Google [1]."
     assert llm.calls[0][0] == RAG_SYSTEM_PROMPT
-    assert [c.chunk_id for c in citations] == ["c1"]
+    assert [(c.chunk_id, c.source_type) for c in result.citations] == [("c1", "hybrid")]
+    assert (result.chunks_retrieved, result.retrieval_breakdown) == (2, {"vector": 2})
 
 
 def test_vector_index_deletes_one_document():
@@ -158,6 +192,23 @@ def test_vector_index_deletes_one_document():
     assert kwargs["collection_name"] == "col"
     condition = kwargs["points_selector"].must[0]
     assert (condition.key, condition.match.value) == ("doc_id", "d1")
+
+
+def test_vector_index_scopes_every_query_to_the_tenant_and_documents():
+    client, embedder = MagicMock(), MagicMock()
+    embedder.embed_text.return_value = [0.1, 0.2]
+    index = VectorRetriever(client, embedder, "col")
+
+    index.search("q", 5, ["d1", "d2"], "t1", min_score=0.4)
+    index.keyword_search("q", 5, None, "t1")
+
+    dense, keyword = (call.kwargs for call in client.query_points.call_args_list)
+    assert (dense["query"], dense["score_threshold"], dense["limit"]) == ([0.1, 0.2], 0.4, 5)
+    tenant, docs = dense["query_filter"].must
+    assert (tenant.key, tenant.match.value) == ("tenant_id", "t1")
+    assert (docs.key, docs.match.any) == ("doc_id", ["d1", "d2"])
+    assert (keyword["using"], keyword["query"].text) == ("text", "q")
+    assert [c.key for c in keyword["query_filter"].must] == ["tenant_id"]
 
 
 class FakeParser:
@@ -231,7 +282,9 @@ async def test_pipeline_runs_every_stage_through_the_ports(tmp_path):
     await service.run_pipeline("d1", "t1")
 
     assert vector.upserted[0]["doc_id"] == "d1" and vector.upserted[0]["page_number"] == 1
+    assert vector.tenants == ["t1"]
     graph.build_from_extraction.assert_called_once()
+    assert graph.build_from_extraction.call_args.args[2:] == ("d1", vector.upserted[0]["chunk_id"], "t1")
     saved = await repo.get("d1", "t1")
     assert saved is not None and saved.status == "completed" and saved.processed_at is not None
     assert (saved.file_hash, saved.total_chunks, saved.entities_extracted, saved.relationships_extracted) == ("hash", 1, 2, 1)
@@ -376,8 +429,8 @@ async def test_deleted_during_processing_undoes_what_the_run_wrote(tmp_path):
     repo, graph = InMemoryDocumentRepository(), MagicMock()
 
     class DeletingVectorIndex(FakeVectorIndex):
-        def upsert_chunks(self, chunks):
-            super().upsert_chunks(chunks)
+        def upsert_chunks(self, chunks, tenant_id):
+            super().upsert_chunks(chunks, tenant_id)
             repo.documents.pop("d1")  # a DELETE request lands right now
 
     vector = DeletingVectorIndex()

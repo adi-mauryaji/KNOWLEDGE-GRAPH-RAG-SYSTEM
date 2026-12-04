@@ -9,7 +9,7 @@ class Citation(BaseModel):
     page_number: int
     text_snippet: str
     score: float
-    source_type: Literal["vector","graph"]="vector"
+    source_type: Literal["vector", "keyword", "graph", "hybrid"] = "vector"
 
     def to_markdown(self) -> str:
         return(

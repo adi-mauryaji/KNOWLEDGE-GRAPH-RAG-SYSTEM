@@ -1,7 +1,12 @@
+import time
+import uuid
+from typing import Annotated
+
 from fastapi import APIRouter, HTTPException, Depends, Request
+
+from api.tenancy import TenantId
 from services.chat_service import ChatService
 from models.chat import ChatRequest, ChatResponse
-import time, uuid
 
 router = APIRouter()
 
@@ -10,32 +15,27 @@ def get_chat_service(http_request: Request) -> ChatService:
     return http_request.app.state.chat_service
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(
-    request: ChatRequest,
-    service: ChatService = Depends(get_chat_service)
-):
-    
+async def chat(request: ChatRequest, service: Annotated[ChatService, Depends(get_chat_service)],
+               tenant_id: TenantId):
+
     start_time = time.time()
 
     if not request.query.strip():
         raise HTTPException(status_code = 400, detail = "query cannot be empty")
-    
+
     try:
-        answer, citations = await service.answer_query(
-            query = request.query,
-            doc_ids = request.doc_ids,
-            top_k = request.top_k
+        result = await service.answer_query(
+            query=request.query, tenant_id=tenant_id, doc_ids=request.doc_ids,
+            top_k=request.top_k, use_graph=request.include_graph_context,
         )
-
-        processing_time = int((time.time()-start_time)*1000)
-
         return ChatResponse(
-            answer = answer,
-            citations = citations,
-            query_id = str(uuid.uuid4()),
-            processing_time_ms = processing_time,
-            sources_used = list(set(c.filename for c in citations)),
-            chunks_retrieved = len(citations)
+            answer=result.answer,
+            citations=result.citations,
+            query_id=str(uuid.uuid4()),
+            processing_time_ms=int((time.time() - start_time) * 1000),
+            sources_used=list({c.filename for c in result.citations}),
+            chunks_retrieved=result.chunks_retrieved,
+            retrieval_breakdown=result.retrieval_breakdown,
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

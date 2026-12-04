@@ -25,7 +25,7 @@ class ChatRequest(BaseModel):
         default=0.7,
         ge=0.0,
         le=1.0,
-        description="Weight for vector retrieval (1 - this = graph weight)"
+        description="Not used since rank fusion replaced weighted scores; kept so old clients still validate"
     )
     include_graph_context: bool = Field(
         default= True,
@@ -42,7 +42,7 @@ class ChatResponse(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.now)
     retrieval_breakdown: Optional[dict] = Field(
         default = None,
-        description="How many chunks from vector vs graph"
+        description="How many of the returned chunks each retriever found: vector, keyword, graph"
     )
 
 class DocumentUploadResponse(BaseModel):

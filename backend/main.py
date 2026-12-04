@@ -30,6 +30,7 @@ async def lifespan(app: FastAPI):
             additional_context={"ingestion": services.ingestion}, install_signal_handlers=False))
     app.state.ingestion_service = services.ingestion
     app.state.chat_service = services.chat
+    app.state.graph_store = services.graph_store
     print("💚 All connections are initialized")
     yield
     if worker:

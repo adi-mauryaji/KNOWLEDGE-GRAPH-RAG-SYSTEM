@@ -107,6 +107,8 @@ class Settings(BaseSettings):
     DEFAULT_TOP_K: int = 5
     MIN_RELEVANCE_SCORE: float = 0.5
     VECTOR_WEIGHT: float = 0.7
+    # Reciprocal rank fusion of dense, BM25 and graph results: score = sum 1 / (RRF_K + rank)
+    RRF_K: int = 60
 
 
     # Upload
