@@ -19,8 +19,9 @@ def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSessi
     return async_sessionmaker(engine, expire_on_commit=False)
 
 
-def expected_revision() -> str | None:
-    return ScriptDirectory.from_config(Config(str(ALEMBIC_INI))).get_current_head()
+def expected_revisions() -> set[str]:
+    """Heads of both migration branches: ours and Procrastinate's"""
+    return set(ScriptDirectory.from_config(Config(str(ALEMBIC_INI))).get_heads())
 
 
 async def check_schema(engine: AsyncEngine) -> None:
@@ -28,16 +29,16 @@ async def check_schema(engine: AsyncEngine) -> None:
     try:
         async with engine.connect() as conn:
             current = await conn.run_sync(
-                lambda sync_conn: MigrationContext.configure(sync_conn).get_current_revision()
+                lambda sync_conn: set(MigrationContext.configure(sync_conn).get_current_heads())
             )
     except OperationalError as e:
         raise RuntimeError(
             f"Postgres is not reachable at {engine.url.host}:{engine.url.port} ({e.orig}). "
             "Start the kg-rag-postgres container."
         ) from e
-    head = expected_revision()
-    if current != head:
+    heads = expected_revisions()
+    if current != heads:
         raise RuntimeError(
-            f"Database schema is at revision {current}, the code expects {head}. "
-            "Run: cd backend && alembic upgrade head"
+            f"Database schema is at revisions {sorted(current)}, the code expects {sorted(heads)}. "
+            "Run: cd backend && alembic upgrade heads"
         )

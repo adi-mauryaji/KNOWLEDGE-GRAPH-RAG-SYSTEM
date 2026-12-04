@@ -7,6 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from db.document_repository import PostgresDocumentRepository
 from db.session import create_engine, create_session_factory
 from embeddings.embedder_factory import get_embedder
+from jobs.procrastinate_queue import ProcrastinateJobQueue, create_queue_app
+import procrastinate
 from graph.entity_extractor import EntityExtractor
 from graph.graph_builder import GraphBuilder
 from graph.graph_retriever import GraphRetriever
@@ -27,11 +29,13 @@ class Services:
     ingestion: IngestionService
     chat: ChatService
     engine: AsyncEngine  # disposed on shutdown
+    queue_app: procrastinate.App  # opened by the API or the worker process
 
 
 def build_services(settings: Settings) -> Services:
     engine = create_engine(settings.database_url)
     repository = PostgresDocumentRepository(create_session_factory(engine))
+    queue_app = create_queue_app(settings.database_url)
     vector_index = VectorRetriever(get_qdrant_client(), get_embedder(), settings.COLLECTION_NAME)
 
     ingestion = IngestionService(
@@ -45,9 +49,11 @@ def build_services(settings: Settings) -> Services:
         extractor=EntityExtractor(),
         graph_writer=GraphBuilder(),
         repository=repository,
+        job_queue=ProcrastinateJobQueue(queue_app),
         upload_dir=settings.UPLOAD_DIR,
         skip_extraction=settings.SKIP_EXTRACTION,
+        extraction_concurrency=settings.EXTRACTION_CONCURRENCY,
     )
     retriever = HybridRetriever(vector_index, GraphRetriever(), SimpleReranker())
     chat = ChatService(retriever, get_llm())
-    return Services(ingestion=ingestion, chat=chat, engine=engine)
+    return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app)

@@ -9,7 +9,7 @@ client = APIClient()
 uploaded = st.file_uploader("Upload a PDF document", type=["pdf"])
 
 if uploaded and st.button("Process Document", type="primary"):
-    with st.spinner(f"Processing {uploaded.name}... this can take 10-60 seconds depending on document size."):
+    with st.spinner(f"Uploading {uploaded.name}..."):
         try:
             result = client.upload_document(uploaded.read(), uploaded.name)
             st.success(
@@ -27,6 +27,7 @@ if uploaded and st.button("Process Document", type="primary"):
 
 st.divider()
 st.subheader("📚 Uploaded Documents")
+st.button("🔄 Refresh")  # any click reruns the page; processing happens in the background
 
 docs = client.get_documents()
 if not docs:
@@ -36,3 +37,5 @@ else:
         status_emoji = {"completed": "✅", "processing": "⏳", "failed": "❌"}.get(d["status"], "❓")
         st.write(f"{status_emoji} **{d['filename']}** — {d['total_chunks']} chunks, "
                  f"{d.get('entities_extracted', 0)} entities — `{d['doc_id'][:8]}...`")
+        if d["status"] == "failed" and d.get("error_message"):
+            st.caption(f"❌ {d['error_message']}")

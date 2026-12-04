@@ -29,6 +29,22 @@ class Chunk(BaseModel):
         filename: str
         token_count: Optional[int] = None
 
+class StageStatus(BaseModel):
+    stage: str
+    status: str  # pending | running | done | failed | skipped (CHECK in Postgres)
+    error: Optional[str] = None
+
+class JobInfo(BaseModel):
+    id: int
+    status: str
+    attempts: int
+
+class DocumentStatus(BaseModel):
+    """A document with the status of each ingestion stage and its latest job"""
+    document: DocumentMetadata
+    stages: list[StageStatus]
+    job: Optional[JobInfo] = None
+
 class RetrievedChunk(BaseModel):
     """YE HOGA RETRIEVED CHUNK KA MODEL JISME HUMEIN RETRIEVED CHUNK KA DATA STORE KARNA HAI"""
     chunk_id: str

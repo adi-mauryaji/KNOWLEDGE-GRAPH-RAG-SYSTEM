@@ -64,10 +64,13 @@ class PostgresDocumentRepository:
                                            .returning(DocumentRow.id))
         return deleted is not None
 
-    async def add_chunks(self, chunks: list[Chunk], tenant_id: str) -> None:
-        if not chunks:
-            return
+    async def replace_chunks(self, doc_id: str, chunks: list[Chunk], tenant_id: str) -> None:
+        """One transaction: a re-run of the chunk stage never leaves old and new chunks side by side"""
         async with self.sessions.begin() as session:
+            await session.execute(delete(ChunkRow).where(ChunkRow.document_id == uuid.UUID(doc_id),
+                                                         ChunkRow.tenant_id == tenant_id))
+            if not chunks:
+                return
             await session.execute(insert(ChunkRow), [
                 {"id": uuid.UUID(c.chunk_id), "document_id": uuid.UUID(c.doc_id), "tenant_id": tenant_id,
                  "chunk_index": c.chunk_index, "page_number": c.page_number, "text": c.text,

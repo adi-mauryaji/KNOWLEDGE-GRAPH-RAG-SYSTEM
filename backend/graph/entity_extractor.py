@@ -80,10 +80,10 @@ class EntityExtractor:
             return self._validate_and_clean(raw_result, chunk_id)
         except json.JSONDecodeError as e:
             logger.warning(f"JSON parse failed for chunk {chunk_id}: {e}")
-            return ExtractionResult(entities=[], relationships=[], chunk_id=chunk_id)
+            return ExtractionResult(entities=[], relationships=[], chunk_id=chunk_id, error=f"bad JSON: {e}")
         except Exception as e:
             logger.error(f"Extraction failed for chunk {chunk_id}: {e}")
-            return ExtractionResult(entities=[], relationships=[], chunk_id=chunk_id)
+            return ExtractionResult(entities=[], relationships=[], chunk_id=chunk_id, error=str(e))
 
     def _call_llm(self, text: str) -> dict:
         response = self.client.chat.completions.create(

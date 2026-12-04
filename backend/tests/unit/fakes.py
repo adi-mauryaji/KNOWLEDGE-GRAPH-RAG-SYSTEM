@@ -1,7 +1,7 @@
 """In-memory adapters for unit tests. Each one passes the same contract tests
 as its real adapter (test_document_repository.py)."""
 from core.ports import INGESTION_STAGES
-from models.document import Chunk, DocumentMetadata
+from models.document import Chunk, DocumentMetadata, JobInfo
 
 
 class InMemoryDocumentRepository:
@@ -39,9 +39,9 @@ class InMemoryDocumentRepository:
         self.stages.pop(doc_id, None)
         return True
 
-    async def add_chunks(self, chunks: list[Chunk], tenant_id: str) -> None:
-        for chunk in chunks:
-            self.chunks.setdefault(chunk.doc_id, []).append(chunk.model_copy())
+    async def replace_chunks(self, doc_id: str, chunks: list[Chunk], tenant_id: str) -> None:
+        if self._owned(doc_id, tenant_id):
+            self.chunks[doc_id] = [chunk.model_copy() for chunk in chunks]
 
     async def list_chunks(self, doc_id: str, tenant_id: str) -> list[Chunk]:
         meta = self._owned(doc_id, tenant_id)
@@ -56,3 +56,19 @@ class InMemoryDocumentRepository:
 
     async def get_stages(self, doc_id: str) -> dict[str, tuple[str, str | None]]:
         return dict(self.stages.get(doc_id, {}))
+
+
+class FakeJobQueue:
+    """Records enqueued jobs; nothing runs until a test calls the pipeline itself."""
+
+    def __init__(self):
+        self.jobs: list[tuple[int, str, str]] = []
+
+    async def enqueue_ingestion(self, doc_id: str, tenant_id: str) -> int:
+        job_id = len(self.jobs) + 1
+        self.jobs.append((job_id, doc_id, tenant_id))
+        return job_id
+
+    async def latest_job(self, doc_id: str) -> JobInfo | None:
+        ids = [job_id for job_id, d, _ in self.jobs if d == doc_id]
+        return JobInfo(id=ids[-1], status="todo", attempts=0) if ids else None

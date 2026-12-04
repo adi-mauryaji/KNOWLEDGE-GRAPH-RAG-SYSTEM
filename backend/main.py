@@ -1,3 +1,6 @@
+import asyncio
+import contextlib
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -19,10 +22,21 @@ async def lifespan(app: FastAPI):
     # routes read them from app.state
     services = build_services(settings)
     await check_schema(services.engine)
+    await services.queue_app.open_async()
+    worker = None
+    if settings.RUN_WORKER_IN_API:
+        # one process for local use; set RUN_WORKER_IN_API=false and run worker.py to scale out
+        worker = asyncio.create_task(services.queue_app.run_worker_async(
+            additional_context={"ingestion": services.ingestion}, install_signal_handlers=False))
     app.state.ingestion_service = services.ingestion
     app.state.chat_service = services.chat
     print("💚 All connections are initialized")
     yield
+    if worker:
+        worker.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await worker
+    await services.queue_app.close_async()
     await services.engine.dispose()
     print("😒 Bas itta hi kaam tha -\n  -------Shutting down .......")
 

@@ -14,6 +14,11 @@ NAMING_CONVENTION = {
 }
 
 
+def is_app_object(name, type_, parent_names) -> bool:
+    """Alembic autogenerate filter: Procrastinate's procrastinate_* objects belong to its own migrations"""
+    return not (name or "").startswith("procrastinate_")
+
+
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 

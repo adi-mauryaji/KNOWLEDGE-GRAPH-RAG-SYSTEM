@@ -51,5 +51,6 @@ class DocumentUploadResponse(BaseModel):
     status: str
     chunks_created: Optional[int] = None
     entities_extracted: Optional[int] = None
+    job_id: Optional[int] = None
     message: str ="Document is being processed"
 

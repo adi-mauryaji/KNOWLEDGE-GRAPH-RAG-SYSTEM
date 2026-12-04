@@ -6,7 +6,7 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Request
 from api.tenancy import TenantId
 from core.ids import uuid7
 from models.chat import DocumentUploadResponse
-from models.document import DocumentMetadata
+from models.document import DocumentMetadata, DocumentStatus
 from services.ingestion_service import IngestionService
 
 router = APIRouter()
@@ -17,7 +17,7 @@ def get_ingestion_service(request: Request) -> IngestionService:
 
 Ingestion = Annotated[IngestionService, Depends(get_ingestion_service)]
 
-@router.post("/upload",response_model=DocumentUploadResponse)
+@router.post("/upload", response_model=DocumentUploadResponse, status_code=202)
 async def upload_document(
     file: Annotated[UploadFile, File()],
     service: Ingestion,
@@ -33,15 +33,25 @@ async def upload_document(
 
     doc_id = str(uuid7())
 
+    # Returns at once; the worker processes the file (GET /document/{doc_id} shows progress)
     try:
-        return await service.process_document(file=file, doc_id=doc_id, tenant_id=tenant_id)
+        return await service.accept_upload(file=file, doc_id=doc_id, tenant_id=tenant_id)
     except Exception as e:
-        raise HTTPException(status_code=500,detail=f"processing failed: {str(e)}")
+        raise HTTPException(status_code=500,detail=f"upload failed: {str(e)}")
 
 @router.get("/documents", response_model=list[DocumentMetadata])
 async def list_documents(service: Ingestion, tenant_id: TenantId):
     """List all processed documents"""
     return await service.list_documents(tenant_id)
+
+
+@router.get("/document/{doc_id}", response_model=DocumentStatus)
+async def document_status(doc_id: uuid.UUID, service: Ingestion, tenant_id: TenantId):
+    """One document with the status and error of each ingestion stage and its latest job"""
+    status = await service.document_status(str(doc_id), tenant_id)
+    if status is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return status
 
 
 @router.delete("/document/{doc_id}")

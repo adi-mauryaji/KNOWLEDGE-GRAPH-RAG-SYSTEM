@@ -36,11 +36,13 @@ Postgres is the system of record. Qdrant and Neo4j are search indexes built from
 
 **When you upload a PDF:**
 
+The upload returns at once with a document ID. A background worker then processes the file:
+
 1. The text is extracted, cleaned and split into chunks. The document and its chunks are saved in Postgres.
 2. Each chunk is embedded and stored in Qdrant.
 3. An LLM extracts entities and relationships from each chunk, and these are stored in Neo4j.
 
-Postgres also records each step's status (`parse`, `chunk`, `embed`, `extract`), so a failed upload shows which step failed and why.
+Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and its error, if any. A failed job is retried twice, 30 and 60 seconds later, and the retry skips the steps that already finished. The worker's jobs are kept in Postgres too, using [Procrastinate](https://procrastinate.readthedocs.io/), so a job interrupted by a crash or restart is picked up again within about a minute.
 
 **When you ask a question:**
 
@@ -151,10 +153,10 @@ Run this once now, and again whenever you pull code with new files in `backend/m
 ```bash
 source .venv/bin/activate
 cd backend
-alembic upgrade head
+alembic upgrade heads
 ```
 
-The backend refuses to start if the tables are missing or out of date, and tells you to run this command.
+This creates the app's tables and the job queue's tables. The backend refuses to start if they are missing or out of date, and tells you to run this command.
 
 ## Run the project
 
@@ -182,6 +184,12 @@ cd frontend
 streamlit run app.py
 ```
 
+The worker that processes uploads runs inside the backend, so these two terminals are all you need. To run it as a separate process instead, for example to process several uploads in parallel on more machines, set `RUN_WORKER_IN_API=false` in `.env` and start one or more workers from `backend/`:
+
+```bash
+python worker.py
+```
+
 **4. Open the app.**
 
 | Service | URL |
@@ -202,7 +210,7 @@ Your data stays in the Docker volumes.
 
 ## Using the app
 
-1. **Upload:** add a PDF and wait for processing to finish. Large PDFs take longer because each chunk needs its own LLM call.
+1. **Upload:** add a PDF. It's processed in the background; click **Refresh** to see its status in the list. Large PDFs take longer because each chunk needs its own LLM call.
 2. **Chat:** ask a question about your documents and check the citations under the answer.
 3. **Graph:** generate an interactive view of the extracted entities and relationships.
 
@@ -213,8 +221,9 @@ The base URL is `http://localhost:8000`. Full request and response details are a
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/health` | Checks that the backend is running |
-| `POST` | `/api/v1/upload` | Uploads and processes a PDF (form field: `file`) |
-| `GET` | `/api/v1/documents` | Lists processed documents |
+| `POST` | `/api/v1/upload` | Queues a PDF for processing (form field: `file`). Returns `202` with `doc_id` and `job_id` |
+| `GET` | `/api/v1/documents` | Lists documents, newest first |
+| `GET` | `/api/v1/document/{doc_id}` | One document with the status and error of each step and its latest job |
 | `DELETE` | `/api/v1/document/{doc_id}` | Deletes a document and its data (`doc_id` must be a UUID) |
 | `POST` | `/api/v1/chat` | Answers a question with citations |
 | `GET` | `/api/v1/graph` | Returns graph data (optional: `doc_id`, `entity_type`, `limit`) |
@@ -254,6 +263,8 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `CHUNK_OVERLAP` | `50` | Overlap between chunks |
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
+| `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |
+| `RUN_WORKER_IN_API` | `true` | Runs the upload worker inside the backend. Set to `false` and run `python worker.py` to keep them separate |
 | `UPLOAD_DIR` | `/app/uploads` | Where PDFs are saved. Use `uploads` when running locally |
 
 The frontend reads one setting from its environment: `BACKEND_API_URL`, which defaults to `http://localhost:8000/api/v1`.
@@ -281,7 +292,9 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 │   ├── api/routes/         # Upload, document, chat and graph endpoints
 │   ├── services/           # Ingestion, chat and citation logic
 │   ├── db/                 # Postgres tables and document repository
-│   ├── migrations/         # Alembic migrations (alembic upgrade head)
+│   ├── migrations/         # Alembic migrations (alembic upgrade heads)
+│   ├── jobs/               # Job queue (Procrastinate) and the upload task
+│   ├── worker.py           # Optional separate worker process
 │   ├── ingestion/          # PDF loading, text cleaning, chunking
 │   ├── embeddings/         # OpenAI, BGE and Gemini embedders
 │   ├── vector_store/       # Qdrant client and vector search
@@ -310,7 +323,8 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 | Neo4j can't create `entity_name_unique` | The existing graph has duplicate entity names. Run `MATCH (e:Entity) DETACH DELETE e` in Neo4j Browser, which deletes all entities, then restart the backend and upload your documents again. |
 | `RuntimeError` about the collection dimension | The embedding model changed. See [Configuration](#configuration). |
 | `Postgres is not reachable` when the backend starts | Run `docker start kg-rag-postgres`. If port 5433 is taken, map another port in `docker run` and set `POSTGRES_PORT`. |
-| `Database schema is at revision ...` | Run `alembic upgrade head` from `backend/`. |
+| `Database schema is at revisions ...` | Run `alembic upgrade heads` from `backend/`. |
+| A document stays at `processing` | Open `GET /api/v1/document/{doc_id}`. If no step is running and the job is `todo`, no worker is running: start the backend with `RUN_WORKER_IN_API=true`, or run `python worker.py`. A failed job waits 30 or 60 seconds before its retry. |
 | Postgres `password authentication failed` | `POSTGRES_PASSWORD` doesn't match the password the Postgres data volume was created with. |
 | Gemini model error | Set `GEMINI_CHAT_MODEL` in `.env` to a model that's currently available. |
 | Connection error on a Streamlit page | Make sure the backend is running. If it's on another address, set `BACKEND_API_URL`. |
@@ -320,7 +334,8 @@ The tests don't need API keys. When the `kg-rag-postgres` container is running, 
 - **PDF only, no OCR:** only `.pdf` files are accepted, and scanned PDFs won't produce usable text.
 - **No authentication:** the API is open to anyone who can reach it, so run it only on your own machine.
 - **Uploaded files stay on disk:** deleting a document removes it from Postgres, Qdrant and Neo4j, but not the PDF in `UPLOAD_DIR`.
-- **Uploads run inside the request:** a large PDF keeps the upload request open until every step finishes.
-- **Rate limits:** extraction makes one LLM call per chunk, up to five at a time. Large PDFs can hit free-tier limits, which can leave some chunks out of the graph.
+- **Rate limits:** extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time. If some chunks fail, the document still completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
+- **Deleting during processing:** deleting a document while its upload is still being processed can leave some of its data in Qdrant or Neo4j.
+- **Duplicate uploads:** uploading the same file twice creates two documents.
 - **Upload size:** the limit is a fixed 50 MB. `MAX_FILE_SIZE_MB` is defined but not used.
 - **Unused settings:** `MIN_RELEVANCE_SCORE`, `VECTOR_WEIGHT`, `DEFAULT_TOP_K` and `DEBUG` currently have no effect, and neither does `vector_weight` in chat requests.

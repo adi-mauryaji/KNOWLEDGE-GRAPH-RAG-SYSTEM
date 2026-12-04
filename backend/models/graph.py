@@ -45,6 +45,8 @@ class ExtractionResult(BaseModel):
     relationships: list[Relationship]=[]
     extraction_model: str ="Unknown"
     processing_time_ms: Optional[int]=None
+    # set when the extraction call failed, so callers can tell failure from "no entities"
+    error: Optional[str]=None
 
 class GraphNode(BaseModel):
     id: int

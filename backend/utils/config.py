@@ -77,11 +77,18 @@ class Settings(BaseSettings):
     DEFAULT_TENANT_ID: str = "default"
 
 
+    # Job queue (ADR-006): the API process also runs the ingestion worker unless
+    # this is false; then start `python worker.py` from backend/ separately
+
+    RUN_WORKER_IN_API: bool = True
+
+
     # Chunking
 
     CHUNK_SIZE: int = 512
     CHUNK_OVERLAP: int = 50
-    CHUNKING_STRATEGY: Literal["recursive","semantic","sentence"]="recursive"
+    # "semantic" is not implemented by the chunker, so it is not accepted here
+    CHUNKING_STRATEGY: Literal["recursive","sentence"]="recursive"
 
 
     # Entity Extraction
@@ -91,6 +98,8 @@ class Settings(BaseSettings):
     # Thinking models spend part of this budget before the JSON starts;
     # 1000 cut gemini-3.8-flash output off mid-JSON (2026-11-05 run)
     EXTRACTION_MAX_TOKENS: int = 4000
+    # Parallel extraction calls per document; lower it when free-tier rate limits bite
+    EXTRACTION_CONCURRENCY: int = 5
 
 
     # Retrieval

@@ -7,7 +7,7 @@ from alembic import context
 from sqlalchemy.engine import Connection, URL
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from db.models import Base
+from db.models import Base, is_app_object
 from utils.config import get_settings
 
 config = context.config
@@ -28,13 +28,14 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_name=is_app_object,
     )
     with context.begin_transaction():
         context.run_migrations()
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(connection=connection, target_metadata=target_metadata, include_name=is_app_object)
     with context.begin_transaction():
         context.run_migrations()
 

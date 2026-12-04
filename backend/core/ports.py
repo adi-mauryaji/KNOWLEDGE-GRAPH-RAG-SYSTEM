@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from llama_index.core import Document
-    from models.document import Chunk, DocumentMetadata, RetrievedChunk
+    from models.document import Chunk, DocumentMetadata, JobInfo, RetrievedChunk
     from models.graph import Entity, ExtractionResult, Relationship
 
 # Ingestion stages in pipeline order; each has a status row per document
@@ -30,13 +30,21 @@ class DocumentRepository(Protocol):
 
     async def delete(self, doc_id: str, tenant_id: str) -> bool: ...
 
-    async def add_chunks(self, chunks: list[Chunk], tenant_id: str) -> None: ...
+    async def replace_chunks(self, doc_id: str, chunks: list[Chunk], tenant_id: str) -> None: ...
 
     async def list_chunks(self, doc_id: str, tenant_id: str) -> list[Chunk]: ...
 
     async def set_stage(self, doc_id: str, stage: str, status: str, error: str | None = None) -> None: ...
 
     async def get_stages(self, doc_id: str) -> dict[str, tuple[str, str | None]]: ...
+
+
+class JobQueue(Protocol):
+    """Background jobs (ADR-003): uploads return at once, a worker runs the pipeline."""
+
+    async def enqueue_ingestion(self, doc_id: str, tenant_id: str) -> int: ...
+
+    async def latest_job(self, doc_id: str) -> JobInfo | None: ...
 
 
 class LLMGateway(Protocol):

@@ -1,7 +1,8 @@
 """Contract tests for the DocumentRepository port (ADR-003 decision 10): the same
 tests run against the in-memory fake and against Postgres. The Postgres run uses
-a throwaway `<POSTGRES_DB>_test` database, migrates it to head first and back to
-base at the end, and is skipped when Postgres is not reachable."""
+a fresh `<POSTGRES_DB>_test` database migrated to both heads (ours and
+Procrastinate's); at the end our branch goes back to base and the database is
+dropped. Skipped when Postgres is not reachable."""
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -19,7 +20,7 @@ from alembic.runtime.migration import MigrationContext
 from core.ids import uuid7
 from core.ports import INGESTION_STAGES
 from db.document_repository import PostgresDocumentRepository
-from db.models import Base
+from db.models import Base, is_app_object
 from db.session import ALEMBIC_INI, create_session_factory
 from fakes import InMemoryDocumentRepository
 from models.document import Chunk, DocumentMetadata
@@ -34,20 +35,26 @@ def _alembic(url, revision, action):
         pool.submit(getattr(command, action), cfg, revision).result()
 
 
+def _admin(statement: sql.Composed, admin_url: str) -> None:
+    with psycopg.connect(admin_url, autocommit=True, connect_timeout=3) as conn:
+        conn.execute(statement)
+
+
 @pytest.fixture(scope="session")
 def postgres_url():
     app_url = get_settings().database_url
     url = app_url.set(database=f"{app_url.database}_test")
     admin = app_url.set(drivername="postgresql").render_as_string(hide_password=False)
+    name = sql.Identifier(str(url.database))
     try:
-        with psycopg.connect(admin, autocommit=True, connect_timeout=3) as conn:
-            if not conn.execute("select 1 from pg_database where datname = %s", (url.database,)).fetchone():
-                conn.execute(sql.SQL("create database {}").format(sql.Identifier(str(url.database))))
+        _admin(sql.SQL("drop database if exists {} with (force)").format(name), admin)
+        _admin(sql.SQL("create database {}").format(name), admin)
     except psycopg.OperationalError as e:
         pytest.skip(f"Postgres not reachable: {e}")
-    _alembic(url, "head", "upgrade")
+    _alembic(url, "heads", "upgrade")
     yield url
-    _alembic(url, "base", "downgrade")
+    _alembic(url, "kgrag@base", "downgrade")  # our branch; Procrastinate's SQL migrations are one-way
+    _admin(sql.SQL("drop database {} with (force)").format(name), admin)
 
 
 @pytest.fixture(params=["memory", pytest.param("postgres", marks=pytest.mark.integration)])
@@ -136,7 +143,7 @@ async def test_chunks_round_trip_and_go_with_the_document(repository):
     await repository.add(meta, mine)
     chunks = [Chunk(doc_id=meta.doc_id, text=f"t{i}", chunk_index=i, page_number=1, filename="x")
               for i in (1, 0)]
-    await repository.add_chunks(chunks, mine)
+    await repository.replace_chunks(meta.doc_id, chunks, mine)
 
     listed = await repository.list_chunks(meta.doc_id, mine)
     assert [(c.text, c.chunk_index, c.chunk_total, c.filename) for c in listed] == [
@@ -149,6 +156,20 @@ async def test_chunks_round_trip_and_go_with_the_document(repository):
     assert await repository.list_chunks(meta.doc_id, mine) == []
     assert await repository.get_stages(meta.doc_id) == {}
     assert await repository.delete(meta.doc_id, mine) is False
+
+
+async def test_replace_chunks_drops_the_previous_set(repository):
+    mine = tenant()
+    meta = make_meta()
+    await repository.add(meta, mine)
+    await repository.replace_chunks(meta.doc_id, [Chunk(doc_id=meta.doc_id, text="old", filename="a.pdf")], mine)
+    new = [Chunk(doc_id=meta.doc_id, text="new", chunk_index=0, filename="a.pdf")]
+    await repository.replace_chunks(meta.doc_id, new, mine)
+
+    assert [(c.chunk_id, c.text) for c in await repository.list_chunks(meta.doc_id, mine)] == [
+        (new[0].chunk_id, "new")]
+    await repository.replace_chunks(meta.doc_id, [], mine)
+    assert await repository.list_chunks(meta.doc_id, mine) == []
 
 
 async def test_delete_respects_the_tenant(repository):
@@ -165,7 +186,8 @@ async def test_migration_matches_the_models(postgres_url):
     """The hand-written migration builds exactly the tables db/models.py describes"""
     engine = create_async_engine(postgres_url)
     async with engine.connect() as conn:
-        diff = await conn.run_sync(lambda c: compare_metadata(MigrationContext.configure(c), Base.metadata))
+        diff = await conn.run_sync(lambda c: compare_metadata(
+            MigrationContext.configure(c, opts={"include_name": is_app_object}), Base.metadata))
         # every foreign key column leads some index (postgres-best-practices: FK indexes)
         leading = await conn.run_sync(lambda c: {
             table: {i["column_names"][0] for i in inspect(c).get_indexes(table)}
@@ -175,3 +197,34 @@ async def test_migration_matches_the_models(postgres_url):
     await engine.dispose()
     assert diff == []
     assert all("document_id" in columns for columns in leading.values())
+
+
+@pytest.mark.integration
+async def test_procrastinate_queue_defers_runs_and_reports_jobs(postgres_url):
+    """The real adapter: one waiting job per document, the worker hands it to the pipeline"""
+    from procrastinate.exceptions import AlreadyEnqueued
+    from jobs.procrastinate_queue import ProcrastinateJobQueue, create_queue_app
+
+    class RecordingIngestion:
+        def __init__(self):
+            self.runs = []
+
+        async def run_pipeline(self, doc_id, tenant_id):
+            self.runs.append((doc_id, tenant_id))
+
+    app = create_queue_app(postgres_url)
+    queue, ingestion, doc_id = ProcrastinateJobQueue(app), RecordingIngestion(), str(uuid7())
+    async with app.open_async():
+        assert await queue.latest_job(doc_id) is None
+        job_id = await queue.enqueue_ingestion(doc_id, "t1")
+        with pytest.raises(AlreadyEnqueued):
+            await queue.enqueue_ingestion(doc_id, "t1")
+        before = await queue.latest_job(doc_id)
+
+        await app.run_worker_async(queues=["ingestion"], wait=False, install_signal_handlers=False,
+                                   additional_context={"ingestion": ingestion})
+        after = await queue.latest_job(doc_id)
+
+    assert before is not None and (before.id, before.status, before.attempts) == (job_id, "todo", 0)
+    assert ingestion.runs == [(doc_id, "t1")]
+    assert after is not None and (after.id, after.status) == (job_id, "succeeded")

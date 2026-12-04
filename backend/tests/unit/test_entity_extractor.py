@@ -85,4 +85,5 @@ class TestEntityExtractor:
         result = EntityExtractor().extract("BERT was created by Google.", "chunk-1")
 
         assert result.entities == []
+        assert result.error is not None and result.error.startswith("bad JSON")
         assert "EXTRACTION_MAX_TOKENS" in caplog.text

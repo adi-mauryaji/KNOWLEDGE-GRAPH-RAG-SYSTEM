@@ -2,25 +2,33 @@ import asyncio
 import datetime
 import time
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from fastapi import UploadFile
 
-from core.ports import DocumentRepository, Extractor, GraphWriter, Parser, VectorIndex
+from core.ports import INGESTION_STAGES, DocumentRepository, Extractor, GraphWriter, JobQueue, Parser, VectorIndex
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
-from models.document import DocumentMetadata, Chunk
+from models.document import DocumentMetadata, DocumentStatus, Chunk, StageStatus
 from models.chat import DocumentUploadResponse
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 
+@dataclass
+class StageRun:
+    """Lets a stage that succeeded still record a warning (e.g. some chunks failed)"""
+    note: str | None = None
+
+
 class IngestionService:
-    """Orchestrates the PDF → Postgres + Qdrant + Neo4j ingestion pipeline"""
+    """Upload → job queue → worker pipeline into Postgres + Qdrant + Neo4j"""
 
     def __init__(self, parser: Parser, chunker: Chunker, vector_index: VectorIndex,
                  extractor: Extractor, graph_writer: GraphWriter, repository: DocumentRepository,
-                 upload_dir: str, skip_extraction: bool = False, cleaner: TextCleaner | None = None):
+                 job_queue: JobQueue, upload_dir: str, skip_extraction: bool = False,
+                 extraction_concurrency: int = 5, cleaner: TextCleaner | None = None):
         self.parser = parser
         self.cleaner = cleaner or TextCleaner()
         self.chunker = chunker
@@ -28,23 +36,21 @@ class IngestionService:
         self.extractor = extractor
         self.graph_writer = graph_writer
         self.repository = repository
+        self.job_queue = job_queue
         self.upload_dir = upload_dir
         self.skip_extraction = skip_extraction
+        self.extraction_concurrency = extraction_concurrency
 
-    async def process_document(self, file: UploadFile, doc_id: str, tenant_id: str) -> DocumentUploadResponse:
-        """Full pipeline: save → parse → clean → chunk → embed+store → extract → graph.
-        Every stage's status is recorded in Postgres."""
-        start = time.time()
+    def _file_path(self, doc_id: str, filename: str) -> Path:
+        return Path(self.upload_dir) / f"{doc_id}_{filename}"
+
+    async def accept_upload(self, file: UploadFile, doc_id: str, tenant_id: str) -> DocumentUploadResponse:
+        """Save the file, record the document, queue the pipeline; returns before any processing"""
         filename = file.filename or "document.pdf"
-
-        # 1. Save uploaded file
-        upload_dir = Path(self.upload_dir)
-        upload_dir.mkdir(parents=True, exist_ok=True)
-        file_path = upload_dir / f"{doc_id}_{filename}"
-
+        file_path = self._file_path(doc_id, filename)
+        file_path.parent.mkdir(parents=True, exist_ok=True)
         content = await file.read()
-        with open(file_path, "wb") as f:
-            f.write(content)
+        await asyncio.to_thread(file_path.write_bytes, content)
         logger.info(f"[{doc_id}] Saved file: {filename} ({len(content)} bytes)")
 
         meta = DocumentMetadata(
@@ -52,85 +58,119 @@ class IngestionService:
             file_size_bytes=len(content), total_pages=0, status="processing",
         )
         await self.repository.add(meta, tenant_id)
+        try:
+            job_id = await self.job_queue.enqueue_ingestion(doc_id, tenant_id)
+        except Exception as e:
+            meta.status, meta.error_message = "failed", f"could not queue the job: {e}"
+            await self.repository.update(meta, tenant_id)
+            raise
+        logger.info(f"[{doc_id}] Queued as job {job_id}")
+        return DocumentUploadResponse(
+            doc_id=doc_id, filename=filename, status="queued", job_id=job_id,
+            message="Queued for processing. The document list shows its progress.",
+        )
+
+    async def run_pipeline(self, doc_id: str, tenant_id: str) -> None:
+        """parse → chunk → embed → extract. Runs in the worker; a retry skips stages already done."""
+        meta = await self.repository.get(doc_id, tenant_id)
+        if meta is None:
+            logger.info(f"[{doc_id}] Document was deleted before processing; nothing to do")
+            return
+        start = time.time()
+        done = {stage for stage, (status, _) in (await self.repository.get_stages(doc_id)).items()
+                if status == "done"}
+        meta.status, meta.error_message = "processing", None
+        await self.repository.update(meta, tenant_id)
 
         try:
-            # 2. Load PDF + clean
-            async with self._stage(doc_id, "parse"):
-                documents = self.parser.load(str(file_path), doc_id)
-                meta.total_pages = len(documents)
-                meta.file_hash = self.parser.compute_hash(str(file_path))
-                for doc in documents:
-                    doc.text = self.cleaner.clean(doc.text)
+            if "chunk" in done:
+                chunks = await self.repository.list_chunks(doc_id, tenant_id)
+            else:
+                # 1. Load PDF + clean
+                async with self._stage(doc_id, "parse"):
+                    file_path = self._file_path(doc_id, meta.filename)
+                    documents = await asyncio.to_thread(self._parse, file_path, doc_id)
+                    meta.total_pages = len(documents)
+                    meta.file_hash = self.parser.compute_hash(str(file_path))
 
-            # 3. Chunk; the chunks are kept in Postgres (system of record)
-            async with self._stage(doc_id, "chunk"):
-                nodes = self.chunker.chunk(documents)
-                chunks = [
-                    Chunk(
-                        doc_id=doc_id, text=node.text,
-                        page_number=int(node.metadata.get("page_label", 0) or 0),
-                        chunk_index=node.metadata.get("chunk_index", i),
-                        chunk_total=len(nodes), filename=filename,
-                    )
-                    for i, node in enumerate(nodes)
-                ]
-                meta.total_chunks = len(chunks)
-                await self.repository.add_chunks(chunks, tenant_id)
+                # 2. Chunk; the chunks are kept in Postgres (system of record)
+                async with self._stage(doc_id, "chunk"):
+                    chunks = await asyncio.to_thread(self._chunk, documents, doc_id, meta.filename)
+                    meta.total_chunks = len(chunks)
+                    await self.repository.replace_chunks(doc_id, chunks, tenant_id)
+                await self.repository.update(meta, tenant_id)
 
-            # 4. Embed + Store in Qdrant
-            async with self._stage(doc_id, "embed"):
-                self.vector_index.upsert_chunks([c.model_dump() for c in chunks])
-            logger.info(f"[{doc_id}] Stored {len(chunks)} chunks in Qdrant")
+            # 3. Embed + store in Qdrant (upsert by chunk id, safe to repeat)
+            if "embed" not in done:
+                async with self._stage(doc_id, "embed"):
+                    await asyncio.to_thread(self.vector_index.upsert_chunks, [c.model_dump() for c in chunks])
+                logger.info(f"[{doc_id}] Stored {len(chunks)} chunks in Qdrant")
 
-            # 5. Entity extraction + Graph
+            # 4. Entity extraction + graph (MERGE, safe to repeat)
             if self.skip_extraction:
                 await self.repository.set_stage(doc_id, "extract", "skipped")
-            else:
-                async with self._stage(doc_id, "extract"):
-                    total_entities, total_rels = await self._extract_and_build_graph(chunks, doc_id)
-                meta.entities_extracted = total_entities
-                meta.relationships_extracted = total_rels
+            elif "extract" not in done:
+                async with self._stage(doc_id, "extract") as run:
+                    entities, rels, errors = await self._extract_and_build_graph(chunks, doc_id)
+                    if chunks and len(errors) == len(chunks):
+                        raise RuntimeError(f"extraction failed for all {len(chunks)} chunks: {errors[0]}")
+                    if errors:
+                        run.note = f"extraction failed for {len(errors)} of {len(chunks)} chunks: {errors[0]}"
+                        logger.warning(f"[{doc_id}] {run.note}")
+                meta.entities_extracted, meta.relationships_extracted = entities, rels
 
-            # 6. Mark complete
             meta.status = "completed"
             meta.processed_at = datetime.datetime.now(datetime.timezone.utc)
             await self.repository.update(meta, tenant_id)
-            elapsed_ms = int((time.time() - start) * 1000)
-            logger.info(f"[{doc_id}] Ingestion complete in {elapsed_ms}ms")
-
-            return DocumentUploadResponse(
-                doc_id=doc_id, filename=filename, status="completed",
-                chunks_created=meta.total_chunks, entities_extracted=meta.entities_extracted,
-                message=f"Processed {meta.total_pages} pages into {meta.total_chunks} chunks",
-            )
+            logger.info(f"[{doc_id}] Ingestion complete in {int((time.time() - start) * 1000)}ms")
 
         except Exception as e:
-            meta.status = "failed"
-            meta.error_message = str(e)
+            meta.status, meta.error_message = "failed", str(e)
             await self.repository.update(meta, tenant_id)
             logger.error(f"[{doc_id}] Ingestion failed: {e}", exc_info=True)
             raise
 
+    def _parse(self, file_path: Path, doc_id: str) -> list:
+        documents = self.parser.load(str(file_path), doc_id)
+        for doc in documents:
+            doc.text = self.cleaner.clean(doc.text)
+        return documents
+
+    def _chunk(self, documents: list, doc_id: str, filename: str) -> list[Chunk]:
+        nodes = self.chunker.chunk(documents)
+        return [
+            Chunk(
+                doc_id=doc_id, text=node.text,
+                page_number=int(node.metadata.get("page_label", 0) or 0),
+                chunk_index=node.metadata.get("chunk_index", i),
+                chunk_total=len(nodes), filename=filename,
+            )
+            for i, node in enumerate(nodes)
+        ]
+
     @asynccontextmanager
     async def _stage(self, doc_id: str, stage: str):
-        """Record a stage as running, then done, or failed with its error"""
+        """Record a stage as running, then done (with an optional note) or failed with its error"""
         await self.repository.set_stage(doc_id, stage, "running")
+        run = StageRun()
         try:
-            yield
+            yield run
         except Exception as e:
             await self.repository.set_stage(doc_id, stage, "failed", str(e))
             raise
-        await self.repository.set_stage(doc_id, stage, "done")
+        await self.repository.set_stage(doc_id, stage, "done", run.note)
 
-    async def _extract_and_build_graph(self, chunks: list[Chunk], doc_id: str) -> tuple[int, int]:
-        """Extract entities from all chunks concurrently (max 5 at a time), write to Neo4j"""
-        semaphore = asyncio.Semaphore(5)
-        total_entities, total_rels = 0, 0
+    async def _extract_and_build_graph(self, chunks: list[Chunk], doc_id: str) -> tuple[int, int, list[str]]:
+        """Extract entities from all chunks concurrently, write to Neo4j; returns counts and per-chunk errors"""
+        semaphore = asyncio.Semaphore(self.extraction_concurrency)
+        total_entities, total_rels, errors = 0, 0, []
 
         async def extract_one(chunk: Chunk):
             nonlocal total_entities, total_rels
             async with semaphore:
                 result = await asyncio.to_thread(self.extractor.extract, chunk.text, chunk.chunk_id)
+                if result.error:
+                    errors.append(result.error)
                 if result.entities:
                     await asyncio.to_thread(
                         self.graph_writer.build_from_extraction,
@@ -140,10 +180,22 @@ class IngestionService:
                     total_rels += len(result.relationships)
 
         await asyncio.gather(*[extract_one(c) for c in chunks])
-        return total_entities, total_rels
+        return total_entities, total_rels, errors
 
     async def list_documents(self, tenant_id: str) -> list[DocumentMetadata]:
         return await self.repository.list_for_tenant(tenant_id)
+
+    async def document_status(self, doc_id: str, tenant_id: str) -> DocumentStatus | None:
+        meta = await self.repository.get(doc_id, tenant_id)
+        if meta is None:
+            return None
+        stages = await self.repository.get_stages(doc_id)
+        return DocumentStatus(
+            document=meta,
+            stages=[StageStatus(stage=s, status=stages[s][0], error=stages[s][1])
+                    for s in INGESTION_STAGES if s in stages],
+            job=await self.job_queue.latest_job(doc_id),
+        )
 
     async def delete_document(self, doc_id: str, tenant_id: str) -> bool:
         if await self.repository.get(doc_id, tenant_id) is None:

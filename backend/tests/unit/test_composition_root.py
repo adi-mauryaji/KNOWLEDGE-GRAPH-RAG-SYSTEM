@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import bootstrap
 from db.document_repository import PostgresDocumentRepository
+from jobs.procrastinate_queue import INGEST_TASK, ProcrastinateJobQueue, create_queue_app
 from embeddings import embedder_factory
 from api.routes.documents import get_ingestion_service
 from api.routes.chat import get_chat_service
@@ -65,3 +66,17 @@ def test_build_services_wires_one_set_of_adapters():
     assert (services.ingestion.upload_dir, services.ingestion.skip_extraction) == ("up", True)
     assert isinstance(services.ingestion.repository, PostgresDocumentRepository)
     assert services.engine.url == settings.database_url
+    assert isinstance(services.ingestion.job_queue, ProcrastinateJobQueue)
+    assert services.ingestion.job_queue.app is services.queue_app
+    assert INGEST_TASK in services.queue_app.tasks
+    assert services.ingestion.extraction_concurrency == settings.EXTRACTION_CONCURRENCY
+
+
+def test_each_queue_app_registers_its_own_tasks():
+    """Regression: a shared Blueprint renamed the tasks of a second app to kgrag:kgrag:..."""
+    url = Settings(_env_file=None).database_url
+    first, second = create_queue_app(url), create_queue_app(url)
+    for app in (first, second):
+        assert {INGEST_TASK, "kgrag:retry_stalled_jobs"} <= set(app.tasks)
+        assert app.tasks[INGEST_TASK].name == INGEST_TASK
+    assert first.tasks[INGEST_TASK] is not second.tasks[INGEST_TASK]
