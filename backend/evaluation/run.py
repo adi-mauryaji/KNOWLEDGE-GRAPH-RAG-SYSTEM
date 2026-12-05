@@ -21,7 +21,7 @@ from evaluation.harness import evaluate
 from evaluation.metrics import score_ranking
 from evaluation.report import as_json, format_misses, format_per_question, format_table
 from evaluation.strategies import Knobs, Ranking
-from graph.neo4j_client import get_driver
+from graph.neo4j_client import get_driver, get_neo4j_session
 from utils.config import Settings, get_settings
 from vector_store.qdrant_client import get_qdrant_client, init_qdrant
 
@@ -80,8 +80,8 @@ def tenant_filter(tenant_id: str) -> models.Filter:
     return models.Filter(must=[models.FieldCondition(key="tenant_id", match=models.MatchValue(value=tenant_id))])
 
 
-def list_corpus(client: QdrantClient, collection: str, tenant_id: str) -> str:
-    """Ingested documents, for writing `filename` / `doc_id` expectations."""
+def scan_documents(client: QdrantClient, collection: str, tenant_id: str) -> dict[tuple[str, str], int]:
+    """Chunk count per (filename, doc_id) actually stored for the tenant"""
     documents: dict[tuple[str, str], int] = {}
     offset = None
     while True:
@@ -93,12 +93,55 @@ def list_corpus(client: QdrantClient, collection: str, tenant_id: str) -> str:
             documents[key] = documents.get(key, 0) + 1
         if offset is None:
             break
+    return documents
+
+
+def list_corpus(client: QdrantClient, collection: str, tenant_id: str) -> str:
+    """Ingested documents, for writing `filename` / `doc_id` expectations."""
+    documents = scan_documents(client, collection, tenant_id)
     if not documents:
         return f"collection {collection} holds no chunks for tenant {tenant_id}"
     lines = [f"{len(documents)} documents in {collection} for tenant {tenant_id}:"]
     lines += [f"  {chunks:5d} chunks · {filename} · doc_id {doc_id}"
               for (filename, doc_id), chunks in sorted(documents.items())]
     return "\n".join(lines)
+
+
+def graph_coverage(documents: dict[tuple[str, str], int], tenant_id: str) -> str:
+    """Share of each document's chunks that reached the graph at all.
+
+    A chunk whose extraction failed (a rate limit, a bad JSON reply) is still searchable
+    by dense and BM25 but has no node in Neo4j, so it is invisible to the graph retriever.
+    Nothing downstream can tell that apart from a graph retriever that ranks badly: on
+    2026-12-05 the graph list was scored, twice, on a document that had 13 of its 94
+    chunks in the graph (ADR-014). The header says so now.
+    """
+    with get_neo4j_session() as session:
+        linked = {
+            str(record["doc_id"]): int(record["chunks"])
+            for record in session.run("""
+                CYPHER 25
+                MATCH (d:Document {tenantId: $tenant_id})-[:HAS_CHUNK]->(c:Chunk)
+                RETURN d.id AS doc_id, count(c) AS chunks
+            """, tenant_id=tenant_id)
+        }
+
+    stored = sum(documents.values())
+    in_graph = sum(linked.get(doc_id, 0) for _, doc_id in documents)
+    lines = [f"graph coverage: {in_graph} of {stored} chunks have entities "
+             f"({_percent(in_graph, stored)})"]
+    for (filename, doc_id), chunks in sorted(documents.items()):
+        covered = linked.get(doc_id, 0)
+        flag = "" if covered >= chunks else f"   <-- {chunks - covered} chunks missing from the graph"
+        lines.append(f"  {covered:5d} / {chunks:<5d} {_percent(covered, chunks):>5} · {filename}{flag}")
+    if in_graph < stored:
+        lines.append("  a thin graph reads as a weak graph retriever: check the extract stage note "
+                     "(GET /api/v1/document/{doc_id}) before trusting any graph number below")
+    return "\n".join(lines)
+
+
+def _percent(part: int, whole: int) -> str:
+    return f"{100.0 * part / whole:.0f}%" if whole else "n/a"
 
 
 def _progress(total: int, knobs: Knobs) -> object:
@@ -134,7 +177,8 @@ async def main(argv: list[str] | None = None) -> int:
         return 0
 
     assert golden is not None
-    chunks = client.count(settings.COLLECTION_NAME, count_filter=tenant_filter(tenant_id), exact=True).count
+    documents = scan_documents(client, settings.COLLECTION_NAME, tenant_id)
+    chunks = sum(documents.values())
     if not chunks:
         raise SystemExit(f"no chunks for tenant {tenant_id} in {settings.COLLECTION_NAME}: ingest the corpus first")
 
@@ -144,6 +188,8 @@ async def main(argv: list[str] | None = None) -> int:
     stack = build_retrieval_stack(settings)
     if knobs.use_graph:
         get_driver().verify_connectivity()
+        if not args.quiet:
+            print(graph_coverage(documents, tenant_id))
 
     evaluation = await evaluate(golden, stack.vector_index, stack.graph_store, stack.reranker,
                                 tenant_id=tenant_id, knobs=knobs,

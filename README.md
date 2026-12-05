@@ -303,6 +303,11 @@ python -m evaluation.run --list-corpus   # the ingested documents, for writing t
 python -m evaluation.run                 # recall@k, MRR, hit rate and precision per strategy
 ```
 
+A run with the graph on starts with a `graph coverage` line: how many of each document's chunks
+actually have entities in Neo4j. A chunk whose extraction failed is still found by dense and BM25
+but has no node in the graph, so a thin graph looks exactly like a weak graph retriever — read that
+line before trusting any graph number under it.
+
 See [backend/evaluation/README.md](backend/evaluation/README.md) for the golden set format and
 what the numbers mean.
 

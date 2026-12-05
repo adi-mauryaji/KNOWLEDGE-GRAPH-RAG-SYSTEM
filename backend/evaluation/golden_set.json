@@ -100,8 +100,8 @@
       "question": "Into which three broad areas are the reviewed papers ordered?",
       "notes": "The only question naming a doc_id: it exercises the document filter, and needs the new id after a re-upload (python -m evaluation.run --list-corpus).",
       "tags": ["scoped"],
-      "doc_ids": ["01a241a5-4c48-740d-b066-68ecd8e6c8dd"],
-      "relevant": [{"doc_id": "01a241a5-4c48-740d-b066-68ecd8e6c8dd", "page": 12,
+      "doc_ids": ["01a2460b-6891-745b-aa31-1c547e16096b"],
+      "relevant": [{"doc_id": "01a2460b-6891-745b-aa31-1c547e16096b", "page": 12,
                     "must_contain": ["three broad areas, manufacturing, healthcare and smart cities"]}]
     },
     {
