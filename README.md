@@ -265,6 +265,9 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `CHUNK_OVERLAP` | `50` | Overlap between chunks |
 | `MIN_RELEVANCE_SCORE` | `0.5` | Lowest cosine similarity a vector search result needs |
 | `RRF_K` | `60` | Rank fusion constant: a higher value flattens the difference between first and later ranks |
+| `RRF_WEIGHT_VECTOR` | `1.0` | Weight on the dense list in rank fusion |
+| `RRF_WEIGHT_KEYWORD` | `1.0` | Weight on the BM25 list |
+| `RRF_WEIGHT_GRAPH` | `1.0` | Weight on the graph list; `0` leaves it out of fusion. Lower it when the graph ranks worse than the other two — `python -m evaluation.run --graph-weight 1,0.25,0.1` measures it |
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
 | `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |
@@ -357,4 +360,4 @@ what the numbers mean.
 - **No authentication:** the API is open to anyone who can reach it, so run it only on your own machine.
 - **Rate limits:** extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time. If some chunks fail, the document still completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
 - **Duplicate uploads:** uploading the same file twice creates two documents.
-- **Unused settings:** `VECTOR_WEIGHT`, `DEFAULT_TOP_K` and `DEBUG` currently have no effect.
+- **Unused settings:** `DEFAULT_TOP_K` and `DEBUG` currently have no effect. (`VECTOR_WEIGHT` is gone: the `RRF_WEIGHT_*` settings replace it. The `vector_weight` field on `POST /chat` is still accepted and still ignored, so old clients keep working.)
