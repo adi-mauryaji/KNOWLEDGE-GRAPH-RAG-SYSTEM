@@ -108,11 +108,14 @@ class Settings(BaseSettings):
     MIN_RELEVANCE_SCORE: float = 0.5
     # Reciprocal rank fusion of dense, BM25 and graph results: score = sum w / (RRF_K + rank)
     RRF_K: int = 60
-    # Weight per fused list; 1.0 each is plain RRF. The graph list ranks worse than dense and BM25,
-    # so lowering RRF_WEIGHT_GRAPH is the lever to try first (ADR-012). 0 leaves a list out.
+    # Weight per fused list; 1.0 is plain RRF and 0 leaves a list out.
+    # The graph list ranks badly on its own (recall@1 0.18), and at equal weight its agreement
+    # reached rank 1: on the golden set, weight 1.0 scored recall@1 0.24 / mrr@10 0.42 against
+    # 0.68 / 0.78 at 0.1, while recall@3 stayed above the no-graph number. Hence 0.1 (ADR-013).
+    # Re-measure when the corpus grows: `python -m evaluation.run --graph-weight 1,0.25,0.1,0`.
     RRF_WEIGHT_VECTOR: float = 1.0
     RRF_WEIGHT_KEYWORD: float = 1.0
-    RRF_WEIGHT_GRAPH: float = 1.0
+    RRF_WEIGHT_GRAPH: float = 0.1
 
 
     # Upload

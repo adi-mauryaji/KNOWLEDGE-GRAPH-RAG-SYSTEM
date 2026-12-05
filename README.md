@@ -267,7 +267,7 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `RRF_K` | `60` | Rank fusion constant: a higher value flattens the difference between first and later ranks |
 | `RRF_WEIGHT_VECTOR` | `1.0` | Weight on the dense list in rank fusion |
 | `RRF_WEIGHT_KEYWORD` | `1.0` | Weight on the BM25 list |
-| `RRF_WEIGHT_GRAPH` | `1.0` | Weight on the graph list; `0` leaves it out of fusion. Lower it when the graph ranks worse than the other two — `python -m evaluation.run --graph-weight 1,0.25,0.1` measures it |
+| `RRF_WEIGHT_GRAPH` | `0.1` | Weight on the graph list; `1.0` is plain RRF and `0` leaves it out. Low by default because the graph ranks worse than the other two and at equal weight its agreement reached rank 1 — `python -m evaluation.run --graph-weight 1,0.25,0.1,0` re-measures it |
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
 | `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |
