@@ -29,6 +29,10 @@ Thumbs.db
 
 KG-RAG.md
 
+# Generated at runtime: pyvis writes its vendored JS/CSS next to the graph page
+frontend/lib/
+.playwright-mcp/
+
 # Local tooling
 .claude/
 .kyros/
