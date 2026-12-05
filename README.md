@@ -80,8 +80,8 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 git clone https://github.com/adi-mauryaji/KNOWLEDGE-GRAPH-RAG-SYSTEM.git
 cd KNOWLEDGE-GRAPH-RAG-SYSTEM
 
-python3.12 -m venv .venv
-source .venv/bin/activate    # Windows: .venv\Scripts\activate
+python3.12 -m venv .venv312
+source .venv312/bin/activate    # Windows: .venv312\Scripts\activate
 
 pip install -r backend/requirements.txt -r frontend/requirements.txt
 ```
@@ -153,7 +153,7 @@ All three databases accept connections from your own machine only. Postgres list
 Run this once now, and again whenever you pull code with new files in `backend/migrations/versions/`:
 
 ```bash
-source .venv/bin/activate
+source .venv312/bin/activate
 cd backend
 alembic upgrade heads
 ```
@@ -173,7 +173,7 @@ Neo4j can take around 30 seconds to become ready.
 **2. Start the backend in a new terminal.** Run it from `backend/`.
 
 ```bash
-source .venv/bin/activate
+source .venv312/bin/activate
 cd backend
 uvicorn main:app --reload
 ```
@@ -181,7 +181,7 @@ uvicorn main:app --reload
 **3. Start the frontend in a second terminal.** Run it from `frontend/`.
 
 ```bash
-source .venv/bin/activate
+source .venv312/bin/activate
 cd frontend
 streamlit run app.py
 ```
@@ -282,7 +282,7 @@ The frontend reads one setting from its environment: `BACKEND_API_URL`, which de
 ## Tests
 
 ```bash
-source .venv/bin/activate
+source .venv312/bin/activate
 cd backend
 python -m pytest tests/unit -q
 ```
