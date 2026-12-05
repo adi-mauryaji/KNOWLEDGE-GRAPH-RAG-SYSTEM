@@ -33,6 +33,13 @@ def _ints(raw: str) -> tuple[int, ...]:
     return values
 
 
+def _floats(raw: str) -> tuple[float, ...]:
+    values = tuple(float(part) for part in raw.split(",") if part.strip())
+    if not values or any(v < 0 for v in values):
+        raise argparse.ArgumentTypeError(f"expected comma-separated non-negative numbers, got {raw!r}")
+    return values
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     settings = get_settings()
     parser = argparse.ArgumentParser(prog="python -m evaluation.run", description=__doc__,
@@ -43,6 +50,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help=f"RRF k values, one fused row each (default {settings.RRF_K})")
     parser.add_argument("--min-score", type=float, default=settings.MIN_RELEVANCE_SCORE,
                         help=f"dense score threshold (default {settings.MIN_RELEVANCE_SCORE})")
+    parser.add_argument("--graph-weight", type=_floats, default=(settings.RRF_WEIGHT_GRAPH,),
+                        help=f"RRF weight(s) on the graph list, a fused row each; 0 leaves it out "
+                             f"(default {settings.RRF_WEIGHT_GRAPH:g})")
     parser.add_argument("--no-graph", action="store_true", help="skip the graph retriever")
     parser.add_argument("--no-rerank", action="store_true", help="skip the configured reranker's row")
     parser.add_argument("--tenant", help="tenant to query (default: the golden set's, else DEFAULT_TENANT_ID)")
@@ -129,7 +139,8 @@ async def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"no chunks for tenant {tenant_id} in {settings.COLLECTION_NAME}: ingest the corpus first")
 
     knobs = Knobs(cutoffs=args.cutoffs, min_score=args.min_score, rrf_ks=args.rrf_k,
-                  use_graph=not args.no_graph, rerank=not args.no_rerank)
+                  graph_weights=args.graph_weight, use_graph=not args.no_graph,
+                  rerank=not args.no_rerank)
     stack = build_retrieval_stack(settings)
     if knobs.use_graph:
         get_driver().verify_connectivity()

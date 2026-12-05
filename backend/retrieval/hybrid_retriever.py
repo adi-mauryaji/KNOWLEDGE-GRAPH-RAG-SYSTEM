@@ -18,13 +18,15 @@ class HybridRetriever:
     """dense ∥ BM25 ∥ graph → reciprocal rank fusion → reranker → top_k → context (ADR-003 decision 8)"""
 
     def __init__(self, vector_index: VectorIndex, graph_search: GraphSearch, reranker: Reranker,
-                 context_builder: ContextBuilder | None = None, min_score: float = 0.5, rrf_k: int = 60):
+                 context_builder: ContextBuilder | None = None, min_score: float = 0.5, rrf_k: int = 60,
+                 weights: dict[str, float] | None = None):
         self.vector_index = vector_index
         self.graph_search = graph_search
         self.reranker = reranker
         self.context_builder = context_builder or ContextBuilder()
         self.min_score = min_score
         self.rrf_k = rrf_k
+        self.weights = weights  # retriever name -> RRF weight; None = 1.0 each (plain RRF)
 
     @staticmethod
     def pool_size(top_k: int) -> int:
@@ -55,7 +57,7 @@ class HybridRetriever:
             "vector": [c.chunk_id for c in dense],
             "keyword": [c.chunk_id for c in keyword],
             "graph": [chunk_id for chunk_id, _ in graph],
-        }, k=self.rrf_k)
+        }, k=self.rrf_k, weights=self.weights)
 
         known = {c.chunk_id: c for c in dense + keyword}
         missing = [chunk_id for chunk_id, _, _ in fused if chunk_id not in known]

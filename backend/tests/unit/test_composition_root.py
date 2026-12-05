@@ -76,6 +76,10 @@ def test_build_services_wires_one_set_of_adapters():
     assert services.graph_store is services.ingestion.graph_writer is services.chat.retriever.graph_search
     assert (services.chat.retriever.min_score, services.chat.retriever.rrf_k) == (
         settings.MIN_RELEVANCE_SCORE, settings.RRF_K)
+    # weights are real now (issue 9): plain RRF unless the settings say otherwise
+    assert services.chat.retriever.weights == {"vector": 1.0, "keyword": 1.0, "graph": 1.0}
+    weighted = Settings(_env_file=None, COLLECTION_NAME="col", UPLOAD_DIR="up", RRF_WEIGHT_GRAPH=0.3)
+    assert weighted.rrf_weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.3}
 
 
 def test_each_queue_app_registers_its_own_tasks():

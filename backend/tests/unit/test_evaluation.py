@@ -227,6 +227,33 @@ async def test_the_graph_row_keeps_the_graph_order_and_drops_chunks_qdrant_no_lo
     assert q1.scores[1].recall == 1.0 and q1.scores[5].recall == 1.0
 
 
+async def test_a_graph_weight_sweep_adds_one_fused_row_per_weight():
+    vector, graph = build_stack()
+
+    evaluation = await evaluate(GOLDEN, vector, graph, BadReranker(), tenant_id="t1",
+                                knobs=Knobs(cutoffs=(3,), rrf_ks=(10, 60), graph_weights=(1.0, 0.2),
+                                            rerank=False))
+
+    # plain RRF keeps the short name; a weighted row says so
+    assert [s.strategy for s in evaluation.strategies] == [
+        "vector", "keyword", "graph",
+        "fused(k=10)", "fused(k=10, graph=0.2)", "fused(k=60)", "fused(k=60, graph=0.2)"]
+    assert len(vector.search_calls) == len(graph.calls) == 2  # still one query pass per question
+
+
+async def test_a_graph_weight_of_zero_scores_the_same_as_leaving_the_graph_out():
+    """The weight is the lever ADR-012 names, so 0 has to mean exactly 'without the graph'."""
+    weighted = await evaluate(GOLDEN, *build_stack(), reranker=BadReranker(), tenant_id="t1",
+                              knobs=Knobs(cutoffs=(1, 3), graph_weights=(0.0,), rerank=False))
+    without = await evaluate(GOLDEN, *build_stack(), reranker=BadReranker(), tenant_id="t1",
+                             knobs=Knobs(cutoffs=(1, 3), use_graph=False, rerank=False))
+
+    weighted_row = next(s for s in weighted.strategies if s.strategy.startswith("fused"))
+    plain_row = next(s for s in without.strategies if s.strategy.startswith("fused"))
+    assert weighted_row.strategy == "fused(k=60, graph=0)"
+    assert [q.scores for q in weighted_row.questions] == [q.scores for q in plain_row.questions]
+
+
 async def test_the_graph_can_be_left_out_of_a_run():
     vector, graph = build_stack()
 

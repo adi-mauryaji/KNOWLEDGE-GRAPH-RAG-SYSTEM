@@ -25,6 +25,7 @@ class Knobs:
     cutoffs: tuple[int, ...] = (1, 3, 5)
     min_score: float = 0.5          # dense score threshold (MIN_RELEVANCE_SCORE)
     rrf_ks: tuple[int, ...] = (60,)  # one fused row per value (RRF_K)
+    graph_weights: tuple[float, ...] = (1.0,)  # RRF weight on the graph list; a fused row per value
     use_graph: bool = True
     rerank: bool = True              # also score the configured Reranker on top of the first fused row
 
@@ -45,8 +46,9 @@ class Ranking:
     elapsed_ms: float
 
 
-def fused_name(rrf_k: int) -> str:
-    return f"fused(k={rrf_k})"
+def fused_name(rrf_k: int, graph_weight: float = 1.0) -> str:
+    """Plain RRF keeps the short name, so a weighted row is visibly a different thing."""
+    return f"fused(k={rrf_k})" if graph_weight == 1.0 else f"fused(k={rrf_k}, graph={graph_weight:g})"
 
 
 def _elapsed_ms(since: float) -> float:
@@ -75,17 +77,21 @@ async def retrieve_all(vector_index: VectorIndex, graph_search: GraphSearch, rer
         rankings.append(Ranking(GRAPH, graph_chunks, _elapsed_ms(started)))
 
     for rrf_k in knobs.rrf_ks:
-        fuser = HybridRetriever(vector_index, graph_search, _FUSION_ONLY, min_score=knobs.min_score, rrf_k=rrf_k)
-        started = perf_counter()
-        fused = await fuser.fuse(query, dense, keyword, graph_hits, knobs.max_k)
-        rankings.append(Ranking(fused_name(rrf_k), fused.chunks, _elapsed_ms(started)))
+        for graph_weight in knobs.graph_weights:
+            fuser = HybridRetriever(vector_index, graph_search, _FUSION_ONLY, min_score=knobs.min_score,
+                                    rrf_k=rrf_k, weights={"graph": graph_weight})
+            started = perf_counter()
+            fused = await fuser.fuse(query, dense, keyword, graph_hits, knobs.max_k)
+            rankings.append(Ranking(fused_name(rrf_k, graph_weight), fused.chunks, _elapsed_ms(started)))
 
     if knobs.rerank:
-        rrf_k = knobs.rrf_ks[0]
-        fuser = HybridRetriever(vector_index, graph_search, reranker, min_score=knobs.min_score, rrf_k=rrf_k)
+        rrf_k, graph_weight = knobs.rrf_ks[0], knobs.graph_weights[0]
+        fuser = HybridRetriever(vector_index, graph_search, reranker, min_score=knobs.min_score,
+                                rrf_k=rrf_k, weights={"graph": graph_weight})
         started = perf_counter()
         reranked = await fuser.fuse(query, dense, keyword, graph_hits, knobs.max_k)
-        rankings.append(Ranking(f"{fused_name(rrf_k)}+rerank", reranked.chunks, _elapsed_ms(started)))
+        rankings.append(Ranking(f"{fused_name(rrf_k, graph_weight)}+rerank", reranked.chunks,
+                                _elapsed_ms(started)))
 
     return rankings
 

@@ -49,7 +49,8 @@ def build_retrieval_stack(settings: Settings) -> RetrievalStack:
     graph_store = Neo4jGraphStore()
     reranker = PassThroughReranker()
     retriever = HybridRetriever(vector_index, graph_store, reranker,
-                                min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K)
+                                min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K,
+                                weights=settings.rrf_weights)
     return RetrievalStack(vector_index=vector_index, graph_store=graph_store,
                           reranker=reranker, retriever=retriever)
 

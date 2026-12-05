@@ -16,7 +16,10 @@ def format_table(evaluation: Evaluation) -> str:
         f" · tenant {evaluation.tenant_id}",
         f"knobs: cutoffs {','.join(str(k) for k in knobs.cutoffs)} · pool {knobs.pool}"
         f" · min_score {knobs.min_score} · rrf k {','.join(str(k) for k in knobs.rrf_ks)}"
-        f" · graph {'on' if knobs.use_graph else 'off'} · reranker {evaluation.reranker}",
+        f" · graph {'on' if knobs.use_graph else 'off'}"
+        + (f" (weight {','.join(format(w, 'g') for w in knobs.graph_weights)})"
+           if knobs.graph_weights != (1.0,) else "")
+        + f" · reranker {evaluation.reranker}",
         "",
     ]
     header = "strategy".ljust(_NAME_WIDTH) + "".join(f"recall@{k}".rjust(10) for k in knobs.cutoffs)

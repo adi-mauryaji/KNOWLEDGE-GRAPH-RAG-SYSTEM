@@ -106,9 +106,13 @@ class Settings(BaseSettings):
 
     DEFAULT_TOP_K: int = 5
     MIN_RELEVANCE_SCORE: float = 0.5
-    VECTOR_WEIGHT: float = 0.7
-    # Reciprocal rank fusion of dense, BM25 and graph results: score = sum 1 / (RRF_K + rank)
+    # Reciprocal rank fusion of dense, BM25 and graph results: score = sum w / (RRF_K + rank)
     RRF_K: int = 60
+    # Weight per fused list; 1.0 each is plain RRF. The graph list ranks worse than dense and BM25,
+    # so lowering RRF_WEIGHT_GRAPH is the lever to try first (ADR-012). 0 leaves a list out.
+    RRF_WEIGHT_VECTOR: float = 1.0
+    RRF_WEIGHT_KEYWORD: float = 1.0
+    RRF_WEIGHT_GRAPH: float = 1.0
 
 
     # Upload
@@ -123,6 +127,12 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     LOG_LEVEL: str = "INFO"
 
+
+    @property
+    def rrf_weights(self) -> dict[str, float]:
+        """The weight per fused list, keyed by the retriever names HybridRetriever fuses under."""
+        return {"vector": self.RRF_WEIGHT_VECTOR, "keyword": self.RRF_WEIGHT_KEYWORD,
+                "graph": self.RRF_WEIGHT_GRAPH}
 
     @property
     def database_url(self) -> URL:
