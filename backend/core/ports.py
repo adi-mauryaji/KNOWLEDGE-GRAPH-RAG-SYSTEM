@@ -105,6 +105,11 @@ class GraphWriter(Protocol):
     def build_from_extraction(self, entities: list[Entity], relationships: list[Relationship],
                               doc_id: str, chunk_id: str, tenant_id: str) -> None: ...
 
+    def mark_chunk_skipped(self, doc_id: str, chunk_id: str, tenant_id: str,
+                           reason: str) -> None:
+        """Record a chunk whose extraction was skipped on purpose, not lost"""
+        ...
+
     def delete_document_graph(self, doc_id: str) -> None: ...
 
 

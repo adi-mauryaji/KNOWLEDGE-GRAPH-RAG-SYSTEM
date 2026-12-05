@@ -76,6 +76,8 @@ def build_services(settings: Settings) -> Services:
         blob_store=LocalBlobStore(settings.UPLOAD_DIR),
         skip_extraction=settings.SKIP_EXTRACTION,
         extraction_concurrency=settings.EXTRACTION_CONCURRENCY,
+        skip_references=settings.EXTRACTION_SKIP_REFERENCES,
+        reference_markers=settings.EXTRACTION_REFERENCE_MARKERS,
     )
     chat = ChatService(stack.retriever, get_llm())
     return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app,

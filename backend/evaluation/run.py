@@ -108,33 +108,46 @@ def list_corpus(client: QdrantClient, collection: str, tenant_id: str) -> str:
 
 
 def graph_coverage(documents: dict[tuple[str, str], int], tenant_id: str) -> str:
-    """Share of each document's chunks that reached the graph at all.
+    """Share of each document's chunks that reached the graph, and why the rest did not.
 
     A chunk whose extraction failed (a rate limit, a bad JSON reply) is still searchable
     by dense and BM25 but has no node in Neo4j, so it is invisible to the graph retriever.
     Nothing downstream can tell that apart from a graph retriever that ranks badly: on
     2026-12-05 the graph list was scored, twice, on a document that had 13 of its 94
     chunks in the graph (ADR-014). The header says so now.
+
+    A chunk skipped on purpose — a bibliography entry, `EXTRACTION_SKIP_REFERENCES` —
+    also has no entities, so it is counted and named separately. Without that split a
+    deliberate skip reads as a loss, which is the same confusion one layer up (L-016).
     """
     with get_neo4j_session() as session:
-        linked = {
-            str(record["doc_id"]): int(record["chunks"])
+        rows = {
+            str(record["doc_id"]): (int(record["with_entities"]), int(record["skipped"]))
             for record in session.run("""
                 CYPHER 25
                 MATCH (d:Document {tenantId: $tenant_id})-[:HAS_CHUNK]->(c:Chunk)
-                RETURN d.id AS doc_id, count(c) AS chunks
+                RETURN d.id AS doc_id,
+                       count(DISTINCT CASE WHEN (c)-[:MENTIONS]->(:Entity) THEN c END) AS with_entities,
+                       count(DISTINCT CASE WHEN c.extractionSkipped THEN c END) AS skipped
             """, tenant_id=tenant_id)
         }
 
     stored = sum(documents.values())
-    in_graph = sum(linked.get(doc_id, 0) for _, doc_id in documents)
-    lines = [f"graph coverage: {in_graph} of {stored} chunks have entities "
-             f"({_percent(in_graph, stored)})"]
+    in_graph = sum(rows.get(doc_id, (0, 0))[0] for _, doc_id in documents)
+    skipped_total = sum(rows.get(doc_id, (0, 0))[1] for _, doc_id in documents)
+    head = f"graph coverage: {in_graph} of {stored} chunks have entities ({_percent(in_graph, stored)})"
+    if skipped_total:
+        head += f", {skipped_total} skipped as reference list"
+    lines = [head]
+    unexplained = 0
     for (filename, doc_id), chunks in sorted(documents.items()):
-        covered = linked.get(doc_id, 0)
-        flag = "" if covered >= chunks else f"   <-- {chunks - covered} chunks missing from the graph"
-        lines.append(f"  {covered:5d} / {chunks:<5d} {_percent(covered, chunks):>5} · {filename}{flag}")
-    if in_graph < stored:
+        covered, skipped = rows.get(doc_id, (0, 0))
+        missing = chunks - covered - skipped
+        unexplained += max(0, missing)
+        note = f" · {skipped} skipped" if skipped else ""
+        flag = "" if missing <= 0 else f"   <-- {missing} chunks missing from the graph"
+        lines.append(f"  {covered:5d} / {chunks:<5d} {_percent(covered, chunks):>5} · {filename}{note}{flag}")
+    if unexplained:
         lines.append("  a thin graph reads as a weak graph retriever: check the extract stage note "
                      "(GET /api/v1/document/{doc_id}) before trusting any graph number below")
     return "\n".join(lines)

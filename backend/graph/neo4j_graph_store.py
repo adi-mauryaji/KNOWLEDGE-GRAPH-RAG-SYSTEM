@@ -73,6 +73,25 @@ class Neo4jGraphStore:
         with get_neo4j_session() as session:
             session.execute_write(write)
 
+    def mark_chunk_skipped(self, doc_id: str, chunk_id: str, tenant_id: str, reason: str) -> None:
+        """Record a chunk whose extraction was skipped on purpose, so it is not read as a loss.
+
+        Without this a deliberate skip and a failed extraction look identical from the graph —
+        both leave the chunk with no entities — which is the confusion L-015 was written about.
+        """
+
+        def write(tx):
+            tx.run("""
+                CYPHER 25
+                MERGE (d:Document {id: $doc_id}) ON CREATE SET d.tenantId = $tenant_id
+                MERGE (c:Chunk {id: $chunk_id}) ON CREATE SET c.documentId = $doc_id, c.tenantId = $tenant_id
+                SET c.extractionSkipped = true, c.extractionSkippedReason = $reason
+                MERGE (d)-[:HAS_CHUNK]->(c)
+            """, doc_id=doc_id, chunk_id=chunk_id, tenant_id=tenant_id, reason=reason).consume()
+
+        with get_neo4j_session() as session:
+            session.execute_write(write)
+
     def delete_document_graph(self, doc_id: str) -> None:
         """Remove the document's chunks and their evidence; drop relationships and entities nothing supports"""
 

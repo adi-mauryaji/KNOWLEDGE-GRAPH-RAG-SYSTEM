@@ -109,6 +109,15 @@ class Settings(BaseSettings):
     EXTRACTION_RETRIES: int = 3
     # Longest single wait between those attempts, in seconds
     EXTRACTION_RETRY_MAX_WAIT: float = 70.0
+    # Skip entity extraction on bibliography chunks. An entity retriever matches question
+    # words against entity names, so a reference list is the worst input it can get: 102 of
+    # 1910.01719v1.pdf's 183 chunks are its bibliography and produced most of that
+    # document's 3132 entities as author names (ADR-013 amendment 2, L-016). Skipped chunks
+    # stay in Qdrant and stay findable by dense and BM25 search.
+    EXTRACTION_SKIP_REFERENCES: bool = True
+    # Citation-entry markers ("vol.", "pp.", "doi:", "[Online]", ...) a chunk needs before it
+    # counts as a reference list; 0 disables the filter even when the flag above is on
+    EXTRACTION_REFERENCE_MARKERS: int = 3
 
 
     # Retrieval

@@ -8,6 +8,7 @@ from fastapi import UploadFile
 
 from core.ports import (INGESTION_STAGES, BlobStore, DocumentRepository, Extractor, GraphWriter, JobQueue,
                         Parser, VectorIndex)
+from ingestion.reference_filter import looks_like_reference_list
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
 from models.document import DocumentMetadata, DocumentStatus, Chunk, StageStatus
@@ -34,7 +35,8 @@ class IngestionService:
     def __init__(self, parser: Parser, chunker: Chunker, vector_index: VectorIndex,
                  extractor: Extractor, graph_writer: GraphWriter, repository: DocumentRepository,
                  job_queue: JobQueue, blob_store: BlobStore, skip_extraction: bool = False,
-                 extraction_concurrency: int = 5, cleaner: TextCleaner | None = None):
+                 extraction_concurrency: int = 5, cleaner: TextCleaner | None = None,
+                 skip_references: bool = False, reference_markers: int = 3):
         self.parser = parser
         self.cleaner = cleaner or TextCleaner()
         self.chunker = chunker
@@ -46,6 +48,8 @@ class IngestionService:
         self.blob_store = blob_store
         self.skip_extraction = skip_extraction
         self.extraction_concurrency = extraction_concurrency
+        self.skip_references = skip_references
+        self.reference_markers = reference_markers
 
     async def accept_upload(self, file: UploadFile, doc_id: str, tenant_id: str) -> DocumentUploadResponse:
         """Record the document, store the file, queue the pipeline; returns before any processing"""
@@ -115,11 +119,18 @@ class IngestionService:
                 await self.repository.set_stage(doc_id, "extract", "skipped")
             elif "extract" not in done:
                 async with self._stage(doc_id, "extract") as run:
-                    entities, rels, errors = await self._extract_and_build_graph(chunks, doc_id, tenant_id)
-                    if chunks and len(errors) == len(chunks):
-                        raise RuntimeError(f"extraction failed for all {len(chunks)} chunks: {errors[0]}")
+                    entities, rels, errors, skipped = await self._extract_and_build_graph(
+                        chunks, doc_id, tenant_id)
+                    attempted = len(chunks) - skipped
+                    if attempted and len(errors) == attempted:
+                        raise RuntimeError(f"extraction failed for all {attempted} chunks: {errors[0]}")
+                    notes = []
                     if errors:
-                        run.note = f"extraction failed for {len(errors)} of {len(chunks)} chunks: {errors[0]}"
+                        notes.append(f"extraction failed for {len(errors)} of {attempted} chunks: {errors[0]}")
+                    if skipped:
+                        notes.append(f"{skipped} of {len(chunks)} chunks skipped as reference list")
+                    if notes:
+                        run.note = " · ".join(notes)
                         logger.warning(f"[{doc_id}] {run.note}")
                 meta.entities_extracted, meta.relationships_extracted = entities, rels
                 if await self._deleted_meanwhile(doc_id, tenant_id):
@@ -176,8 +187,26 @@ class IngestionService:
         await self.repository.set_stage(doc_id, stage, "done", run.note)
 
     async def _extract_and_build_graph(self, chunks: list[Chunk], doc_id: str,
-                                      tenant_id: str) -> tuple[int, int, list[str]]:
-        """Extract entities from all chunks concurrently, write to Neo4j; returns counts and per-chunk errors"""
+                                      tenant_id: str) -> tuple[int, int, list[str], int]:
+        """Extract entities from the prose chunks concurrently, write to Neo4j.
+
+        Returns entity and relationship counts, the per-chunk errors, and how many chunks were
+        skipped as bibliography. A skipped chunk is registered in the graph as skipped so it does
+        not later read as a lost extraction, and it stays in Qdrant either way.
+        """
+        to_extract, to_skip = chunks, []
+        if self.skip_references:
+            to_extract, to_skip = [], []
+            for chunk in chunks:
+                target = to_skip if looks_like_reference_list(chunk.text, self.reference_markers) else to_extract
+                target.append(chunk)
+            for chunk in to_skip:
+                await asyncio.to_thread(self.graph_writer.mark_chunk_skipped,
+                                        doc_id, chunk.chunk_id, tenant_id, "reference list")
+            if to_skip:
+                logger.info(f"[{doc_id}] Skipping entity extraction on {len(to_skip)} of "
+                            f"{len(chunks)} chunks that read as a reference list")
+
         semaphore = asyncio.Semaphore(self.extraction_concurrency)
         total_entities, total_rels, errors = 0, 0, []
 
@@ -195,8 +224,8 @@ class IngestionService:
                     total_entities += len(result.entities)
                     total_rels += len(result.relationships)
 
-        await asyncio.gather(*[extract_one(c) for c in chunks])
-        return total_entities, total_rels, errors
+        await asyncio.gather(*[extract_one(c) for c in to_extract])
+        return total_entities, total_rels, errors, len(to_skip)
 
     async def list_documents(self, tenant_id: str) -> list[DocumentMetadata]:
         return await self.repository.list_for_tenant(tenant_id)
