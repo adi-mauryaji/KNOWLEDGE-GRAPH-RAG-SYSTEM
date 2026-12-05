@@ -100,6 +100,15 @@ class Settings(BaseSettings):
     EXTRACTION_MAX_TOKENS: int = 4000
     # Parallel extraction calls per document; lower it when free-tier rate limits bite
     EXTRACTION_CONCURRENCY: int = 5
+    # Requests per minute the extractor allows itself, 0 = no client-side limit.
+    # The Gemini free tier gives 15/min for gemini-3.5-flash-lite; above it the API
+    # returns 429 and those chunks reach the graph with no entities
+    # (7 of 25 chunks lost that way on 20120008178.pdf, 2026-12-05).
+    EXTRACTION_RPM: int = 15
+    # Extra attempts after a 429, honouring the delay Google asks for
+    EXTRACTION_RETRIES: int = 3
+    # Longest single wait between those attempts, in seconds
+    EXTRACTION_RETRY_MAX_WAIT: float = 70.0
 
 
     # Retrieval

@@ -271,6 +271,9 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
 | `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |
+| `EXTRACTION_RPM` | `15` | Extraction calls per minute the backend allows itself, `0` for no limit. The Gemini free tier gives 15/min for `gemini-3.5-flash-lite` |
+| `EXTRACTION_RETRIES` | `3` | Retries after a 429, waiting as long as the provider asks |
+| `EXTRACTION_RETRY_MAX_WAIT` | `70.0` | Longest single wait between those retries, in seconds |
 | `RUN_WORKER_IN_API` | `true` | Runs the upload worker inside the backend. Set to `false` and run `python worker.py` to keep them separate |
 | `UPLOAD_DIR` | `/app/uploads` | Folder for uploaded PDFs, kept as `<tenant>/<doc_id>.pdf`. Use `uploads` when running locally |
 | `MAX_FILE_SIZE_MB` | `50` | Largest PDF the upload accepts |
@@ -358,6 +361,6 @@ what the numbers mean.
 
 - **PDF only, no OCR:** only `.pdf` files are accepted, and scanned PDFs won't produce usable text.
 - **No authentication:** the API is open to anyone who can reach it, so run it only on your own machine.
-- **Rate limits:** extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time. If some chunks fail, the document still completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
+- **Rate limits:** extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time, paced to `EXTRACTION_RPM` calls a minute and retried `EXTRACTION_RETRIES` times when a 429 still gets through. Without that pacing a free-tier key loses most of a document: on 2026-12-05 the graph for `1911.01276v5.pdf` came from 13 of its 94 chunks and nothing retried the other 81. If some chunks still fail, the document completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
 - **Duplicate uploads:** uploading the same file twice creates two documents.
 - **Unused settings:** `DEFAULT_TOP_K` and `DEBUG` currently have no effect. (`VECTOR_WEIGHT` is gone: the `RRF_WEIGHT_*` settings replace it. The `vector_weight` field on `POST /chat` is still accepted and still ignored, so old clients keep working.)
