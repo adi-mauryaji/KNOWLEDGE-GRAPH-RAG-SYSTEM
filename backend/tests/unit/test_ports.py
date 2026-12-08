@@ -172,7 +172,11 @@ class FakeParser:
 
     def load(self, file_path, doc_id):
         self.calls += 1
-        return [Document(text=text, metadata={"page_label": str(i + 1)}) for i, text in enumerate(self.pages)]
+        # page_index is the parser port's contract: the page's physical position, and the
+        # only page number cited downstream. page_label is what the page prints, and a real
+        # PDF's can repeat or be roman, so nothing reads it.
+        return [Document(text=text, metadata={"page_label": str(i + 1), "page_index": i + 1})
+                for i, text in enumerate(self.pages)]
 
     def compute_hash(self, file_path):
         return "hash"

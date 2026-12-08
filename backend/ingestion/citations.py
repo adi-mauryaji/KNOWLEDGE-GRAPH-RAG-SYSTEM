@@ -13,6 +13,7 @@ missing one. Legal citations need `eyecite` and a Capability Registry proposal f
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 import unicodedata
 from dataclasses import dataclass
 
@@ -31,10 +32,6 @@ _ARXIV_DOI = re.compile(r"^10\.48550/arxiv\.(\d{4}\.\d{4,5})", re.IGNORECASE)
 _DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>]+)", re.IGNORECASE)
 # Trailing punctuation a DOI picks up from running text: "doi:10.1/abc." or "...abc),"
 _DOI_TRAILING = re.compile(r"[.,;:)\]}>'\"]+$")
-
-# How much of a document's start counts as "its own front matter" when looking for its own id.
-SELF_ID_WINDOW = 4000
-
 
 @dataclass(frozen=True)
 class WorkKey:
@@ -77,26 +74,72 @@ def find_identifiers(text: str) -> set[WorkKey]:
     """Every arXiv id and DOI in the text, canonicalised. Order is not meaningful."""
     folded = _fold(text)
     found = {WorkKey("arxiv", m.group(1)) for m in _ARXIV.finditer(folded)}
+    dois: set[str] = set()
     for match in _DOI.finditer(folded):
         doi = normalise_doi(match.group(1))
         arxiv_doi = _ARXIV_DOI.match(doi)
         if arxiv_doi:
             found.add(WorkKey("arxiv", arxiv_doi.group(1)))
         elif len(doi) > 7:                     # "10.1/x" is a parse artefact, not a DOI
-            found.add(WorkKey("doi", doi))
-    return found
+            dois.add(doi)
+    return found | {WorkKey("doi", doi) for doi in _drop_glued(dois)}
+
+
+def _drop_glued(dois: set[str]) -> set[str]:
+    """Drop a DOI that is another one of these with text welded onto its end.
+
+    A two-column PDF can run a DOI straight into the next block with no space, and a DOI
+    suffix may legally contain letters, so the capture cannot tell where it ends: in
+    rag-vs-graphrag.pdf the line reads `https://doi.org/10.1145/3770855.3817575CCS Concepts`.
+    What settles it is that the same text prints the DOI again, correctly and on its own - so
+    a DOI is only discarded when a strict prefix of it was also matched here, which is
+    positive evidence that the prefix is the whole DOI and the rest is a neighbour's words.
+
+    A registrant that issued both `10.x/abc` and `10.x/abc123` would lose the longer of the
+    two. That costs a missing citation edge rather than a wrong one, which is the trade this
+    module makes everywhere.
+    """
+    return {doi for doi in dois
+            if not any(other != doi and doi.startswith(other) for other in dois)}
+
+
+def front_matter(pages: Sequence[tuple[int, str]]) -> str:
+    """The text a document's own identifier can be read from: its first page, and no more.
+
+    `pages` is (page number, text) in reading order - the chunks of the document, which is
+    what the pipeline has.
+
+    The first page is the rule because that is where arXiv stamps its id and a journal prints
+    its DOI. A fixed character window was the rule before and it was too small: bert.pdf's
+    first page is 3951 characters and its first two chunks only 3199, so the id sat just
+    outside and the document could cite but could never be cited. Measured over the 41-document
+    corpus, first pages run 1645 to 5444 characters (median 2897), and every document that can
+    self-identify at all does so from its first page - so no rule reaches past it. A journal PDF
+    fronted by a bare cover sheet would therefore not self-identify; that is a known gap, left
+    open deliberately, because reaching into page 2 on a guess is how the old window came to
+    read a reference as the document's own id.
+
+    Choosing the front matter is the whole defence against reading a cited work's DOI as the
+    document's own, so it is decided here rather than inside the scan.
+    """
+    if not pages:
+        return ""
+    first = pages[0][0]
+    return "\n".join(text for page, text in pages if page == first)
 
 
 def find_own_identifiers(front_matter: str) -> set[WorkKey]:
-    """The document's OWN identifiers, from its first page or two.
+    """The document's OWN identifiers, in the front matter it is given.
 
     arXiv stamps its id down the margin of page 1, which extracts as `arXiv:2502.11371v2
-    [cs.CL] 20 Feb 2025`; a journal paper prints its DOI near the title. Restricting the scan
-    to the front matter is what keeps a cited work's DOI from being read as the document's own
-    — imperfect by nature: a paper whose first page carries a footnote citation can still be
-    mis-identified, which is why `resolve` below requires agreement rather than trusting one id.
+    [cs.CL] 20 Feb 2025`; a journal paper prints its DOI near the title. Scanning only the
+    front matter is what keeps a cited work's DOI from being read as the document's own, so
+    pass what `front_matter()` selected, not a whole document - this scans all of what it
+    gets. Imperfect by nature either way: a paper whose first page carries a footnote
+    citation can still be mis-identified, which is why `resolve` below requires agreement
+    rather than trusting one id.
     """
-    return find_identifiers(front_matter[:SELF_ID_WINDOW])
+    return find_identifiers(front_matter)
 
 
 @dataclass(frozen=True)

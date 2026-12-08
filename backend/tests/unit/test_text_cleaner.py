@@ -1,11 +1,8 @@
-"""Two real corpus documents failed the chunk stage; these are the cases they failed on.
-
-chinchilla.pdf carried 22 NUL bytes (plus 62 other unmapped glyphs) that Postgres refuses
-in a text column. llama.pdf numbers its pages in roman, and int("I") raises.
+"""Three corpus documents carried NUL bytes that Postgres refuses in a text column, which
+failed their chunk stage: chinchilla.pdf alone had 22, among 84 unmapped glyphs.
 """
 import pytest
 from ingestion.text_cleaner import TextCleaner
-from ingestion.pdf_loader import page_number
 
 
 class TestControlCharacters:
@@ -41,27 +38,3 @@ class TestControlCharacters:
         # the strip runs before whitespace normalisation, so it cannot leave a double space
         cleaned = self.cleaner.clean("a line that is comfortably long \x02 and continues onward")
         assert "  " not in cleaned
-
-
-class TestPageNumber:
-    """llama.pdf labels its body 1..16 and its appendix I..XI, so a label that is not a
-    plain number must not be read as a number: page "I" and page "1" would collide."""
-
-    @pytest.mark.parametrize("label,expected", [("1", 1), ("27", 27), (" 12 ", 12)])
-    def test_an_arabic_label_is_the_page_number(self, label, expected):
-        assert page_number(label, physical=99) == expected
-
-    @pytest.mark.parametrize("label", ["I", "XI", "iv", "A-1", "3-4", "ES", "fig", None, "", "   "])
-    def test_any_other_label_falls_back_to_the_physical_page(self, label):
-        assert page_number(label, physical=17) == 17
-
-    def test_a_roman_label_is_not_read_as_its_numeral(self):
-        # llama.pdf appendix page I is the 17th page of the file, not page 1
-        assert page_number("I", physical=17) == 17
-
-    def test_no_physical_position_means_no_page(self):
-        assert page_number("I") == 0
-        assert page_number(None) == 0
-
-    def test_an_integer_label_is_accepted(self):
-        assert page_number(7, physical=99) == 7

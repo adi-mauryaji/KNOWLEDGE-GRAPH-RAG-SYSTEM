@@ -9,6 +9,7 @@ from ingestion.citations import (
     DocumentCitations,
     WorkKey,
     find_identifiers,
+    front_matter,
     find_own_identifiers,
     normalise_doi,
     resolve_within_corpus,
@@ -105,14 +106,70 @@ def test_own_id_read_from_the_arxiv_margin_stamp() -> None:
     assert find_own_identifiers(front) == {WorkKey("arxiv", "1706.03762")}
 
 
-def test_own_id_scan_does_not_reach_the_bibliography() -> None:
+def test_the_scan_reads_all_of_the_front_matter_it_is_given() -> None:
+    """Choosing the front matter is front_matter()'s job, not the scan's: the scan used to
+    truncate at 4000 characters too, and that hidden second limit is what cut bert.pdf's id."""
     front = "Title\narXiv:1706.03762\n" + "body " * 2000 + "arXiv:9999.99999"
-    assert find_own_identifiers(front) == {WorkKey("arxiv", "1706.03762")}
+    assert find_own_identifiers(front) == {WorkKey("arxiv", "1706.03762"),
+                                           WorkKey("arxiv", "9999.99999")}
 
 
 def test_a_document_carrying_no_identifier_yields_none() -> None:
     """Real case: a submission-version PDF with no arXiv stamp anywhere in its text."""
     assert find_own_identifiers("Main Manuscript for\nA landscape-level pangenomic framework") == set()
+
+
+# --- a DOI welded to its neighbour --------------------------------------------------------
+
+def test_a_doi_run_into_the_next_column_is_dropped_for_the_clean_one() -> None:
+    """Real line from rag-vs-graphrag.pdf, whose layout welds the DOI to a heading."""
+    text = ("https://doi.org/10.1145/3770855.3817575CCS Concepts - Information systems ... "
+            "ACM, New York, NY, USA, 12 pages. https://doi.org/10.1145/3770855.3817575")
+    assert keys(text) == {"doi:10.1145/3770855.3817575"}
+
+
+def test_a_welded_doi_with_no_clean_copy_is_kept_as_found() -> None:
+    """Without the clean copy there is no evidence of where the DOI ends, and guessing could
+    discard a real one, so it stays - a wrong edge is worse than this."""
+    assert keys("https://doi.org/10.1145/3770855.3817575CCS Concepts") == \
+        {"doi:10.1145/3770855.3817575ccs"}
+
+
+def test_two_unrelated_dois_are_both_kept() -> None:
+    assert keys("10.1145/3394486 and 10.1038/s41586-021-03819-2") == \
+        {"doi:10.1145/3394486", "doi:10.1038/s41586-021-03819-2"}
+
+
+# --- front matter selection ---------------------------------------------------------------
+
+def test_front_matter_is_the_whole_first_page() -> None:
+    """bert.pdf's first page is 3951 characters across 3 chunks and carries the arXiv stamp at
+    its end; the first two chunks are 3199 and miss it. That is the bug this rule fixes."""
+    pages = [(1, "a" * 1600), (1, "b" * 1600), (1, "c" * 750 + " arXiv:1810.04805"),
+             (2, "page two")]  # bert's shape: three chunks on page 1, the stamp in the third
+    selected = front_matter(pages)
+    assert "arXiv:1810.04805" in selected
+    assert "page two" not in selected
+
+
+def test_front_matter_stops_at_the_bibliography() -> None:
+    pages = [(1, "Title arXiv:1706.03762"), (2, "body " * 800), (9, "[1] arXiv:9999.99999")]
+    assert find_own_identifiers(front_matter(pages)) == {WorkKey("arxiv", "1706.03762")}
+
+
+def test_front_matter_never_reaches_page_two() -> None:
+    """Measured over the corpus, every document that can self-identify does so from page 1, so
+    nothing reaches further - a cover-sheet PDF not self-identifying is the accepted cost."""
+    pages = [(1, "Cover sheet"), (2, "Journal of Things https://doi.org/10.1145/3394486")]
+    assert find_own_identifiers(front_matter(pages)) == set()
+
+
+def test_front_matter_of_nothing_is_nothing() -> None:
+    assert front_matter([]) == ""
+
+
+def test_a_single_page_document_is_all_front_matter() -> None:
+    assert front_matter([(1, "arXiv:1706.03762")]) == "arXiv:1706.03762"
 
 
 # --- scan_document ------------------------------------------------------------------------

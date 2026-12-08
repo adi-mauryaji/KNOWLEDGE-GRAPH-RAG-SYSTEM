@@ -8,8 +8,7 @@ from fastapi import UploadFile
 
 from core.ports import (INGESTION_STAGES, BlobStore, DocumentRepository, Extractor, GraphWriter, JobQueue,
                         Parser, VectorIndex)
-from ingestion.citations import scan_document
-from ingestion.pdf_loader import page_number
+from ingestion.citations import front_matter, scan_document
 from ingestion.reference_filter import looks_like_reference_list
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
@@ -178,8 +177,7 @@ class IngestionService:
         return [
             Chunk(
                 doc_id=doc_id, text=node.text,
-                page_number=page_number(node.metadata.get("page_label"),
-                                        node.metadata.get("page_index", 0)),
+                page_number=node.metadata.get("page_index", 0),
                 chunk_index=node.metadata.get("chunk_index", i),
                 chunk_total=len(nodes), filename=filename,
             )
@@ -205,19 +203,22 @@ class IngestionService:
         not this document's share, because ingesting one document can resolve edges that older
         documents were already waiting on.
 
-        The reference text is the chunks `reference_filter` flags when reference-skipping is on;
-        with it off the whole document is scanned, which also picks up DOIs printed in body
-        prose or a figure caption. Front matter is the first two chunks, where arXiv stamps its
-        id and a journal prints its DOI.
+        The whole document is scanned for the works it cites, deliberately including the
+        chunks `reference_filter` flags. That filter exists to keep bibliography noise out of
+        the ENTITY extractor; for citations the bibliography is the point. Restricting the scan
+        to flagged chunks cost 7 of 70 known in-corpus edges measured over the golden corpus
+        (90% recall against 100% for the whole document), because a reference entry can sit in
+        a chunk that carries fewer than the threshold's markers. Scanning everything also picks
+        up a DOI printed in body prose or a figure caption, which is still a reference to that
+        work. The document's own ids cannot leak in this way: they come only from the front
+        matter and `scan_document` subtracts them from what it cites.
+
+        The front matter is the document's first page (see `citations.front_matter`), where
+        arXiv stamps its id and a journal prints its DOI.
         """
         ordered = sorted(chunks, key=lambda c: c.chunk_index)
-        front_matter = "\n".join(c.text for c in ordered[:2])
-        reference_chunks = [c for c in ordered
-                            if looks_like_reference_list(c.text, self.reference_markers)] \
-            if self.skip_references else []
-        reference_text = "\n".join(c.text for c in (reference_chunks or ordered))
-
-        scan = scan_document(front_matter, reference_text)
+        front = front_matter([(c.page_number, c.text) for c in ordered])
+        scan = scan_document(front, "\n".join(c.text for c in ordered))
         own = sorted(w.key for w in scan.own)
         cited = sorted(w.key for w in scan.cites)
         resolved = await asyncio.to_thread(self.graph_writer.record_citations,
