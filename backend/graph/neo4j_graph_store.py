@@ -20,6 +20,9 @@ SCHEMA: list[LiteralString] = [
     "CREATE CONSTRAINT entity_tenant_key IF NOT EXISTS FOR (e:Entity) REQUIRE (e.tenantId, e.key) IS UNIQUE",
     "CREATE INDEX chunk_document_id IF NOT EXISTS FOR (c:Chunk) ON (c.documentId)",
     "CREATE FULLTEXT INDEX entity_name_fulltext IF NOT EXISTS FOR (e:Entity) ON EACH [e.name]",
+    # citations (ADR-016): a :Work is a cited work, ingested or not
+    "CREATE CONSTRAINT work_tenant_key IF NOT EXISTS FOR (w:Work) REQUIRE (w.tenantId, w.key) IS UNIQUE",
+    "CREATE INDEX document_work_keys IF NOT EXISTS FOR (d:Document) ON (d.workKeys)",
 ]
 
 NEIGHBOR_WEIGHT = 0.5  # a chunk that mentions a neighbour of a matched entity counts half
@@ -92,6 +95,54 @@ class Neo4jGraphStore:
         with get_neo4j_session() as session:
             session.execute_write(write)
 
+    def record_citations(self, doc_id: str, tenant_id: str, own_keys: list[str],
+                         cited_keys: list[str]) -> int:
+        """`(:Document)-[:CITES]->(:Work)`, plus `(:Work)-[:IS_DOCUMENT]->(:Document)` where the
+        cited work is itself ingested. Returns how many in-corpus citation edges now resolve.
+
+        A `:Work` is created for every cited identifier, ingested or not, and that is the point:
+        two documents citing the same ABSENT work is a real connection between them
+        (co-citation), and it is exactly the bridge an entity graph cannot represent, because
+        entity relationships never leave the chunk they were extracted from (ADR-016, D4).
+
+        Resolution runs over the whole tenant rather than this document alone, because a
+        document ingested today is cited by documents ingested yesterday: without the second
+        pass those edges would stay unresolved until something re-ingested the older files.
+        """
+
+        def write(tx):
+            tx.run("""
+                CYPHER 25
+                MERGE (d:Document {id: $doc_id}) ON CREATE SET d.tenantId = $tenant_id
+                SET d.workKeys = $own_keys
+            """, doc_id=doc_id, tenant_id=tenant_id, own_keys=own_keys).consume()
+            if cited_keys:
+                tx.run("""
+                    CYPHER 25
+                    MATCH (d:Document {id: $doc_id})
+                    UNWIND $cited_keys AS key
+                    MERGE (w:Work {tenantId: $tenant_id, key: key})
+                    MERGE (d)-[:CITES]->(w)
+                """, doc_id=doc_id, tenant_id=tenant_id, cited_keys=cited_keys).consume()
+            # link every Work that names an ingested document, in both directions of time
+            tx.run("""
+                CYPHER 25
+                MATCH (w:Work {tenantId: $tenant_id})
+                MATCH (d:Document {tenantId: $tenant_id})
+                WHERE w.key IN coalesce(d.workKeys, [])
+                MERGE (w)-[:IS_DOCUMENT]->(d)
+            """, tenant_id=tenant_id).consume()
+            return tx.run("""
+                CYPHER 25
+                MATCH (a:Document {tenantId: $tenant_id})-[:CITES]->(:Work)-[:IS_DOCUMENT]->(b:Document)
+                WHERE a <> b
+                RETURN count(*) AS n
+            """, tenant_id=tenant_id).single()
+
+        with get_neo4j_session() as session:
+            record = session.execute_write(write)
+        return int(record["n"]) if record else 0
+
     def delete_document_graph(self, doc_id: str) -> None:
         """Remove the document's chunks and their evidence; drop relationships and entities nothing supports"""
 
@@ -120,7 +171,16 @@ class Neo4jGraphStore:
                 WITH e WHERE NOT EXISTS { (:Chunk)-[:MENTIONS]->(e) }
                 DETACH DELETE e
             """, chunk_ids=chunk_ids).consume()
+            # DETACH DELETE takes the document's CITES edges with it, which can leave a :Work
+            # nothing cites any more — including one that only existed to point back at this
+            # document. Those are dropped, so a delete leaves no citation residue.
             tx.run("CYPHER 25 MATCH (d:Document {id: $doc_id}) DETACH DELETE d", doc_id=doc_id).consume()
+            tx.run("""
+                CYPHER 25
+                MATCH (w:Work)
+                WHERE NOT EXISTS { (:Document)-[:CITES]->(w) }
+                DETACH DELETE w
+            """).consume()
 
         with get_neo4j_session() as session:
             session.execute_write(delete)

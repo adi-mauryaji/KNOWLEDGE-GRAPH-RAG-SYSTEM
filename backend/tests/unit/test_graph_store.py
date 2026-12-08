@@ -89,3 +89,99 @@ def test_shared_relationship_keeps_evidence_from_the_other_document(store):
     finally:
         store.delete_document_graph(doc_a)
         store.delete_document_graph(doc_b)
+
+
+# --- citations (ADR-016): the cross-document edge an entity graph cannot represent -------
+
+def _cite_counts(tenant):
+    """(document->document citation edges, co-citation bridges through an absent work)"""
+    from graph.neo4j_client import get_neo4j_session
+    with get_neo4j_session() as session:
+        pairs = [(r["a"], r["b"]) for r in session.run("""
+            CYPHER 25
+            MATCH (a:Document {tenantId: $t})-[:CITES]->(:Work)-[:IS_DOCUMENT]->(b:Document)
+            WHERE a <> b RETURN a.id AS a, b.id AS b ORDER BY a, b""", t=tenant)]
+        bridges = [(r["a"], r["b"], r["w"]) for r in session.run("""
+            CYPHER 25
+            MATCH (a:Document {tenantId: $t})-[:CITES]->(w:Work)<-[:CITES]-(b:Document)
+            WHERE a.id < b.id AND NOT EXISTS { (w)-[:IS_DOCUMENT]->(:Document) }
+            RETURN a.id AS a, b.id AS b, w.key AS w ORDER BY a, b""", t=tenant)]
+    return pairs, bridges
+
+
+def _works(tenant):
+    from graph.neo4j_client import get_neo4j_session
+    with get_neo4j_session() as session:
+        return [r["k"] for r in session.run(
+            "CYPHER 25 MATCH (w:Work {tenantId: $t}) RETURN w.key AS k ORDER BY k", t=tenant)]
+
+
+@pytest.mark.integration
+def test_citations_resolve_retroactively_and_bridge_through_an_absent_work(store):
+    """The property that matters: a citation edge crosses documents, and resolution is not
+    order-dependent — ingesting B has to resolve the A->B edge that A alone could not."""
+    tenant = f"t-{uuid.uuid4()}"
+    a, b, c = (str(uuid7()) for _ in range(3))
+    absent = "arxiv:2000.00009"
+    try:
+        # A cites B (ingested later) and a work never ingested
+        assert store.record_citations(a, tenant, ["arxiv:1000.00001"],
+                                      ["arxiv:1000.00002", absent]) == 0
+        # ingesting B resolves the edge A was already waiting on
+        assert store.record_citations(b, tenant, ["arxiv:1000.00002"], [absent]) == 1
+        # C carries no identifier of its own — it can still cite
+        assert store.record_citations(c, tenant, [], ["arxiv:1000.00001"]) == 2
+
+        pairs, bridges = _cite_counts(tenant)
+        # compared as sets: uuid7 ids are time-ordered but not monotonic inside one
+        # millisecond, so the Cypher ORDER BY is not a property worth asserting
+        assert set(pairs) == {(a, b), (c, a)}
+        assert {frozenset((x, y)) for x, y, _ in bridges} == {frozenset((a, b))}, \
+            "two documents citing one absent work is a bridge"
+        assert [w for _, _, w in bridges] == [absent]
+        assert set(_works(tenant)) == {"arxiv:1000.00001", "arxiv:1000.00002", absent}
+    finally:
+        for doc in (a, b, c):
+            store.delete_document_graph(doc)
+
+
+@pytest.mark.integration
+def test_a_document_never_cites_itself_in_the_graph(store):
+    tenant, doc = f"t-{uuid.uuid4()}", str(uuid7())
+    try:
+        assert store.record_citations(doc, tenant, ["arxiv:1000.00003"], ["arxiv:1000.00003"]) == 0
+        pairs, _ = _cite_counts(tenant)
+        assert pairs == []
+    finally:
+        store.delete_document_graph(doc)
+
+
+@pytest.mark.integration
+def test_recording_citations_twice_is_idempotent(store):
+    tenant = f"t-{uuid.uuid4()}"
+    a, b = str(uuid7()), str(uuid7())
+    try:
+        store.record_citations(a, tenant, ["arxiv:1000.00004"], ["arxiv:1000.00005"])
+        store.record_citations(b, tenant, ["arxiv:1000.00005"], [])
+        first, _ = _cite_counts(tenant)
+        store.record_citations(a, tenant, ["arxiv:1000.00004"], ["arxiv:1000.00005"])
+        again, _ = _cite_counts(tenant)
+        assert first == again == [(a, b)]
+        assert _works(tenant) == ["arxiv:1000.00005"]
+    finally:
+        for doc in (a, b):
+            store.delete_document_graph(doc)
+
+
+@pytest.mark.integration
+def test_deleting_a_document_leaves_no_citation_residue(store):
+    """A :Work only its deleted citer pointed at must go; one another document still cites stays."""
+    tenant = f"t-{uuid.uuid4()}"
+    a, b = str(uuid7()), str(uuid7())
+    try:
+        store.record_citations(a, tenant, [], ["arxiv:1000.00006", "arxiv:1000.00007"])
+        store.record_citations(b, tenant, [], ["arxiv:1000.00007"])
+        store.delete_document_graph(a)
+        assert _works(tenant) == ["arxiv:1000.00007"], "a's exclusive work is gone, b's stays"
+    finally:
+        store.delete_document_graph(b)

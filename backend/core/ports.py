@@ -110,6 +110,16 @@ class GraphWriter(Protocol):
         """Record a chunk whose extraction was skipped on purpose, not lost"""
         ...
 
+    def record_citations(self, doc_id: str, tenant_id: str, own_keys: list[str],
+                         cited_keys: list[str]) -> int:
+        """What the document IS and what it cites; returns in-corpus citation edges resolved.
+
+        Keys are canonical identifier strings ("arxiv:2502.11371", "doi:10.1145/3394486") so
+        the port stays free of the ingestion module's types. Unlike entity extraction this
+        needs no LLM, so it is quota-independent and runs even when extraction is skipped.
+        """
+        ...
+
     def delete_document_graph(self, doc_id: str) -> None: ...
 
 

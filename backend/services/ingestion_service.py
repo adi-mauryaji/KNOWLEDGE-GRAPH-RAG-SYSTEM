@@ -8,6 +8,7 @@ from fastapi import UploadFile
 
 from core.ports import (INGESTION_STAGES, BlobStore, DocumentRepository, Extractor, GraphWriter, JobQueue,
                         Parser, VectorIndex)
+from ingestion.citations import scan_document
 from ingestion.reference_filter import looks_like_reference_list
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
@@ -114,7 +115,16 @@ class IngestionService:
                 if await self._deleted_meanwhile(doc_id, tenant_id):
                     return
 
-            # 4. Entity extraction + graph (MERGE, safe to repeat)
+            # 4. Citations (MERGE, safe to repeat). Deliberately outside the extract stage and
+            # before its skip branch: it needs no LLM, so it must still run when extraction is
+            # skipped or has exhausted the provider's quota. It has no stage row of its own
+            # because `ingestion_stages.stage` is a CHECK constraint over the four stages and
+            # adding a fifth needs a migration (ROADMAP).
+            await self._record_citations(chunks, doc_id, tenant_id)
+            if await self._deleted_meanwhile(doc_id, tenant_id):
+                return
+
+            # 5. Entity extraction + graph (MERGE, safe to repeat)
             if self.skip_extraction:
                 await self.repository.set_stage(doc_id, "extract", "skipped")
             elif "extract" not in done:
@@ -185,6 +195,34 @@ class IngestionService:
             await self.repository.set_stage(doc_id, stage, "failed", str(e))
             raise
         await self.repository.set_stage(doc_id, stage, "done", run.note)
+
+    async def _record_citations(self, chunks: list[Chunk], doc_id: str, tenant_id: str) -> int:
+        """Find the document's own identifiers and the ones it cites, and write them to the graph.
+
+        Returns how many in-corpus citation edges resolve for the tenant afterwards — a total,
+        not this document's share, because ingesting one document can resolve edges that older
+        documents were already waiting on.
+
+        The reference text is the chunks `reference_filter` flags when reference-skipping is on;
+        with it off the whole document is scanned, which also picks up DOIs printed in body
+        prose or a figure caption. Front matter is the first two chunks, where arXiv stamps its
+        id and a journal prints its DOI.
+        """
+        ordered = sorted(chunks, key=lambda c: c.chunk_index)
+        front_matter = "\n".join(c.text for c in ordered[:2])
+        reference_chunks = [c for c in ordered
+                            if looks_like_reference_list(c.text, self.reference_markers)] \
+            if self.skip_references else []
+        reference_text = "\n".join(c.text for c in (reference_chunks or ordered))
+
+        scan = scan_document(front_matter, reference_text)
+        own = sorted(w.key for w in scan.own)
+        cited = sorted(w.key for w in scan.cites)
+        resolved = await asyncio.to_thread(self.graph_writer.record_citations,
+                                           doc_id, tenant_id, own, cited)
+        logger.info(f"[{doc_id}] Citations: identifies as {own or 'nothing'}, cites "
+                    f"{len(cited)} works; {resolved} in-corpus citation edges now resolve")
+        return resolved
 
     async def _extract_and_build_graph(self, chunks: list[Chunk], doc_id: str,
                                       tenant_id: str) -> tuple[int, int, list[str], int]:
