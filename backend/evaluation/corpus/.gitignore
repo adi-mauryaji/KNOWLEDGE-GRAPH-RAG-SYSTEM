@@ -1,0 +1,4 @@
+# Downloaded bytes and anything derived from them. manifest.json + fetch.py reproduce both;
+# fetch_report.json stays tracked because it carries each file's sha256.
+pdf/
+.text_cache/

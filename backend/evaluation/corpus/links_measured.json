@@ -1,0 +1,1525 @@
+{
+  "_note": "CITES edges measured from the PDFs' own text, not asserted. matched_on says what proved it. Use these as ground truth for connection@k.",
+  "title_verification": [
+    {
+      "id": "attention-2017",
+      "claimed_title": "Attention Is All You Need",
+      "distinctive_words_found": "2/2",
+      "confirmed": true
+    },
+    {
+      "id": "bert-2018",
+      "claimed_title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "distinctive_words_found": "7/7",
+      "confirmed": true
+    },
+    {
+      "id": "roberta-2019",
+      "claimed_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "distinctive_words_found": "6/6",
+      "confirmed": true
+    },
+    {
+      "id": "albert-2019",
+      "claimed_title": "ALBERT: A Lite BERT for Self-supervised Learning of Language Representations",
+      "distinctive_words_found": "8/8",
+      "confirmed": true
+    },
+    {
+      "id": "t5-2019",
+      "claimed_title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+      "distinctive_words_found": "9/9",
+      "confirmed": true
+    },
+    {
+      "id": "gpt3-2020",
+      "claimed_title": "Language Models are Few-Shot Learners",
+      "distinctive_words_found": "4/4",
+      "confirmed": true
+    },
+    {
+      "id": "kaplan-scaling-2020",
+      "claimed_title": "Scaling Laws for Neural Language Models",
+      "distinctive_words_found": "5/5",
+      "confirmed": true
+    },
+    {
+      "id": "chinchilla-2022",
+      "claimed_title": "Training Compute-Optimal Large Language Models",
+      "distinctive_words_found": "6/6",
+      "confirmed": true
+    },
+    {
+      "id": "llama-2023",
+      "claimed_title": "LLaMA: Open and Efficient Foundation Language Models",
+      "distinctive_words_found": "6/6",
+      "confirmed": true
+    },
+    {
+      "id": "sentence-bert-2019",
+      "claimed_title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "distinctive_words_found": "8/8",
+      "confirmed": true
+    },
+    {
+      "id": "longformer-2020",
+      "claimed_title": "Longformer: The Long-Document Transformer",
+      "distinctive_words_found": "4/4",
+      "confirmed": true
+    },
+    {
+      "id": "megatron-2019",
+      "claimed_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism",
+      "distinctive_words_found": "10/10",
+      "confirmed": true
+    },
+    {
+      "id": "rag-2020",
+      "claimed_title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "distinctive_words_found": "6/6",
+      "confirmed": true
+    },
+    {
+      "id": "realm-2020",
+      "claimed_title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "distinctive_words_found": "6/6",
+      "confirmed": true
+    },
+    {
+      "id": "dpr-2020",
+      "claimed_title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "distinctive_words_found": "7/7",
+      "confirmed": true
+    },
+    {
+      "id": "fid-2020",
+      "claimed_title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "distinctive_words_found": "10/10",
+      "confirmed": true
+    },
+    {
+      "id": "self-rag-2023",
+      "claimed_title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "distinctive_words_found": "8/8",
+      "confirmed": true
+    },
+    {
+      "id": "raptor-2024",
+      "claimed_title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+      "distinctive_words_found": "7/7",
+      "confirmed": true
+    },
+    {
+      "id": "ms-graphrag-2024",
+      "claimed_title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "distinctive_words_found": "8/8",
+      "confirmed": true
+    },
+    {
+      "id": "lightrag-2024",
+      "claimed_title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+      "distinctive_words_found": "6/6",
+      "confirmed": true
+    },
+    {
+      "id": "hipporag-2024",
+      "claimed_title": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+      "distinctive_words_found": "9/9",
+      "confirmed": true
+    },
+    {
+      "id": "hipporag2-2025",
+      "claimed_title": "From RAG to Memory: Non-Parametric Continual Learning for Large Language Models",
+      "distinctive_words_found": "8/8",
+      "confirmed": true
+    },
+    {
+      "id": "rag-vs-graphrag-2025",
+      "claimed_title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+      "distinctive_words_found": "4/4",
+      "confirmed": true
+    },
+    {
+      "id": "graphrag-bench-2025",
+      "claimed_title": "When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation",
+      "distinctive_words_found": "8/8",
+      "confirmed": true
+    },
+    {
+      "id": "graphrag-survey-2024",
+      "claimed_title": "Graph Retrieval-Augmented Generation: A Survey",
+      "distinctive_words_found": "5/5",
+      "confirmed": true
+    },
+    {
+      "id": "rag-survey-2023",
+      "claimed_title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+      "distinctive_words_found": "7/7",
+      "confirmed": true
+    },
+    {
+      "id": "olmstead-1928",
+      "claimed_title": "Olmstead v. United States",
+      "distinctive_words_found": "3/3",
+      "confirmed": true
+    },
+    {
+      "id": "katz-1967",
+      "claimed_title": "Katz v. United States",
+      "distinctive_words_found": "3/3",
+      "confirmed": true
+    },
+    {
+      "id": "miller-1976",
+      "claimed_title": "United States v. Miller",
+      "distinctive_words_found": "3/3",
+      "confirmed": true
+    },
+    {
+      "id": "smith-1979",
+      "claimed_title": "Smith v. Maryland",
+      "distinctive_words_found": "2/2",
+      "confirmed": true
+    },
+    {
+      "id": "kyllo-2001",
+      "claimed_title": "Kyllo v. United States",
+      "distinctive_words_found": "3/3",
+      "confirmed": true
+    },
+    {
+      "id": "jones-2012",
+      "claimed_title": "United States v. Jones",
+      "distinctive_words_found": "3/3",
+      "confirmed": true
+    },
+    {
+      "id": "riley-2014",
+      "claimed_title": "Riley v. California",
+      "distinctive_words_found": "2/2",
+      "confirmed": true
+    },
+    {
+      "id": "carpenter-2018",
+      "claimed_title": "Carpenter v. United States",
+      "distinctive_words_found": "3/3",
+      "confirmed": true
+    },
+    {
+      "id": "chevron-1984",
+      "claimed_title": "Chevron U.S.A. Inc. v. Natural Resources Defense Council, Inc.",
+      "distinctive_words_found": "5/5",
+      "confirmed": true
+    },
+    {
+      "id": "kisor-2019",
+      "claimed_title": "Kisor v. Wilkie",
+      "distinctive_words_found": "2/2",
+      "confirmed": true
+    },
+    {
+      "id": "loper-bright-2024",
+      "claimed_title": "Loper Bright Enterprises v. Raimondo",
+      "distinctive_words_found": "4/4",
+      "confirmed": true
+    },
+    {
+      "id": "ctrl-chemotaxis",
+      "claimed_title": "General conditions for traveling wave formation and morphology in cell populations with chemotaxis toward consumable resources",
+      "distinctive_words_found": "13/13",
+      "confirmed": true
+    },
+    {
+      "id": "ctrl-pangenomic",
+      "claimed_title": "A landscape-level pangenomic framework reveals both adaptation and vulnerability in a secretive bird",
+      "distinctive_words_found": "10/10",
+      "confirmed": true
+    },
+    {
+      "id": "ctrl-fitness",
+      "claimed_title": "A new definition of biological fitness",
+      "distinctive_words_found": "3/3",
+      "confirmed": true
+    },
+    {
+      "id": "ctrl-adv-tree-child",
+      "claimed_title": "A bijection between tree-child networks and the Pons-Batle words",
+      "distinctive_words_found": "8/8",
+      "confirmed": true
+    }
+  ],
+  "unconfirmed_titles": [],
+  "edge_count": 136,
+  "cross_cluster_edges": 25,
+  "control_contamination": [],
+  "isolated_documents": [
+    "ctrl-chemotaxis",
+    "ctrl-pangenomic",
+    "ctrl-fitness",
+    "ctrl-adv-tree-child"
+  ],
+  "out_degree": {
+    "attention-2017": 0,
+    "bert-2018": 0,
+    "roberta-2019": 1,
+    "albert-2019": 4,
+    "t5-2019": 3,
+    "gpt3-2020": 8,
+    "kaplan-scaling-2020": 4,
+    "chinchilla-2022": 5,
+    "llama-2023": 6,
+    "sentence-bert-2019": 2,
+    "longformer-2020": 3,
+    "megatron-2019": 5,
+    "rag-2020": 4,
+    "realm-2020": 3,
+    "dpr-2020": 5,
+    "fid-2020": 6,
+    "self-rag-2023": 1,
+    "raptor-2024": 6,
+    "ms-graphrag-2024": 4,
+    "lightrag-2024": 2,
+    "hipporag-2024": 3,
+    "hipporag2-2025": 4,
+    "rag-vs-graphrag-2025": 7,
+    "graphrag-bench-2025": 11,
+    "graphrag-survey-2024": 10,
+    "rag-survey-2023": 4,
+    "olmstead-1928": 0,
+    "katz-1967": 1,
+    "miller-1976": 1,
+    "smith-1979": 2,
+    "kyllo-2001": 3,
+    "jones-2012": 5,
+    "riley-2014": 3,
+    "carpenter-2018": 7,
+    "chevron-1984": 0,
+    "kisor-2019": 1,
+    "loper-bright-2024": 2,
+    "ctrl-chemotaxis": 0,
+    "ctrl-pangenomic": 0,
+    "ctrl-fitness": 0,
+    "ctrl-adv-tree-child": 0
+  },
+  "in_degree": {
+    "attention-2017": 1,
+    "bert-2018": 14,
+    "roberta-2019": 9,
+    "albert-2019": 4,
+    "t5-2019": 12,
+    "gpt3-2020": 7,
+    "kaplan-scaling-2020": 4,
+    "chinchilla-2022": 2,
+    "llama-2023": 0,
+    "sentence-bert-2019": 1,
+    "longformer-2020": 1,
+    "megatron-2019": 3,
+    "rag-2020": 9,
+    "realm-2020": 6,
+    "dpr-2020": 6,
+    "fid-2020": 2,
+    "self-rag-2023": 2,
+    "raptor-2024": 6,
+    "ms-graphrag-2024": 6,
+    "lightrag-2024": 2,
+    "hipporag-2024": 4,
+    "hipporag2-2025": 2,
+    "rag-vs-graphrag-2025": 1,
+    "graphrag-bench-2025": 0,
+    "graphrag-survey-2024": 2,
+    "rag-survey-2023": 5,
+    "olmstead-1928": 4,
+    "katz-1967": 6,
+    "miller-1976": 3,
+    "smith-1979": 4,
+    "kyllo-2001": 2,
+    "jones-2012": 2,
+    "riley-2014": 1,
+    "carpenter-2018": 0,
+    "chevron-1984": 2,
+    "kisor-2019": 1,
+    "loper-bright-2024": 0,
+    "ctrl-chemotaxis": 0,
+    "ctrl-pangenomic": 0,
+    "ctrl-fitness": 0,
+    "ctrl-adv-tree-child": 0
+  },
+  "edges": [
+    {
+      "from": "albert-2019",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": false
+    },
+    {
+      "from": "albert-2019",
+      "to": "megatron-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "megatron-lm: training multi-billion parameter language model",
+      "cross_cluster": false
+    },
+    {
+      "from": "albert-2019",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": false
+    },
+    {
+      "from": "albert-2019",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1910.10683",
+      "cross_cluster": false
+    },
+    {
+      "from": "carpenter-2018",
+      "to": "jones-2012",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "565U.S.400",
+      "cross_cluster": false
+    },
+    {
+      "from": "carpenter-2018",
+      "to": "katz-1967",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "389U.S.347",
+      "cross_cluster": false
+    },
+    {
+      "from": "carpenter-2018",
+      "to": "kyllo-2001",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "533U.S.27",
+      "cross_cluster": false,
+      "candidate_treatment": [
+        {
+          "verbs": [
+            "repudiates"
+          ],
+          "span": "rveillancetools.astechnologyhasenhancedthegovernment'scapacitytoencroachuponareasnormallyguardedfrominquisitiveeyes,thiscourthassoughtto\"assure[]preservationofthatdegreeofprivacyagainstgovernmentthatexistedwhenthefourthamendmentwasadopted.\"kyllov.unitedstates,533u.s.27,34(2001).forthatreason,werejectedinkylloa\"mechanicalinterpretation\"ofthefourthamendmentand"
+        }
+      ],
+      "treatment_reviewed": false
+    },
+    {
+      "from": "carpenter-2018",
+      "to": "miller-1976",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "425U.S.435",
+      "cross_cluster": false
+    },
+    {
+      "from": "carpenter-2018",
+      "to": "olmstead-1928",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "277U.S.438",
+      "cross_cluster": false
+    },
+    {
+      "from": "carpenter-2018",
+      "to": "riley-2014",
+      "type": "CITES",
+      "matched_on": "case_name",
+      "needle": "riley v. california",
+      "cross_cluster": false
+    },
+    {
+      "from": "carpenter-2018",
+      "to": "smith-1979",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "442U.S.735",
+      "cross_cluster": false
+    },
+    {
+      "from": "chinchilla-2022",
+      "to": "gpt3-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "language models are few-shot learners",
+      "cross_cluster": false
+    },
+    {
+      "from": "chinchilla-2022",
+      "to": "kaplan-scaling-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2001.08361",
+      "cross_cluster": false
+    },
+    {
+      "from": "chinchilla-2022",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "retrieval-augmented generation for knowledge-intensive nlp t",
+      "cross_cluster": true
+    },
+    {
+      "from": "chinchilla-2022",
+      "to": "realm-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "realm: retrieval-augmented language model pre-training",
+      "cross_cluster": true
+    },
+    {
+      "from": "chinchilla-2022",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "exploring the limits of transfer learning with a unified tex",
+      "cross_cluster": false
+    },
+    {
+      "from": "dpr-2020",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": true
+    },
+    {
+      "from": "dpr-2020",
+      "to": "fid-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2007.01282",
+      "cross_cluster": false
+    },
+    {
+      "from": "dpr-2020",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "retrieval-augmented generation for knowledge-intensive nlp t",
+      "cross_cluster": false
+    },
+    {
+      "from": "dpr-2020",
+      "to": "realm-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2002.08909",
+      "cross_cluster": false
+    },
+    {
+      "from": "dpr-2020",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1910.10683",
+      "cross_cluster": true
+    },
+    {
+      "from": "fid-2020",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": true
+    },
+    {
+      "from": "fid-2020",
+      "to": "dpr-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2004.04906",
+      "cross_cluster": false
+    },
+    {
+      "from": "fid-2020",
+      "to": "gpt3-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2005.14165",
+      "cross_cluster": true
+    },
+    {
+      "from": "fid-2020",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2005.11401",
+      "cross_cluster": false
+    },
+    {
+      "from": "fid-2020",
+      "to": "realm-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2002.08909",
+      "cross_cluster": false
+    },
+    {
+      "from": "fid-2020",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1910.10683",
+      "cross_cluster": true
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "albert-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1909.11942",
+      "cross_cluster": false
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1810.04805",
+      "cross_cluster": false
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "kaplan-scaling-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "scaling laws for neural language models",
+      "cross_cluster": false
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "megatron-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "megatron-lm: training multi-billion parameter language model",
+      "cross_cluster": false
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2005.11401",
+      "cross_cluster": true
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "realm-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2002.08909",
+      "cross_cluster": true
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": false
+    },
+    {
+      "from": "gpt3-2020",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "exploring the limits of transfer learning with a unified tex",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "gpt3-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "language models are few-shot learners",
+      "cross_cluster": true
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "graphrag-survey-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2408.08921",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "hipporag-2024",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "hipporag: neurobiologically inspired long-term memory for la",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "hipporag2-2025",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2502.14802",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "lightrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2410.05779",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "ms-graphrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2404.16130",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "retrieval-augmented generation for knowledge-intensive nlp t",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "rag-survey-2023",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2312.10997",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "rag-vs-graphrag-2025",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2502.11371",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "raptor-2024",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "raptor: recursive abstractive processing for tree-organized ",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-bench-2025",
+      "to": "self-rag-2023",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "self-rag: learning to retrieve, generate, and critique throu",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": true
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "dpr-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "dense passage retrieval for open-domain question answering",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "fid-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "leveraging passage retrieval with generative models for open",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "gpt3-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "language models are few-shot learners",
+      "cross_cluster": true
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "hipporag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2405.14831",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "ms-graphrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2404.16130",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "rag-survey-2023",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2312.10997",
+      "cross_cluster": false
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": true
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "sentence-bert-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "sentence-bert: sentence embeddings using siamese bert-networ",
+      "cross_cluster": true
+    },
+    {
+      "from": "graphrag-survey-2024",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "exploring the limits of transfer learning with a unified tex",
+      "cross_cluster": true
+    },
+    {
+      "from": "hipporag-2024",
+      "to": "ms-graphrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2404.16130",
+      "cross_cluster": false
+    },
+    {
+      "from": "hipporag-2024",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "retrieval-augmented generation for knowledge-intensive nlp t",
+      "cross_cluster": false
+    },
+    {
+      "from": "hipporag-2024",
+      "to": "raptor-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2401.18059",
+      "cross_cluster": false
+    },
+    {
+      "from": "hipporag2-2025",
+      "to": "hipporag-2024",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "hipporag: neurobiologically inspired long-term memory for la",
+      "cross_cluster": false
+    },
+    {
+      "from": "hipporag2-2025",
+      "to": "lightrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2410.05779",
+      "cross_cluster": false
+    },
+    {
+      "from": "hipporag2-2025",
+      "to": "ms-graphrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2404.16130",
+      "cross_cluster": false
+    },
+    {
+      "from": "hipporag2-2025",
+      "to": "raptor-2024",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "raptor: recursive abstractive processing for tree-organized ",
+      "cross_cluster": false
+    },
+    {
+      "from": "jones-2012",
+      "to": "katz-1967",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "389U.S.347",
+      "cross_cluster": false,
+      "candidate_treatment": [
+        {
+          "verbs": [
+            "no_longer_controlling"
+          ],
+          "span": "chofone'shomeorofficenolongerrequiresphysicalentry,forsciencehasbroughtforthfarmoreeffectivedevicesfortheinvasionofaperson'sprivacythanthedirectandobviousmethodsofoppressionwhichweredetestedbyourforebearsandwhichinspiredthefourthamendment\").katzv.unitedstates,389u.s.347(1967),finallydidawaywiththeoldapproach,holdingthatatrespasswasnotre\u00adquiredforafourthamend"
+        }
+      ],
+      "treatment_reviewed": false
+    },
+    {
+      "from": "jones-2012",
+      "to": "kyllo-2001",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "533U.S.27",
+      "cross_cluster": false,
+      "candidate_treatment": [
+        {
+          "verbs": [
+            "repudiates"
+          ],
+          "span": "xpectation of privacy,\" because jones's fourth amendment rights do not rise or fall with the katz formulation. at bottom, the court must \"assur[e] pres\u00ad ervation of that degree of privacy against government that existed when the fourth amendment was adopted.\" kyllo v. united states, 533 cite as: 565 u. s. 400 (2012) 401 syllabus u. s. 27, 34. katz did not re"
+        }
+      ],
+      "treatment_reviewed": false
+    },
+    {
+      "from": "jones-2012",
+      "to": "miller-1976",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "425U.S.435",
+      "cross_cluster": false
+    },
+    {
+      "from": "jones-2012",
+      "to": "olmstead-1928",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "277U.S.438",
+      "cross_cluster": false
+    },
+    {
+      "from": "jones-2012",
+      "to": "smith-1979",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "442U.S.735",
+      "cross_cluster": false
+    },
+    {
+      "from": "kaplan-scaling-2020",
+      "to": "albert-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1909.11942",
+      "cross_cluster": false
+    },
+    {
+      "from": "kaplan-scaling-2020",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1810.04805",
+      "cross_cluster": false
+    },
+    {
+      "from": "kaplan-scaling-2020",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": false
+    },
+    {
+      "from": "kaplan-scaling-2020",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1910.10683",
+      "cross_cluster": false
+    },
+    {
+      "from": "katz-1967",
+      "to": "olmstead-1928",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "277U.S.438",
+      "cross_cluster": false,
+      "candidate_treatment": [
+        {
+          "verbs": [
+            "limits",
+            "no_longer_controlling"
+          ],
+          "span": "herecordingoforalstatements.silvermanv.unitedstates,365u.s.505,511.p.353.(b)becausethefourthamendmentprotectspeopleratherthanplaces,itsreachcannotturnonthepresenceorabsenceofaphysicalintrusionintoanygivenenclosure.the\"trespass\"doctrineofolmsteadv.unitedstates,277u.s.438,andgoldmanv.unitedstates,316u.s.129,isnolongercontrolling.pp.351,353.2.althoughthesurveil"
+        },
+        {
+          "verbs": [
+            "overrules"
+          ],
+          "span": "oncurring.iagreethattheofficialsurveillanceofpetitioner'stelephoneconversationsinapublicboothmustbesub*ialsothinkthatthecourseofdevelopmentevincedbysilverman,supra,wongsun,supra,berger,supra,andtoday'sdecisionmustberecognizedasoverrulingolmsteadv.unitedstates,277u.s.438,whichessentiallyrestedonthegroundthatconversationswerenotsubjecttotheprotectionofthefourt"
+        },
+        {
+          "verbs": [
+            "limits"
+          ],
+          "span": "tements. silverman v. united states, 365 u. s. 505, 511. p. 353. (b) because the fourth amendment protects people rather than places, its reach cannot turn on the presence or absence of a physical intrusion into any given enclosure. the \"trespass\" doctrine of olmstead v. united states, 277 u. s. 438, and goldman v. united states, 316 u. s. 129, is no longer "
+        },
+        {
+          "verbs": [
+            "overrules"
+          ],
+          "span": "that the official surveillance of petitioner's telephone conversations in a public booth must be sub*i also think that the course of development evinced by silverman, supra, wong sun, supra, berger, supra, and today's decision must be recognized as overruling olmstead v. united states, 277 u. s. 438, which essentially rested on the ground that conversations "
+        }
+      ],
+      "treatment_reviewed": false
+    },
+    {
+      "from": "kisor-2019",
+      "to": "chevron-1984",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "467U.S.837",
+      "cross_cluster": false
+    },
+    {
+      "from": "kyllo-2001",
+      "to": "katz-1967",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "389U.S.347",
+      "cross_cluster": false
+    },
+    {
+      "from": "kyllo-2001",
+      "to": "olmstead-1928",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "277U.S.438",
+      "cross_cluster": false
+    },
+    {
+      "from": "kyllo-2001",
+      "to": "smith-1979",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "442U.S.735",
+      "cross_cluster": false
+    },
+    {
+      "from": "lightrag-2024",
+      "to": "ms-graphrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2404.16130",
+      "cross_cluster": false
+    },
+    {
+      "from": "lightrag-2024",
+      "to": "rag-survey-2023",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2312.10997",
+      "cross_cluster": false
+    },
+    {
+      "from": "llama-2023",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1810.04805",
+      "cross_cluster": false
+    },
+    {
+      "from": "llama-2023",
+      "to": "chinchilla-2022",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "training compute-optimal large language models",
+      "cross_cluster": false
+    },
+    {
+      "from": "llama-2023",
+      "to": "gpt3-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "language models are few-shot learners",
+      "cross_cluster": false
+    },
+    {
+      "from": "llama-2023",
+      "to": "kaplan-scaling-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2001.08361",
+      "cross_cluster": false
+    },
+    {
+      "from": "llama-2023",
+      "to": "megatron-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1909.08053",
+      "cross_cluster": false
+    },
+    {
+      "from": "llama-2023",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "exploring the limits of transfer learning with a unified tex",
+      "cross_cluster": false
+    },
+    {
+      "from": "longformer-2020",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": false
+    },
+    {
+      "from": "longformer-2020",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": false
+    },
+    {
+      "from": "longformer-2020",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "exploring the limits of transfer learning with a unified tex",
+      "cross_cluster": false
+    },
+    {
+      "from": "loper-bright-2024",
+      "to": "chevron-1984",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "467U.S.837",
+      "cross_cluster": false,
+      "candidate_treatment": [
+        {
+          "verbs": [
+            "overrules"
+          ],
+          "span": "aryofcommerce,etal.certioraritotheunitedstatescourtofappealsforthedistrictofcolumbiacircuitno.22-451.arguedjanuary17,2024-decidedjune28,2024*thecourtgrantedcertiorariinthesecaseslimitedtothequestionwhetherchevronu.s.a.inc.v.naturalresourcesdefensecouncil,inc.,467u.s.837,shouldbeoverruledorclarified.underthechevrondoctrine,courtshavesometimesbeenrequiredtodef"
+        }
+      ],
+      "treatment_reviewed": false
+    },
+    {
+      "from": "loper-bright-2024",
+      "to": "kisor-2019",
+      "type": "CITES",
+      "matched_on": "case_name",
+      "needle": "kisor v. wilkie",
+      "cross_cluster": false,
+      "candidate_treatment": [
+        {
+          "verbs": [
+            "overrules"
+          ],
+          "span": "rged version of that doctrine because congress could always overrule the decision, and because so many governmental and private actors have relied on it for so long. because that is so, the majority needs a \"particularly special justification\" for its action. kisor v. wilkie, 588 u. s. 558, 588 (2019) (opinion of the court). but the majority has nothing that"
+        }
+      ],
+      "treatment_reviewed": false
+    },
+    {
+      "from": "megatron-2019",
+      "to": "albert-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1909.11942",
+      "cross_cluster": false
+    },
+    {
+      "from": "megatron-2019",
+      "to": "attention-2017",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1706.03762",
+      "cross_cluster": false
+    },
+    {
+      "from": "megatron-2019",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": false
+    },
+    {
+      "from": "megatron-2019",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": false
+    },
+    {
+      "from": "megatron-2019",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1910.10683",
+      "cross_cluster": false
+    },
+    {
+      "from": "miller-1976",
+      "to": "katz-1967",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "389U.S.347",
+      "cross_cluster": false,
+      "candidate_treatment": [
+        {
+          "verbs": [
+            "limits"
+          ],
+          "span": "ondenturgesthathehasafourthamendmentinterestintherecordskeptbythebanksbecausetheyaremerelycopiesofpersonalrecordsthatweremadeavailabletothebanksforalimitedpurposeandinwhichhehasareasonableexpectationofprivacy,hereliesonthiscourt'sstatementinkatzv.unitedstates,389u.s.347,353(1967),quotingwardenv.hayden,387u.s.294,304(1967),that\"wehave...departedfromthenarrowv"
+        },
+        {
+          "verbs": [
+            "limits"
+          ],
+          "span": " amendment interest in the records kept by the banks because they are merely copies of personal records that were made available to the banks for a limited purpose and in which he has a reasonable expectation of privacy, he relies on this court's statement in katz v. united states, 389 u. s. 347, 353 (1967), quoting warden v. hayden, 387 u. s. 294, 304 (1967"
+        }
+      ],
+      "treatment_reviewed": false
+    },
+    {
+      "from": "ms-graphrag-2024",
+      "to": "gpt3-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "language models are few-shot learners",
+      "cross_cluster": true
+    },
+    {
+      "from": "ms-graphrag-2024",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "retrieval-augmented generation for knowledge-intensive nlp t",
+      "cross_cluster": false
+    },
+    {
+      "from": "ms-graphrag-2024",
+      "to": "rag-survey-2023",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2312.10997",
+      "cross_cluster": false
+    },
+    {
+      "from": "ms-graphrag-2024",
+      "to": "raptor-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2401.18059",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-2020",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": true
+    },
+    {
+      "from": "rag-2020",
+      "to": "dpr-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2004.04906",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-2020",
+      "to": "realm-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2002.08909",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-2020",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1910.10683",
+      "cross_cluster": true
+    },
+    {
+      "from": "rag-survey-2023",
+      "to": "dpr-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2004.04906",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-survey-2023",
+      "to": "kaplan-scaling-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2001.08361",
+      "cross_cluster": true
+    },
+    {
+      "from": "rag-survey-2023",
+      "to": "raptor-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2401.18059",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-survey-2023",
+      "to": "self-rag-2023",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2310.11511",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-vs-graphrag-2025",
+      "to": "dpr-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2004.04906",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-vs-graphrag-2025",
+      "to": "graphrag-survey-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2408.08921",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-vs-graphrag-2025",
+      "to": "hipporag-2024",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "hipporag: neurobiologically inspired long-term memory for la",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-vs-graphrag-2025",
+      "to": "hipporag2-2025",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2502.14802",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-vs-graphrag-2025",
+      "to": "ms-graphrag-2024",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2404.16130",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-vs-graphrag-2025",
+      "to": "rag-survey-2023",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2312.10997",
+      "cross_cluster": false
+    },
+    {
+      "from": "rag-vs-graphrag-2025",
+      "to": "raptor-2024",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "raptor: recursive abstractive processing for tree-organized ",
+      "cross_cluster": false
+    },
+    {
+      "from": "raptor-2024",
+      "to": "chinchilla-2022",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2203.15556",
+      "cross_cluster": true
+    },
+    {
+      "from": "raptor-2024",
+      "to": "dpr-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "dense passage retrieval for open-domain question answering",
+      "cross_cluster": false
+    },
+    {
+      "from": "raptor-2024",
+      "to": "gpt3-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "language models are few-shot learners",
+      "cross_cluster": true
+    },
+    {
+      "from": "raptor-2024",
+      "to": "longformer-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2004.05150",
+      "cross_cluster": true
+    },
+    {
+      "from": "raptor-2024",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2005.11401",
+      "cross_cluster": false
+    },
+    {
+      "from": "raptor-2024",
+      "to": "realm-2020",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "2002.08909",
+      "cross_cluster": false
+    },
+    {
+      "from": "realm-2020",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1810.04805",
+      "cross_cluster": true
+    },
+    {
+      "from": "realm-2020",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": true
+    },
+    {
+      "from": "realm-2020",
+      "to": "t5-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1910.10683",
+      "cross_cluster": true
+    },
+    {
+      "from": "riley-2014",
+      "to": "jones-2012",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "565U.S.400",
+      "cross_cluster": false
+    },
+    {
+      "from": "riley-2014",
+      "to": "katz-1967",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "389U.S.347",
+      "cross_cluster": false
+    },
+    {
+      "from": "riley-2014",
+      "to": "smith-1979",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "442U.S.735",
+      "cross_cluster": false
+    },
+    {
+      "from": "roberta-2019",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "bert: pre-training of deep bidirectional transformers for la",
+      "cross_cluster": false
+    },
+    {
+      "from": "self-rag-2023",
+      "to": "rag-2020",
+      "type": "CITES",
+      "matched_on": "title",
+      "needle": "retrieval-augmented generation for knowledge-intensive nlp t",
+      "cross_cluster": false
+    },
+    {
+      "from": "sentence-bert-2019",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1810.04805",
+      "cross_cluster": false
+    },
+    {
+      "from": "sentence-bert-2019",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": false
+    },
+    {
+      "from": "smith-1979",
+      "to": "katz-1967",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "389U.S.347",
+      "cross_cluster": false
+    },
+    {
+      "from": "smith-1979",
+      "to": "miller-1976",
+      "type": "CITES",
+      "matched_on": "reporter_cite",
+      "needle": "425U.S.435",
+      "cross_cluster": false
+    },
+    {
+      "from": "t5-2019",
+      "to": "albert-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1909.11942",
+      "cross_cluster": false
+    },
+    {
+      "from": "t5-2019",
+      "to": "bert-2018",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1810.04805",
+      "cross_cluster": false
+    },
+    {
+      "from": "t5-2019",
+      "to": "roberta-2019",
+      "type": "CITES",
+      "matched_on": "arxiv_id",
+      "needle": "1907.11692",
+      "cross_cluster": false
+    }
+  ]
+}
