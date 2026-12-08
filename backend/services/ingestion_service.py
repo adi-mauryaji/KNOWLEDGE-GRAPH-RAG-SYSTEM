@@ -9,6 +9,7 @@ from fastapi import UploadFile
 from core.ports import (INGESTION_STAGES, BlobStore, DocumentRepository, Extractor, GraphWriter, JobQueue,
                         Parser, VectorIndex)
 from ingestion.citations import front_matter, scan_document
+from ingestion.legal_citations import scan_opinion
 from ingestion.reference_filter import looks_like_reference_list
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
@@ -214,13 +215,19 @@ class IngestionService:
         matter and `scan_document` subtracts them from what it cites.
 
         The front matter is the document's first page (see `citations.front_matter`), where
-        arXiv stamps its id and a journal prints its DOI.
+        arXiv stamps its id and a journal prints its DOI - and, for a court opinion, where
+        its caption is, which is the only identifier 8 of 11 of them carry (ADR-020).
         """
         ordered = sorted(chunks, key=lambda c: c.chunk_index)
         front = front_matter([(c.page_number, c.text) for c in ordered])
-        scan = scan_document(front, "\n".join(c.text for c in ordered))
-        own = sorted(w.key for w in scan.own)
-        cited = sorted(w.key for w in scan.cites)
+        body = "\n".join(c.text for c in ordered)
+        scan = scan_document(front, body)
+        # Legal citations are a second, independent pass (ADR-020). A court opinion has no
+        # arXiv id or DOI, so the academic extractor finds nothing in it; the two never
+        # compete for the same document and their keys share one `:Work` space.
+        legal = scan_opinion(front, body)
+        own = sorted({w.key for w in scan.own} | ({legal.own} if legal.own else set()))
+        cited = sorted({w.key for w in scan.cites} | set(legal.cites))
         resolved = await asyncio.to_thread(self.graph_writer.record_citations,
                                            doc_id, tenant_id, own, cited)
         logger.info(f"[{doc_id}] Citations: identifies as {own or 'nothing'}, cites "
