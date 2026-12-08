@@ -70,6 +70,45 @@ def format_misses(evaluation: Evaluation) -> str:
     return "\n".join(lines)
 
 
+def format_document_reach(evaluation: Evaluation) -> str:
+    """For each cross-document question, the documents no strategy retrieved at all.
+
+    connection@k is strict - it wants a relevant passage from every document - so a 0.0 does
+    not say which of two very different things went wrong. A document absent from every
+    strategy's top k is a connection failure, and the thing a citation-aware hop exists to
+    fix. A document that was retrieved while its expected passage was missed is a ranking
+    problem inside a document that was already found.
+    """
+    max_k = evaluation.knobs.max_k
+    lines: list[str] = []
+    any_gap = False
+    for question in evaluation.golden.questions:
+        needed = {d for d in question.expectation_documents if d}
+        if len(needed) < 2:
+            continue
+        reached: set[str] = set()
+        for strategy in evaluation.strategies:
+            for scored in strategy.questions:
+                if scored.question_id == question.id:
+                    reached |= set(scored.documents_reached)
+        missing = sorted(needed - reached)
+        if missing:
+            any_gap = True
+            lines.append(f"  {question.id} · never retrieved {len(missing)} of "
+                         f"{len(needed)}: {', '.join(missing)}")
+        else:
+            lines.append(f"  {question.id} · all {len(needed)} documents retrieved; "
+                         "the expected passages are what was missed")
+    if not lines:
+        return ""
+    head = ("documents a cross-document question needs, against what any strategy retrieved "
+            f"within the top {max_k}:")
+    if not any_gap:
+        lines.append("  every needed document was retrieved by some strategy: "
+                     "no connection here is out of reach.")
+    return head + "\n" + "\n".join(lines)
+
+
 def format_per_question(evaluation: Evaluation) -> str:
     max_k = evaluation.knobs.max_k
     lines = []
@@ -106,7 +145,8 @@ def as_json(evaluation: Evaluation, golden_path: str) -> dict:
                     {"question_id": scored.question_id, "retrieved": scored.retrieved,
                      "found": sorted(scored.found), "elapsed_ms": round(scored.elapsed_ms, 1),
                      "scores": {str(k): asdict(score) for k, score in scored.scores.items()},
-                     "connection": {str(k): value for k, value in scored.connection.items()}}
+                     "connection": {str(k): value for k, value in scored.connection.items()},
+                     "documents_reached": sorted(scored.documents_reached)}
                     for scored in strategy.questions
                 ],
             }

@@ -7,9 +7,10 @@ from pydantic import ValidationError
 from evaluation.golden_set import EXAMPLE_PATH, Expectation, GoldenQuestion, GoldenSet
 from evaluation.harness import evaluate
 from evaluation.metrics import CutoffScore, macro_average, score_ranking
-from evaluation.report import as_json, format_misses, format_table
+from evaluation.report import as_json, format_document_reach, format_misses, format_table
 from evaluation.strategies import Knobs
 from fakes import FakeGraphSearch, FakeVectorIndex, chunk
+from models.document import RetrievedChunk
 
 EMPTY, FIRST, BOTH = frozenset(), frozenset({0}), frozenset({0, 1})
 
@@ -307,3 +308,48 @@ async def test_the_report_carries_every_strategy_in_both_shapes():
     assert [s["strategy"] for s in payload["strategies"]][0] == "vector"
     assert payload["strategies"][0]["averages"]["3"]["recall"] == pytest.approx(0.75)
     assert payload["unreachable"] == {"q2": [1]}
+
+
+# --- document reach: telling a missing document apart from a missed passage ---------------
+
+def _doc_chunk(chunk_id: str, filename: str, text: str, score: float) -> RetrievedChunk:
+    return RetrievedChunk(chunk_id=chunk_id, doc_id=filename, text=text, filename=filename,
+                          page_number=1, score=score, source="vector")
+
+
+CROSS = GoldenSet(name="cross set", questions=[  # type: ignore[list-item]
+    {"id": "reached-both", "question": BERT,
+     "relevant": [{"filename": "a.pdf", "must_contain": ["present"]},
+                  {"filename": "b.pdf", "must_contain": ["nowhere"]}]},
+    {"id": "missing-one", "question": TRANSFORMER,
+     "relevant": [{"filename": "a.pdf", "must_contain": ["present"]},
+                  {"filename": "c.pdf", "must_contain": ["absent document"]}]},
+])
+
+
+async def test_document_reach_separates_a_missing_document_from_a_missed_passage():
+    """connection@k is 0.0 for both of these questions and the reasons are different: one
+    needs a document nothing retrieved, the other had both documents and missed a passage."""
+    dense = {BERT: [_doc_chunk("a1", "a.pdf", "present words", 0.9),
+                    _doc_chunk("b1", "b.pdf", "other words", 0.8)],
+             TRANSFORMER: [_doc_chunk("a1", "a.pdf", "present words", 0.9)]}
+    vector = QueryVectorIndex(dense, {BERT: [], TRANSFORMER: []})
+
+    evaluation = await evaluate(CROSS, vector, QueryGraphSearch({}), BadReranker(),
+                                tenant_id="t1", knobs=Knobs(cutoffs=(10,), rerank=False))
+
+    conn = {s.strategy: s.questions for s in evaluation.strategies}
+    for questions in conn.values():
+        assert all(q.connection[10] == 0.0 for q in questions)
+
+    reach = format_document_reach(evaluation)
+    assert "missing-one · never retrieved 1 of 2: c.pdf" in reach
+    assert "reached-both · all 2 documents retrieved" in reach
+
+
+async def test_document_reach_is_empty_without_a_cross_document_question():
+    """The old golden set is all single-document questions; the section must not appear."""
+    vector, graph = build_stack()
+    evaluation = await evaluate(GOLDEN, vector, graph, BadReranker(), tenant_id="t1",
+                                knobs=Knobs(cutoffs=(3,), rerank=False))
+    assert format_document_reach(evaluation) == ""

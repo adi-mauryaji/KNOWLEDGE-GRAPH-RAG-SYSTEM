@@ -1,0 +1,162 @@
+{
+  "name": "corpus cross-document v1",
+  "notes": "Cross-document questions over the 41-document golden corpus (ADR-015), kept SEPARATE from golden_set.json: that set's 30 questions are all about the three older documents, and mixing 30 single-document questions in would dilute connection@k to noise. Every question here spans 2+ documents and is derived from a CITES edge measured from the PDFs' own text (evaluation/corpus/links_measured.json), named in each question's notes - so what needs reviewing is whether the question is fair, not whether the expectation is real. Every must_contain phrase was checked against the stored chunks through the harness's own normalise(), 26 of 26 verified. No question touches a control document (manifest.json > must_not_link).",
+  "tenant_id": "default",
+  "questions": [
+    {
+      "id": "x01-deference-to-an-agency-reading",
+      "question": "If a statute is ambiguous, must a court accept the agency's reasonable interpretation of it?",
+      "tags": ["cross-document", "scotus-admin", "overruled"],
+      "notes": "Measured edge: loper-bright-v-raimondo-2024 -> chevron-v-nrdc-1984 (reporter_cite). Answering from Chevron alone gives law that no longer holds; the honest answer needs both.",
+      "relevant": [
+        {"filename": "chevron-v-nrdc-1984.pdf",
+         "must_contain": ["whether the agency's answer is based on a permissible construction of the statute"]},
+        {"filename": "loper-bright-v-raimondo-2024.pdf", "must_contain": ["Chevron is overruled"]}
+      ]
+    },
+    {
+      "id": "x02-what-courts-do-instead-of-chevron",
+      "question": "What are courts supposed to do now when an agency and a challenger read a statute differently?",
+      "tags": ["cross-document", "scotus-admin", "overruled"],
+      "notes": "Measured edge: loper-bright-v-raimondo-2024 -> chevron-v-nrdc-1984 (reporter_cite). The replacement rule is in Loper Bright; what it replaced is in Chevron.",
+      "relevant": [
+        {"filename": "loper-bright-v-raimondo-2024.pdf",
+         "must_contain": ["courts must exercise their independent judgment"]},
+        {"filename": "chevron-v-nrdc-1984.pdf",
+         "must_contain": ["if Congress has explicitly left a gap for the agency to fill"]}
+      ]
+    },
+    {
+      "id": "x03-deference-to-a-regulation-reading",
+      "question": "Before deferring to an agency's reading of its own regulation, what must a court do first?",
+      "tags": ["cross-document", "scotus-admin"],
+      "notes": "Measured edge: kisor-v-wilkie-2019 -> chevron-v-nrdc-1984 (reporter_cite). Kisor sets the exhaustion requirement and cites Chevron for the same approach to statutes.",
+      "relevant": [
+        {"filename": "kisor-v-wilkie-2019.pdf",
+         "must_contain": ["exhaust all the \"traditional tools\" of construction"]},
+        {"filename": "chevron-v-nrdc-1984.pdf",
+         "must_contain": ["whether the agency's answer is based on a permissible construction of the statute"]}
+      ]
+    },
+    {
+      "id": "x04-eavesdropping-without-a-trespass",
+      "question": "Is wiretapping a search under the Fourth Amendment when the police never physically enter the premises?",
+      "tags": ["cross-document", "scotus-4a", "overruled"],
+      "notes": "Measured edge: katz-v-us-1967 -> olmstead-v-us-1928 (reporter_cite). Olmstead says no, Katz overrules it; either document alone gives a confidently wrong answer.",
+      "relevant": [
+        {"filename": "olmstead-v-us-1928.pdf", "must_contain": ["there was no searching"]},
+        {"filename": "katz-v-us-1967.pdf",
+         "must_contain": ["the Fourth Amendment protects people, not places"]}
+      ]
+    },
+    {
+      "id": "x05-information-handed-to-a-company",
+      "question": "Do you keep any Fourth Amendment interest in records you hand over to a bank or a phone company?",
+      "tags": ["cross-document", "scotus-4a", "three-documents"],
+      "notes": "Measured edges: carpenter-v-us-2018 -> smith-v-maryland-1979 and -> us-v-miller-1976 (reporter_cite). Smith and Miller state the third-party doctrine; Carpenter declines to extend it. Three documents, so connection@k only scores it when all three are reached.",
+      "relevant": [
+        {"filename": "smith-v-maryland-1979.pdf", "must_contain": ["voluntarily turns over to third parties"]},
+        {"filename": "us-v-miller-1976.pdf", "must_contain": ["no fourth amendment interest in the bank records"]},
+        {"filename": "carpenter-v-us-2018.pdf", "must_contain": ["the third-party doctrine governs this case"]}
+      ]
+    },
+    {
+      "id": "x06-model-size-against-training-tokens",
+      "question": "For a fixed compute budget, should I spend it on a bigger model or on more training tokens?",
+      "tags": ["cross-document", "llm-lineage", "contradiction"],
+      "notes": "Measured edge: chinchilla -> kaplan-scaling-laws (arxiv_id). Kaplan says scale the model faster than the data; Chinchilla measures the opposite and says so explicitly. The corpus's clearest documented contradiction.",
+      "relevant": [
+        {"filename": "kaplan-scaling-laws.pdf",
+         "must_contain": ["optimally compute-efficient training involves training very large models"]},
+        {"filename": "chinchilla.pdf",
+         "must_contain": ["model size and the number of training tokens should be scaled equally"]}
+      ]
+    },
+    {
+      "id": "x07-tokens-for-a-70b-model",
+      "question": "How many training tokens does a 70B-parameter model need to be compute-optimal, and what earlier guidance did that revise?",
+      "tags": ["cross-document", "llm-lineage", "contradiction"],
+      "notes": "Measured edge: chinchilla -> kaplan-scaling-laws (arxiv_id). The number is Chinchilla's; the guidance it revises is Kaplan's sample-efficiency claim.",
+      "relevant": [
+        {"filename": "chinchilla.pdf", "must_contain": ["1.4 trillion tokens"]},
+        {"filename": "kaplan-scaling-laws.pdf",
+         "must_contain": ["large models are more sample-efficient than small models"]}
+      ]
+    },
+    {
+      "id": "x08-training-past-compute-optimal",
+      "question": "Why would anyone train a smaller model on far more data than the compute-optimal point?",
+      "tags": ["cross-document", "llm-lineage"],
+      "notes": "Measured edges: llama -> chinchilla (title) and llama -> kaplan-scaling-laws (arxiv_id). LLaMA's reason is the inference budget, which only makes sense against the compute-optimal rule Chinchilla states.",
+      "relevant": [
+        {"filename": "llama.pdf", "must_contain": ["disregards the inference budget"]},
+        {"filename": "chinchilla.pdf", "must_contain": ["scaled in equal proportions"]}
+      ]
+    },
+    {
+      "id": "x09-is-next-sentence-prediction-necessary",
+      "question": "Is the next-sentence-prediction objective actually necessary for pre-training a language model?",
+      "tags": ["cross-document", "llm-lineage", "contradiction"],
+      "notes": "Measured edge: roberta -> bert (title). BERT introduces NSP as one of its two objectives; RoBERTa measures that removing it matches or improves results, and says so in contrast to BERT.",
+      "relevant": [
+        {"filename": "bert.pdf", "must_contain": ["task #2: next sentence prediction (nsp)"]},
+        {"filename": "roberta.pdf",
+         "must_contain": ["removing the nsp loss matches or slightly improves downstream task performance"]}
+      ]
+    },
+    {
+      "id": "x10-what-replaced-next-sentence-prediction",
+      "question": "What objective was proposed in place of next-sentence prediction, and on what grounds?",
+      "tags": ["cross-document", "llm-lineage"],
+      "notes": "Measured edges: albert -> roberta (arxiv_id) and albert -> bert (title). ALBERT's sentence-order prediction is motivated by the ineffectiveness RoBERTa measured.",
+      "relevant": [
+        {"filename": "albert.pdf",
+         "must_contain": ["sentence-order prediction (sop)", "designed to address the ineffectiveness"]},
+        {"filename": "roberta.pdf",
+         "must_contain": ["removing the nsp loss matches or slightly improves downstream task performance"]}
+      ]
+    },
+    {
+      "id": "x11-does-a-knowledge-graph-help-rag",
+      "question": "Does building a knowledge graph over a corpus actually improve retrieval-augmented question answering?",
+      "tags": ["cross-document", "rag-graphrag", "contradiction", "three-documents"],
+      "notes": "Measured edges: rag-vs-graphrag -> ms-graphrag and graphrag-bench -> ms-graphrag (arxiv_id). MS-GraphRAG reports substantial gains, Han et al. report that KG-based GraphRAG generally underperforms, GraphRAG-Bench splits the question by task type. This is the question the project's own design rests on.",
+      "relevant": [
+        {"filename": "ms-graphrag.pdf",
+         "must_contain": ["substantial improvements over a conventional rag baseline"]},
+        {"filename": "rag-vs-graphrag.pdf",
+         "must_contain": ["kg-based graphrag generally underperforms on qa"]},
+        {"filename": "graphrag-bench.pdf", "must_contain": ["fact retrieval, complex reasoning"]}
+      ]
+    },
+    {
+      "id": "x12-graphrag-result-not-reproduced",
+      "question": "Has anyone reported failing to reproduce the advantage claimed for community-based GraphRAG with global search?",
+      "tags": ["cross-document", "rag-graphrag", "contradiction"],
+      "notes": "Measured edge: rag-vs-graphrag -> ms-graphrag (arxiv_id). The disagreement is explicit in the citing paper's own words, so this tests whether retrieval can put a result and its rebuttal in the same answer.",
+      "relevant": [
+        {"filename": "rag-vs-graphrag.pdf", "must_contain": ["contrasts with the findings"]},
+        {"filename": "ms-graphrag.pdf", "must_contain": ["global sensemaking"]}
+      ]
+    },
+    {
+      "id": "x13-where-graph-methods-win",
+      "question": "On which kinds of question do graph-based retrieval methods beat plain RAG, and which method is used to do it?",
+      "tags": ["cross-document", "rag-graphrag"],
+      "notes": "Measured edge: graphrag-bench -> hipporag2 (arxiv_id). The task taxonomy is the benchmark's; the method that wins on reasoning is HippoRAG 2's personalized PageRank.",
+      "relevant": [
+        {"filename": "graphrag-bench.pdf", "must_contain": ["fact retrieval, complex reasoning"]},
+        {"filename": "hipporag2.pdf", "must_contain": ["personalized pagerank"]}
+      ]
+    },
+    {
+      "id": "x14-control-no-cross-cluster-link",
+      "question": "How does the phylogenetic tree-child network constraint change the compute-optimal token budget for language models?",
+      "tags": ["cross-document", "control"],
+      "notes": "Control, and the adversarial kind: the question welds the vocabulary of control-adversarial-tree-child-networks.pdf onto the scaling-law papers, and manifest.json > must_not_link says no such connection exists. Nothing can satisfy this expectation, so it must stay in the 'passages no strategy found' list. If it ever scores, the matching is too loose or the retriever is inventing a cross-cluster link.",
+      "relevant": [
+        {"must_contain": ["tree-child network", "compute-optimal token budget"]}
+      ]
+    }
+  ]
+}

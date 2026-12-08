@@ -19,7 +19,8 @@ from bootstrap import build_retrieval_stack
 from evaluation.golden_set import DEFAULT_PATH, EXAMPLE_PATH, GoldenQuestion, GoldenSet
 from evaluation.harness import evaluate
 from evaluation.metrics import score_ranking
-from evaluation.report import as_json, format_misses, format_per_question, format_table
+from evaluation.report import (as_json, format_document_reach, format_misses,
+                              format_per_question, format_table)
 from evaluation.strategies import Knobs, Ranking
 from graph.neo4j_client import get_driver, get_neo4j_session
 from utils.config import Settings, get_settings
@@ -209,6 +210,9 @@ async def main(argv: list[str] | None = None) -> int:
                                 progress=None if args.quiet else _progress(len(golden.questions), knobs))  # type: ignore[arg-type]
 
     print(f"\n{format_table(evaluation)}\n\n{format_misses(evaluation)}")
+    reach = format_document_reach(evaluation)
+    if reach:
+        print(f"\n{reach}")
     if args.per_question:
         print(f"\n{format_per_question(evaluation)}")
     if args.json:

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from statistics import fmean
 
 from core.ports import GraphSearch, Reranker, VectorIndex
-from evaluation.golden_set import GoldenQuestion, GoldenSet
+from evaluation.golden_set import GoldenQuestion, GoldenSet, normalise
 from evaluation.metrics import CutoffScore, connection_score, macro_average, score_ranking
 from evaluation.strategies import Knobs, Ranking, retrieve_all
 
@@ -22,6 +22,12 @@ class QuestionScore:
     elapsed_ms: float
     retrieved: int
     found: frozenset[int]  # expectations this strategy found within the largest cutoff
+    # The documents present in the top max_k at all, matched passage or not. connection@k is
+    # strict on purpose - it wants a RELEVANT passage from every document - so a 0.0 alone
+    # cannot say whether the document was never retrieved or was retrieved and the expected
+    # passage missed. Those call for different work (a citation-aware hop against better
+    # ranking), so the two are reported apart.
+    documents_reached: frozenset[str] = frozenset()
     # cutoff -> 1.0 if the top k reached every document the answer spans, 0.0 if not,
     # None when the question spans fewer than two documents (metric does not apply)
     connection: dict[int, float | None] = field(default_factory=dict)
@@ -90,6 +96,8 @@ async def evaluate(golden: GoldenSet, vector_index: VectorIndex, graph_search: G
                 elapsed_ms=ranking.elapsed_ms,
                 retrieved=len(ranking.chunks),
                 found=frozenset(found),
+                documents_reached=frozenset(
+                    normalise(c.filename) for c in ranking.chunks[:knobs.max_k] if c.filename),
             ))
         if progress:
             progress(question, rankings)
