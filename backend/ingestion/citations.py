@@ -12,6 +12,7 @@ missing one. Legal citations need `eyecite` and a Capability Registry proposal f
 """
 from __future__ import annotations
 
+import itertools
 import re
 from collections.abc import Sequence
 import unicodedata
@@ -125,7 +126,12 @@ def front_matter(pages: Sequence[tuple[int, str]]) -> str:
     if not pages:
         return ""
     first = pages[0][0]
-    return "\n".join(text for page, text in pages if page == first)
+    # The LEADING run, not every page that carries this number: front matter is at the front,
+    # and a page number need not be unique - bert.pdf's labels restart at 1 for its appendix,
+    # and selecting by equality pulled that appendix's bibliography into its own front matter,
+    # where it claimed two cited works as its own identity.
+    return "\n".join(text for _, text in
+                     itertools.takewhile(lambda pt: pt[0] == first, pages))
 
 
 def find_own_identifiers(front_matter: str) -> set[WorkKey]:

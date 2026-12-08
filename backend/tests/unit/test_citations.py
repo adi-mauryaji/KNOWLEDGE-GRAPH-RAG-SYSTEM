@@ -157,6 +157,13 @@ def test_front_matter_stops_at_the_bibliography() -> None:
     assert find_own_identifiers(front_matter(pages)) == {WorkKey("arxiv", "1706.03762")}
 
 
+def test_front_matter_is_the_leading_run_not_every_page_so_numbered() -> None:
+    """bert.pdf's labels restart at 1 for its appendix, so page 1 occurs twice; the second
+    one holds the tail of its bibliography."""
+    pages = [(1, "Title arXiv:1706.03762"), (2, "body"), (1, "[1] arXiv:9999.99999")]
+    assert find_own_identifiers(front_matter(pages)) == {WorkKey("arxiv", "1706.03762")}
+
+
 def test_front_matter_never_reaches_page_two() -> None:
     """Measured over the corpus, every document that can self-identify does so from page 1, so
     nothing reaches further - a cover-sheet PDF not self-identifying is the accepted cost."""
