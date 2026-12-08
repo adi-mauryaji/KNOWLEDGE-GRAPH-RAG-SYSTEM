@@ -86,6 +86,21 @@ class GoldenQuestion(BaseModel):
     tags: list[str] = Field(default_factory=list)
     notes: str | None = None
 
+    @property
+    def expectation_documents(self) -> list[str | None]:
+        """Per expectation, the document it names: doc_id, else filename, else unknown.
+
+        connection@k needs to know how many documents an answer spans. doc_id comes first
+        because it is exact; filename is normalised so `Paper.PDF` and `paper.pdf` are one
+        document. An expectation naming neither is unknown, not its own document.
+        """
+        return [e.doc_id or (normalise(e.filename) if e.filename else None)
+                for e in self.relevant]
+
+    def spans_documents(self) -> int:
+        """How many distinct documents this question's expectations name."""
+        return len({d for d in self.expectation_documents if d is not None})
+
     def match_ranking(self, chunks: Sequence[RetrievedChunk]) -> list[frozenset[int]]:
         """Per rank, the expectations that chunk satisfies: the input to metrics.score_ranking."""
         return [frozenset(i for i, e in enumerate(self.relevant) if e.matches(chunk)) for chunk in chunks]

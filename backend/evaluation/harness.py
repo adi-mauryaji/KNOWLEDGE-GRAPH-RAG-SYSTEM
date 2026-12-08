@@ -6,12 +6,12 @@ Takes the ports, not the application, so the same code runs against the live sta
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from statistics import fmean
 
 from core.ports import GraphSearch, Reranker, VectorIndex
 from evaluation.golden_set import GoldenQuestion, GoldenSet
-from evaluation.metrics import CutoffScore, macro_average, score_ranking
+from evaluation.metrics import CutoffScore, connection_score, macro_average, score_ranking
 from evaluation.strategies import Knobs, Ranking, retrieve_all
 
 
@@ -22,6 +22,9 @@ class QuestionScore:
     elapsed_ms: float
     retrieved: int
     found: frozenset[int]  # expectations this strategy found within the largest cutoff
+    # cutoff -> 1.0 if the top k reached every document the answer spans, 0.0 if not,
+    # None when the question spans fewer than two documents (metric does not apply)
+    connection: dict[int, float | None] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -30,6 +33,10 @@ class StrategyScore:
     questions: list[QuestionScore]
     averages: dict[int, CutoffScore]  # cutoff -> macro average over the questions
     ms_per_question: float
+    # cutoff -> share of cross-document questions whose every document was reached;
+    # None when the golden set holds no cross-document question
+    connection_averages: dict[int, float | None] = field(default_factory=dict)
+    connection_questions: int = 0
 
 
 @dataclass(frozen=True)
@@ -55,6 +62,12 @@ class Evaluation:
         return missing
 
 
+def _connection_average(questions: list[QuestionScore], k: int) -> float | None:
+    """Averaged over the cross-document questions only; None when there are none."""
+    values = [value for q in questions if (value := q.connection.get(k)) is not None]
+    return fmean(values) if values else None
+
+
 Progress = Callable[[GoldenQuestion, list[Ranking]], None]
 
 
@@ -72,6 +85,8 @@ async def evaluate(golden: GoldenSet, vector_index: VectorIndex, graph_search: G
             scored.setdefault(ranking.strategy, []).append(QuestionScore(
                 question_id=question.id,
                 scores={k: score_ranking(matches, len(question.relevant), k) for k in knobs.cutoffs},
+                connection={k: connection_score(matches, question.expectation_documents, k)
+                            for k in knobs.cutoffs},
                 elapsed_ms=ranking.elapsed_ms,
                 retrieved=len(ranking.chunks),
                 found=frozenset(found),
@@ -86,6 +101,9 @@ async def evaluate(golden: GoldenSet, vector_index: VectorIndex, graph_search: G
             questions=questions,
             averages={k: macro_average([q.scores[k] for q in questions]) for k in knobs.cutoffs},
             ms_per_question=fmean(q.elapsed_ms for q in questions),
+            connection_averages={k: _connection_average(questions, k) for k in knobs.cutoffs},
+            connection_questions=sum(
+                1 for q in questions if q.connection.get(knobs.max_k) is not None),
         )
         for strategy, questions in scored.items()
                       ])

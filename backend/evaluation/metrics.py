@@ -41,6 +41,34 @@ def score_ranking(matches: Sequence[frozenset[int]], expected: int, k: int) -> C
     )
 
 
+def connection_score(matches: Sequence[frozenset[int]], groups: Sequence[str | None],
+                     k: int) -> float | None:
+    """Did the top k reach EVERY document the answer spans? 1.0 or 0.0, never half.
+
+    recall@k averages over passages, so a question whose two halves sit in two documents
+    scores 0.50 when only one half is found — which reads as half credit for a connection
+    that failed completely. A connection is not partially present: either the ranking holds
+    evidence from every document the answer needs, or the answer cannot be assembled at all.
+    Measured on golden set v2, q29 reported `recall@10 0.50` for exactly that reason.
+
+    `groups[i]` is the document expectation i names. None means the expectation names no
+    document, so it cannot be attributed; it is ignored rather than counted as a document of
+    its own, which would inflate how many documents the question appears to span.
+
+    Returns None when the question spans fewer than two known documents — it is not a
+    connection question and this metric does not apply to it.
+    """
+    if k < 1:
+        raise ValueError(f"cutoff k must be at least 1, got {k}")
+    needed = {g for g in groups if g is not None}
+    if len(needed) < 2:
+        return None
+    top = matches[:k]
+    found: set[int] = set().union(*top) if top else set()
+    reached = {groups[i] for i in found if i < len(groups) and groups[i] is not None}
+    return 1.0 if reached >= needed else 0.0
+
+
 def macro_average(scores: Sequence[CutoffScore]) -> CutoffScore:
     """Every question weighs the same, however many passages it expects."""
     if not scores:

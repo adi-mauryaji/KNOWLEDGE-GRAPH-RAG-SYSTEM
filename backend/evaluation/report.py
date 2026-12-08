@@ -22,14 +22,22 @@ def format_table(evaluation: Evaluation) -> str:
         + f" · reranker {evaluation.reranker}",
         "",
     ]
+    cross_document = max((s.connection_questions for s in evaluation.strategies), default=0)
     header = "strategy".ljust(_NAME_WIDTH) + "".join(f"recall@{k}".rjust(10) for k in knobs.cutoffs)
-    header += f"mrr@{max_k}".rjust(9) + f"hit@{max_k}".rjust(9) + f"p@{max_k}".rjust(9) + "ms/q".rjust(8)
+    header += f"mrr@{max_k}".rjust(9) + f"hit@{max_k}".rjust(9) + f"p@{max_k}".rjust(9)
+    if cross_document:
+        header += f"conn@{max_k}".rjust(10)
+    header += "ms/q".rjust(8)
     lines.append(header)
     for strategy in evaluation.strategies:
         row = strategy.strategy.ljust(_NAME_WIDTH)
         row += "".join(f"{strategy.averages[k].recall:10.2f}" for k in knobs.cutoffs)
         top = strategy.averages[max_k]
-        row += f"{top.mrr:9.2f}{top.hit:9.2f}{top.precision:9.2f}{strategy.ms_per_question:8.1f}"
+        row += f"{top.mrr:9.2f}{top.hit:9.2f}{top.precision:9.2f}"
+        if cross_document:
+            connection = strategy.connection_averages.get(max_k)
+            row += ("-" if connection is None else f"{connection:.2f}").rjust(10)
+        row += f"{strategy.ms_per_question:8.1f}"
         lines.append(row)
     lines += [
         "",
@@ -40,6 +48,11 @@ def format_table(evaluation: Evaluation) -> str:
         "only the dense row is cut by min_score; BM25 and the graph are not. A +rerank row equal to its"
         " fused row means the reranker changed nothing.",
     ]
+    if cross_document:
+        lines.append(
+            f"conn@{max_k}: of the {cross_document} questions whose answer spans more than one document,"
+            " the share where the top k reached EVERY one of them. Binary per question, never half:"
+            " half a connection is no connection, which is what recall@k hides.")
     return "\n".join(lines)
 
 
@@ -86,10 +99,14 @@ def as_json(evaluation: Evaluation, golden_path: str) -> dict:
                 "strategy": strategy.strategy,
                 "ms_per_question": round(strategy.ms_per_question, 1),
                 "averages": {str(k): asdict(score) for k, score in strategy.averages.items()},
+                "connection_averages": {str(k): value for k, value
+                                        in strategy.connection_averages.items()},
+                "cross_document_questions": strategy.connection_questions,
                 "questions": [
                     {"question_id": scored.question_id, "retrieved": scored.retrieved,
                      "found": sorted(scored.found), "elapsed_ms": round(scored.elapsed_ms, 1),
-                     "scores": {str(k): asdict(score) for k, score in scored.scores.items()}}
+                     "scores": {str(k): asdict(score) for k, score in scored.scores.items()},
+                     "connection": {str(k): value for k, value in scored.connection.items()}}
                     for scored in strategy.questions
                 ],
             }

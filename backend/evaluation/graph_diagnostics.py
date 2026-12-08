@@ -50,9 +50,10 @@ def fetch(tenant: str) -> dict:
         chunks = {r["id"]: r["doc"] for r in s.run(
             "CYPHER 25 MATCH (c:Chunk) WHERE c.tenantId = $t "
             "RETURN c.id AS id, c.documentId AS doc", t=tenant)}
-        skipped = s.run(
+        skipped_row = s.run(
             "CYPHER 25 MATCH (c:Chunk) WHERE c.tenantId = $t AND c.extractionSkipped "
-            "RETURN count(c) AS n", t=tenant).single()["n"]
+            "RETURN count(c) AS n", t=tenant).single()
+        skipped = int(skipped_row["n"]) if skipped_row else 0
         ents = {r["eid"]: {"name": r["name"], "type": r["type"], "chunks": r["chunks"]}
                 for r in s.run(
                     "CYPHER 25 MATCH (e:Entity) WHERE e.tenantId = $t "
