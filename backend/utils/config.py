@@ -162,15 +162,30 @@ class Settings(BaseSettings):
     # ms-graphrag.pdf was cut, and with plain relevance order and no cap the opposite happened.
     CITATION_CHUNKS_PER_DOCUMENT: int = 5
 
-    # Reranker (ADR-019). `passthrough` keeps fusion's order; `cross-encoder` re-scores each
-    # (query, passage) pair with a model that reads both together. Measured on this laptop
-    # (Ryzen 5 5500U, no GPU): ~24 ms a pair, so ~974 ms for a pool of 40 against ~38 ms for
-    # the whole dense search - a product constraint for Phase 3, recorded rather than gated.
-    # RERANKER_TOP_N None scores every candidate, which the measurement needs: a passage at
-    # rank 40 cannot be lifted by a reranker that only reads the first 20.
-    RERANKER: str = "passthrough"
+    # Reranker (ADR-019; human chose cross-encoder at top_n 20 on 2026-12-08). `passthrough`
+    # keeps fusion's order; `cross-encoder` re-scores each (query, passage) pair with a model
+    # that reads both together, which is why it ranks better and why it cannot be used for
+    # search - it runs on every candidate it is given.
+    #
+    # Measured, cross-document golden set, fused+cite(0.25) -> +rerank: recall@10 0.18 -> 0.29
+    # at top_n 20 (0.35 unbounded), hit@10 0.29 -> 0.43, conn@10 0.08 -> 0.15; old 30-question
+    # set: recall@1 0.55 -> 0.75, mrr 0.71 -> 0.83. conn@10 missed the 0.23 fixed before the
+    # run, and ADR-019 records why that gate was the wrong one rather than reading it as a
+    # failure of the model.
+    #
+    # top_n bounds the cost, which is linear in candidates. On this laptop (Ryzen 5 5500U, no
+    # GPU) real chunks cost ~60 ms a pair: 20 -> ~1.3 s a query, 40 -> ~2.6 s, unbounded (~127
+    # fused candidates) -> ~7 s, against ~5 ms for fusion alone. 20 is chosen because it is the
+    # setting that connected the most questions AND the cheapest of the useful ones; 40 scores
+    # exactly what unbounded does, so nothing above 40 is ever worth paying for. A bounded
+    # rerank only reorders - the tail it never reads keeps fusion's order below the scored ones.
+    #
+    # Cold start: the model is ~90 MB and loads on first use - ~45 s the first time, including
+    # the download, and ~3 s afterwards from the Hugging Face cache - so the first query after
+    # a restart pays for it. Warming it at startup is a Phase 3 item.
+    RERANKER: str = "cross-encoder"
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-    RERANKER_TOP_N: int | None = None
+    RERANKER_TOP_N: int | None = 20
     RERANKER_BATCH_SIZE: int = 16
 
 

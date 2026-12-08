@@ -2,12 +2,16 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
 import bootstrap
 from db.document_repository import PostgresDocumentRepository
 from jobs.procrastinate_queue import INGEST_TASK, ProcrastinateJobQueue, create_queue_app
 from embeddings import embedder_factory
 from api.routes.documents import get_ingestion_service
 from api.routes.chat import get_chat_service
+from retrieval.cross_encoder_reranker import CrossEncoderReranker
+from retrieval.reranker import PassThroughReranker
 from utils.config import Settings
 
 
@@ -93,6 +97,36 @@ def test_build_services_wires_one_set_of_adapters():
     off = settings.model_copy(update={"CITATION_EXPANSION": False})
     with patch.object(bootstrap, "get_qdrant_client"), patch.object(bootstrap, "get_embedder"):
         assert bootstrap.build_retrieval_stack(off).retriever.citation_retriever is None
+
+
+def _settings(**overrides) -> Settings:
+    """pydantic-settings takes `_env_file` at runtime but does not declare it, so the call is
+    typed as an error; it is contained here instead of repeated per test."""
+    return Settings(_env_file=None, COLLECTION_NAME="col", UPLOAD_DIR="up", **overrides)  # type: ignore[call-arg]
+
+
+def test_the_reranker_is_chosen_by_configuration_and_unknown_names_fail_loudly():
+    """The default is the cross-encoder since the human chose it (ADR-019), so a typo in
+    RERANKER must not quietly fall back to passthrough - that would read as "the reranker
+    did nothing" in an eval table, which is the one reading that must never be wrong."""
+    settings = _settings()
+    reranker = bootstrap.build_reranker(settings)
+    assert isinstance(reranker, CrossEncoderReranker)
+    assert reranker.top_n == 20
+
+    passthrough = settings.model_copy(update={"RERANKER": "passthrough"})
+    assert isinstance(bootstrap.build_reranker(passthrough), PassThroughReranker)
+
+    with pytest.raises(ValueError, match="unknown RERANKER"):
+        bootstrap.build_reranker(settings.model_copy(update={"RERANKER": "crossencoder"}))
+
+
+def test_building_the_stack_does_not_load_the_reranker_model():
+    """Cold start is ~45 s and must happen on the first query, not at import or wiring."""
+    with patch.object(bootstrap, "get_qdrant_client"), patch.object(bootstrap, "get_embedder"):
+        reranker = bootstrap.build_retrieval_stack(_settings()).reranker
+    assert isinstance(reranker, CrossEncoderReranker)
+    assert reranker._model is None
 
 
 def test_each_queue_app_registers_its_own_tasks():

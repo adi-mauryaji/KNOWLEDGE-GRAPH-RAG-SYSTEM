@@ -11,16 +11,19 @@ the entity graph holds chunks for 3 of 44 documents.
 Dense and BM25 score a query and a passage separately and compare the two vectors; a
 cross-encoder reads the pair together, which is why it ranks better and why it cannot be used
 for search - it has to run on every candidate. Measured here on a Ryzen 5 5500U with no GPU,
-`ms-marco-MiniLM-L-6-v2` scores **40 pairs in ~974 ms, about 24 ms a pair**, against ~38 ms
-for the whole dense search. So it is ~20x the query cost of everything before it, and that is
-a product constraint to carry into Phase 3 (a smaller `top_n`, batching), not a reason to skip
-the quality question.
+`ms-marco-MiniLM-L-6-v2` costs **~60 ms a real chunk**, so ~1.3 s for the configured `top_n`
+of 20 against ~5 ms for fusion alone. That is a product constraint to carry into Phase 3
+(batching, or warming the model at startup), not a reason to skip the quality question. A
+synthetic probe on short passages read 24 ms a pair, which under-predicted it by 2.5x - real
+chunks tokenize longer, and that is why the figure above is the measured one.
 
 No new dependency: `sentence-transformers` is already installed for the BGE embedder, and
 `CrossEncoder` ships with it. The model is downloaded once to the Hugging Face cache; nothing
 is fetched at import, so a test that does not ask for a model never touches the network.
 """
 from __future__ import annotations
+
+import math
 
 from models.document import RetrievedChunk
 from utils.logger import get_logger
@@ -39,11 +42,12 @@ class CrossEncoderReranker:
     """
 
     def __init__(self, model_name: str = DEFAULT_MODEL, top_n: int | None = None,
-                 batch_size: int = 16, max_length: int = 512, model=None):
+                 batch_size: int = 16, max_length: int = 512, sigmoid: bool = True, model=None):
         self.model_name = model_name
         self.top_n = top_n
         self.batch_size = batch_size
         self.max_length = max_length
+        self.sigmoid = sigmoid
         self._model = model          # injected in tests; otherwise loaded on first use
 
     @property
@@ -65,7 +69,7 @@ class CrossEncoderReranker:
         scores = self.model.predict([(query, chunk.text) for chunk in scored],
                                     batch_size=self.batch_size, show_progress_bar=False)
         for chunk, score in zip(scored, scores):
-            chunk.final_score = float(score)
+            chunk.final_score = self._squash(float(score))
         ranked = sorted(scored, key=lambda c: c.final_score, reverse=True)
 
         # The tail was never read by the model, so it cannot be compared with the scored ones.
@@ -74,3 +78,14 @@ class CrossEncoderReranker:
         for chunk in tail:
             chunk.final_score = chunk.score
         return ranked + tail
+
+    def _squash(self, score: float) -> float:
+        """A cross-encoder emits an unbounded logit, and `final_score` is shown to the reader
+        as "Relevance" by the citation display. Unsquashed, a perfectly good passage reads as
+        `Relevance: -1.28`, which looks like a bug. Sigmoid is **monotonic**, so every ranking,
+        every metric and every test result is bit-for-bit unchanged by it; all it does is make
+        the number legible, in the way this model family's single logit is conventionally read.
+        """
+        if not self.sigmoid:
+            return score
+        return 1.0 / (1.0 + math.exp(-score)) if -60 < score < 60 else float(score > 0)
