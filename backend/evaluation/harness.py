@@ -13,6 +13,7 @@ from core.ports import GraphSearch, Reranker, VectorIndex
 from evaluation.golden_set import GoldenQuestion, GoldenSet, normalise
 from evaluation.metrics import CutoffScore, connection_score, macro_average, score_ranking
 from evaluation.strategies import Knobs, Ranking, retrieve_all
+from retrieval.citation_retriever import CitationRetriever
 
 
 @dataclass(frozen=True)
@@ -79,10 +80,12 @@ Progress = Callable[[GoldenQuestion, list[Ranking]], None]
 
 async def evaluate(golden: GoldenSet, vector_index: VectorIndex, graph_search: GraphSearch,
                    reranker: Reranker, tenant_id: str, knobs: Knobs,
-                   progress: Progress | None = None) -> Evaluation:
+                   progress: Progress | None = None,
+                   citations: CitationRetriever | None = None) -> Evaluation:
     scored: dict[str, list[QuestionScore]] = {}
     for question in golden.questions:
-        rankings = await retrieve_all(vector_index, graph_search, reranker, question, tenant_id, knobs)
+        rankings = await retrieve_all(vector_index, graph_search, reranker, question, tenant_id,
+                                      knobs, citations)
         for ranking in rankings:
             matches = question.match_ranking(ranking.chunks)
             found: set[int] = set()

@@ -14,6 +14,7 @@ from graph.neo4j_graph_store import Neo4jGraphStore
 from ingestion.chunker import Chunker, ChunkingStrategy
 from ingestion.pdf_loader import PDFLoader
 from llm.llm_factory import get_llm
+from retrieval.citation_retriever import CitationRetriever
 from retrieval.hybrid_retriever import HybridRetriever
 from retrieval.reranker import PassThroughReranker
 from storage.local_blob_store import LocalBlobStore
@@ -32,6 +33,7 @@ class RetrievalStack:
     graph_store: Neo4jGraphStore
     reranker: PassThroughReranker
     retriever: HybridRetriever
+    citations: CitationRetriever | None = None
 
 
 @dataclass(frozen=True)
@@ -48,11 +50,18 @@ def build_retrieval_stack(settings: Settings) -> RetrievalStack:
     vector_index = VectorRetriever(get_qdrant_client(), get_embedder(), settings.COLLECTION_NAME)
     graph_store = Neo4jGraphStore()
     reranker = PassThroughReranker()
+    citations = CitationRetriever(
+        vector_index, graph_store,
+        seed_documents=settings.CITATION_SEED_DOCUMENTS,
+        expand_documents=settings.CITATION_EXPAND_DOCUMENTS,
+        min_score=settings.CITATION_MIN_SCORE,
+        chunks_per_document=settings.CITATION_CHUNKS_PER_DOCUMENT,
+    ) if settings.CITATION_EXPANSION else None
     retriever = HybridRetriever(vector_index, graph_store, reranker,
                                 min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K,
-                                weights=settings.rrf_weights)
+                                weights=settings.rrf_weights, citation_retriever=citations)
     return RetrievalStack(vector_index=vector_index, graph_store=graph_store,
-                          reranker=reranker, retriever=retriever)
+                          reranker=reranker, retriever=retriever, citations=citations)
 
 
 def build_services(settings: Settings) -> Services:

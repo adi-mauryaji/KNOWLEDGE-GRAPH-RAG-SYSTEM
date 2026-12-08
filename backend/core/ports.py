@@ -135,5 +135,22 @@ class GraphSearch(Protocol):
         ...
 
 
+class CitationSearch(Protocol):
+    """The citation graph, which is a different structure from the entity graph in the same
+    store. Kept as its own port because ADR-016 gates the entity graph and this is not it: no
+    entity relationship can join two documents (D4) and a citation always does."""
+
+    def related_documents(self, doc_ids: list[str], tenant_id: str,
+                          limit: int = 20) -> list[tuple[str, float, list[str]]]:
+        """(doc_id, weight, how) for documents these are connected to, best first.
+
+        `how` names the connections found: `cites`, `cited_by`, `co_cited`. Both directions
+        are returned because the seed may be either end - the retriever does not know whether
+        dense search found the citing paper or the cited one. The seeds themselves are never
+        returned. Weight orders the list and nothing more; fusion reads rank, not score.
+        """
+        ...
+
+
 class Reranker(Protocol):
     def rerank(self, chunks: list[RetrievedChunk], query: str) -> list[RetrievedChunk]: ...

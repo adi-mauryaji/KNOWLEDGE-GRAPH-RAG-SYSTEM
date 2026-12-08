@@ -76,10 +76,23 @@ def test_build_services_wires_one_set_of_adapters():
     assert services.graph_store is services.ingestion.graph_writer is services.chat.retriever.graph_search
     assert (services.chat.retriever.min_score, services.chat.retriever.rrf_k) == (
         settings.MIN_RELEVANCE_SCORE, settings.RRF_K)
-    # weights are real now (issue 9); the graph list is down-weighted by default (ADR-013)
-    assert services.chat.retriever.weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.1}
-    weighted = settings.model_copy(update={"RRF_WEIGHT_GRAPH": 0.3})
-    assert weighted.rrf_weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.3}
+    # weights are real now (issue 9); both derived lists are down-weighted by measurement -
+    # the graph by ADR-013, the citation list because at 1.0 it cost recall@1 and MRR for the
+    # same one connection it buys at 0.25
+    assert services.chat.retriever.weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.1,
+                                               "citation": 0.25}
+    weighted = settings.model_copy(update={"RRF_WEIGHT_GRAPH": 0.3, "RRF_WEIGHT_CITATION": 0.5})
+    assert weighted.rrf_weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.3, "citation": 0.5}
+    # the citation expansion shares the one vector index and the one graph store
+    citations = services.chat.retriever.citation_retriever
+    assert citations is not None
+    assert citations.vector_index is vector_index and citations.citations is services.graph_store
+    assert (citations.seed_documents, citations.expand_documents) == (
+        settings.CITATION_SEED_DOCUMENTS, settings.CITATION_EXPAND_DOCUMENTS)
+
+    off = settings.model_copy(update={"CITATION_EXPANSION": False})
+    with patch.object(bootstrap, "get_qdrant_client"), patch.object(bootstrap, "get_embedder"):
+        assert bootstrap.build_retrieval_stack(off).retriever.citation_retriever is None
 
 
 def test_each_queue_app_registers_its_own_tasks():

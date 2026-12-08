@@ -185,6 +185,56 @@ class Neo4jGraphStore:
         with get_neo4j_session() as session:
             session.execute_write(delete)
 
+    # Co-citation weight is 1/(documents citing the shared work), so a work almost nobody
+    # cites counts for more than one everybody cites. Measured on the 41-document corpus:
+    # 583 of 743 cited works are cited by exactly one document, and the works shared by four
+    # or more are overwhelmingly datasets and optimizers - Adam, TriviaQA, ARC, RACE, GELU,
+    # SQuAD. Sharing Adam is the citation-side twin of the "Digital Twin" hub in D5: shared
+    # methodology, not shared subject.
+    #
+    # A direct citation scores 2.0, so it outranks co-citation on up to four works shared with
+    # two documents each - and NOT more than that, deliberately. An earlier version of this
+    # comment claimed a direct citation always wins and a test disproved it: five rare shared
+    # works total 2.5. Letting that win is the right behaviour here, because the strongest
+    # paper pair in the measured corpus is exactly that shape - llama.pdf and chinchilla.pdf
+    # share five works and the direct edge between them is one the extractor cannot see (it is
+    # written as a title, not an arXiv id), so x08 is reachable by co-citation alone.
+    _RELATED_DOCUMENTS = """
+    CYPHER 25
+    MATCH (a:Document {tenantId: $tenant}) WHERE a.id IN $ids
+    CALL (a) {
+      MATCH (a)-[:CITES]->(:Work)-[:IS_DOCUMENT]->(b:Document {tenantId: $tenant})
+      RETURN b AS b, 2.0 AS w, 'cites' AS how
+      UNION ALL
+      MATCH (b:Document {tenantId: $tenant})-[:CITES]->(:Work)-[:IS_DOCUMENT]->(a)
+      RETURN b AS b, 2.0 AS w, 'cited_by' AS how
+      UNION ALL
+      MATCH (a)-[:CITES]->(w:Work)<-[:CITES]-(b:Document {tenantId: $tenant})
+      WHERE NOT EXISTS { (w)-[:IS_DOCUMENT]->(:Document) }
+      CALL (w) { MATCH (:Document)-[:CITES]->(w) RETURN count(*) AS citers }
+      RETURN b AS b, 1.0 / citers AS w, 'co_cited' AS how
+    }
+    WITH b, sum(w) AS weight, collect(DISTINCT how) AS hows
+    WHERE NOT b.id IN $ids
+    RETURN b.id AS doc_id, weight, hows ORDER BY weight DESC, doc_id LIMIT $limit
+    """
+
+    def related_documents(self, doc_ids: list[str], tenant_id: str,
+                          limit: int = 20) -> list[tuple[str, float, list[str]]]:
+        """Documents connected to these by citation, best first (port: CitationSearch).
+
+        This is the hop no entity edge can make. D4 measured 0 of 692 entity relationships
+        joining two documents, because a relationship is extracted inside one chunk and both
+        its endpoints therefore share a document by construction. A citation is the opposite:
+        it is only interesting when it leaves the document.
+        """
+        if not doc_ids:
+            return []
+        with get_neo4j_session() as session:
+            return [(r["doc_id"], float(r["weight"]), list(r["hows"]))
+                    for r in session.run(self._RELATED_DOCUMENTS, tenant=tenant_id,
+                                         ids=list(doc_ids), limit=limit)]
+
     def search(self, query: str, top_k: int, doc_ids: list[str] | None,
                tenant_id: str) -> list[tuple[str, float]]:
         """Entities whose names match the question (full-text, any case) → chunks that mention them

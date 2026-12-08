@@ -55,6 +55,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help=f"RRF weight(s) on the graph list, a fused row each; 0 leaves it out "
                              f"(default {settings.RRF_WEIGHT_GRAPH:g})")
     parser.add_argument("--no-graph", action="store_true", help="skip the graph retriever")
+    parser.add_argument("--no-citations", action="store_true",
+                        help="skip the citation expansion and its fused rows")
+    parser.add_argument("--citation-weight", type=_floats, default=(settings.RRF_WEIGHT_CITATION,),
+                        help="RRF weight on the citation list; a fused row per value "
+                             f"(default {settings.RRF_WEIGHT_CITATION})")
     parser.add_argument("--no-rerank", action="store_true", help="skip the configured reranker's row")
     parser.add_argument("--tenant", help="tenant to query (default: the golden set's, else DEFAULT_TENANT_ID)")
     parser.add_argument("--per-question", action="store_true", help="also print every question's scores")
@@ -198,6 +203,7 @@ async def main(argv: list[str] | None = None) -> int:
 
     knobs = Knobs(cutoffs=args.cutoffs, min_score=args.min_score, rrf_ks=args.rrf_k,
                   graph_weights=args.graph_weight, use_graph=not args.no_graph,
+                  citation_weights=args.citation_weight, use_citations=not args.no_citations,
                   rerank=not args.no_rerank)
     stack = build_retrieval_stack(settings)
     if knobs.use_graph:
@@ -207,7 +213,8 @@ async def main(argv: list[str] | None = None) -> int:
 
     evaluation = await evaluate(golden, stack.vector_index, stack.graph_store, stack.reranker,
                                 tenant_id=tenant_id, knobs=knobs,
-                                progress=None if args.quiet else _progress(len(golden.questions), knobs))  # type: ignore[arg-type]
+                                progress=None if args.quiet else _progress(len(golden.questions), knobs),  # type: ignore[arg-type]
+                                citations=None if args.no_citations else stack.citations)
 
     print(f"\n{format_table(evaluation)}\n\n{format_misses(evaluation)}")
     reach = format_document_reach(evaluation)

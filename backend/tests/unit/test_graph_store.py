@@ -185,3 +185,86 @@ def test_deleting_a_document_leaves_no_citation_residue(store):
         assert _works(tenant) == ["arxiv:1000.00007"], "a's exclusive work is gone, b's stays"
     finally:
         store.delete_document_graph(b)
+
+
+@pytest.mark.integration
+def test_related_documents_hops_both_ways_and_never_back_to_the_seed(store):
+    """The retriever does not know which end of a citation dense search found, so the hop has
+    to work from either. Seeds are excluded, or the expansion would return what it started on."""
+    tenant = f"t-{uuid.uuid4()}"
+    a, b = (str(uuid7()) for _ in range(2))
+    try:
+        store.record_citations(a, tenant, ["arxiv:1000.00001"], ["arxiv:1000.00002"])
+        store.record_citations(b, tenant, ["arxiv:1000.00002"], [])
+
+        forward = store.related_documents([a], tenant)
+        assert [(doc, how) for doc, _, how in forward] == [(b, ["cites"])]
+
+        backward = store.related_documents([b], tenant)
+        assert [(doc, how) for doc, _, how in backward] == [(a, ["cited_by"])]
+
+        # both seeds together: each is the other's only relation, so nothing is left to return
+        assert store.related_documents([a, b], tenant) == []
+        assert store.related_documents([], tenant) == []
+    finally:
+        for doc in (a, b):
+            store.delete_document_graph(doc)
+
+
+@pytest.mark.integration
+def test_co_citation_weight_falls_as_more_documents_cite_the_shared_work(store):
+    """Sharing a work almost nobody cites says more than sharing Adam. Measured on the corpus,
+    583 of 743 cited works have a single citing document and the works shared by four or more
+    are datasets and optimizers, so the weight is 1/citers."""
+    tenant = f"t-{uuid.uuid4()}"
+    a, b, c, d = (str(uuid7()) for _ in range(4))
+    rare, common = "arxiv:2000.00001", "arxiv:2000.00002"
+    try:
+        store.record_citations(a, tenant, ["arxiv:1000.00001"], [rare, common])
+        store.record_citations(b, tenant, ["arxiv:1000.00002"], [rare])
+        store.record_citations(c, tenant, ["arxiv:1000.00003"], [common])
+        store.record_citations(d, tenant, ["arxiv:1000.00004"], [common])
+
+        related = {doc: (weight, how) for doc, weight, how in store.related_documents([a], tenant)}
+        assert set(related) == {b, c, d}
+        # `rare` has 2 citing documents, `common` has 3
+        assert related[b][0] == pytest.approx(1 / 2)
+        assert related[c][0] == pytest.approx(1 / 3) == related[d][0]
+        assert related[b][0] > related[c][0], "the rarer shared work must weigh more"
+        assert all(how == ["co_cited"] for _, how in related.values())
+    finally:
+        for doc in (a, b, c, d):
+            store.delete_document_graph(doc)
+
+
+@pytest.mark.integration
+def test_a_direct_citation_outranks_a_few_shared_works_but_not_many(store):
+    """Where the two kinds of evidence cross over. A direct citation is 2.0 and a work shared
+    with one other document is 1/2, so four shared works tie and five win. That is intended:
+    llama.pdf and chinchilla.pdf share five works and their direct edge is written as a title
+    the extractor cannot read, so co-citation is the only way x08's pair is reachable."""
+    tenant = f"t-{uuid.uuid4()}"
+    seed, cited, shared = (str(uuid7()) for _ in range(3))
+    try:
+        def works(n):
+            return [f"arxiv:2000.0000{i}" for i in range(1, n + 1)]
+
+        # three shared works: the direct citation still wins
+        store.record_citations(seed, tenant, ["arxiv:1000.00001"], ["arxiv:1000.00002"] + works(3))
+        store.record_citations(cited, tenant, ["arxiv:1000.00002"], [])
+        store.record_citations(shared, tenant, ["arxiv:1000.00003"], works(3))
+
+        related = store.related_documents([seed], tenant)
+        assert [doc for doc, _, _ in related] == [cited, shared]
+        assert related[0][1] == pytest.approx(2.0) and related[1][1] == pytest.approx(3 / 2)
+        assert related[0][2] == ["cites"] and related[1][2] == ["co_cited"]
+
+        # five, and co-citation overtakes it - the crossover, pinned rather than assumed
+        store.record_citations(seed, tenant, ["arxiv:1000.00001"], ["arxiv:1000.00002"] + works(5))
+        store.record_citations(shared, tenant, ["arxiv:1000.00003"], works(5))
+        overtaken = store.related_documents([seed], tenant)
+        assert [doc for doc, _, _ in overtaken] == [shared, cited]
+        assert overtaken[0][1] == pytest.approx(5 / 2)
+    finally:
+        for doc in (seed, cited, shared):
+            store.delete_document_graph(doc)

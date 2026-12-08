@@ -134,6 +134,33 @@ class Settings(BaseSettings):
     RRF_WEIGHT_VECTOR: float = 1.0
     RRF_WEIGHT_KEYWORD: float = 1.0
     RRF_WEIGHT_GRAPH: float = 0.1
+    # The citation list (ADR-017): chunks from documents the dense hits' documents cite, are
+    # cited by, or co-cite. It starts at 1.0 rather than the graph list's 0.1 because it is
+    # ground truth, not inference - an arXiv id in a reference list either is there or is not -
+    # and because it exists precisely to surface passages the other lists never reach. Measure
+    # Measured on the 13 cross-document questions (`--citation-weight 1,0.5,0.25,0.1`): every
+    # weight buys the same one connection (conn@10 0.08 against fusion's 0.00) and the same
+    # recall@10 0.18 against 0.14, but 1.0 costs the most at the top - recall@1 0.00 / mrr 0.07
+    # against fusion's 0.07 / 0.17, where 0.1-0.25 hold 0.04 / 0.12-0.13. So NOT 1.0, and 0.25
+    # provisionally; the final value is the human's, as RRF_WEIGHT_GRAPH was (ADR-013). n=13,
+    # where one question is worth 0.08, so this is directional.
+    RRF_WEIGHT_CITATION: float = 0.25
+    CITATION_EXPANSION: bool = True
+    # How many of the dense list's documents to hop from, and how many to hop to. Small on
+    # purpose: the expansion runs a second dense pass scoped to the documents it reaches, so a
+    # wide hop would dilute that pass back towards an unscoped search.
+    CITATION_SEED_DOCUMENTS: int = 3
+    CITATION_EXPAND_DOCUMENTS: int = 5
+    # No floor on the expansion's own dense pass: these are the passages that did NOT clear
+    # MIN_RELEVANCE_SCORE globally, which is the whole reason this retriever exists.
+    CITATION_MIN_SCORE: float = 0.0
+    # Chunks kept per reached document, round-robin, so every document the hop reached sits
+    # inside the first few ranks. Measured on the 13 cross-document questions at citation
+    # weight 0.25: 2 scored recall@10 0.14 / conn@10 0.00, and 5 scored 0.18 / 0.08 - the same
+    # as 10, 20 and unlimited, so 5 is the knee. Coverage and depth are both needed and pull
+    # against each other: with 2, hipporag2.pdf surfaced but the passage x12 needed from
+    # ms-graphrag.pdf was cut, and with plain relevance order and no cap the opposite happened.
+    CITATION_CHUNKS_PER_DOCUMENT: int = 5
 
 
     # Upload
@@ -153,7 +180,7 @@ class Settings(BaseSettings):
     def rrf_weights(self) -> dict[str, float]:
         """The weight per fused list, keyed by the retriever names HybridRetriever fuses under."""
         return {"vector": self.RRF_WEIGHT_VECTOR, "keyword": self.RRF_WEIGHT_KEYWORD,
-                "graph": self.RRF_WEIGHT_GRAPH}
+                "graph": self.RRF_WEIGHT_GRAPH, "citation": self.RRF_WEIGHT_CITATION}
 
     @property
     def database_url(self) -> URL:
