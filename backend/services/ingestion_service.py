@@ -9,6 +9,7 @@ from fastapi import UploadFile
 from core.ports import (INGESTION_STAGES, BlobStore, DocumentRepository, Extractor, GraphWriter, JobQueue,
                         Parser, VectorIndex)
 from ingestion.citations import scan_document
+from ingestion.pdf_loader import page_number
 from ingestion.reference_filter import looks_like_reference_list
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
@@ -177,7 +178,8 @@ class IngestionService:
         return [
             Chunk(
                 doc_id=doc_id, text=node.text,
-                page_number=int(node.metadata.get("page_label", 0) or 0),
+                page_number=page_number(node.metadata.get("page_label"),
+                                        node.metadata.get("page_index", 0)),
                 chunk_index=node.metadata.get("chunk_index", i),
                 chunk_total=len(nodes), filename=filename,
             )
