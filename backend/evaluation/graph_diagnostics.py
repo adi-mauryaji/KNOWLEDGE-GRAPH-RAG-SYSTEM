@@ -67,6 +67,32 @@ def fetch(tenant: str) -> dict:
             "count(DISTINCT CASE WHEN c.extractionSkipped THEN c END) AS skipped, "
             "count(DISTINCT CASE WHEN e IS NOT NULL THEN c END) AS covered "
             "ORDER BY chunks DESC", t=tenant)]
+        doc_nodes = (s.run(
+            "CYPHER 25 MATCH (d:Document {tenantId: $t}) RETURN count(d) AS n",
+            t=tenant).single() or {"n": 0})["n"]
+        citations = dict(s.run("""
+            CYPHER 25
+            MATCH (w:Work {tenantId: $t})
+            OPTIONAL MATCH (:Document)-[c:CITES]->(w)
+            RETURN count(DISTINCT w) AS works, count(c) AS cites
+        """, t=tenant).single() or {"works": 0, "cites": 0})
+        citations["doc_to_doc"] = (s.run("""
+            CYPHER 25
+            MATCH (a:Document {tenantId: $t})-[:CITES]->(:Work)-[:IS_DOCUMENT]->(b:Document)
+            WHERE a <> b RETURN count(*) AS n
+        """, t=tenant).single() or {"n": 0})["n"]
+        citations["cocitation_pairs"] = (s.run("""
+            CYPHER 25
+            MATCH (a:Document {tenantId: $t})-[:CITES]->(w:Work)<-[:CITES]-(b:Document)
+            WHERE a.id < b.id AND NOT EXISTS { (w)-[:IS_DOCUMENT]->(:Document) }
+            RETURN count(DISTINCT [a.id, b.id]) AS n
+        """, t=tenant).single() or {"n": 0})["n"]
+        citations["unidentified_documents"] = (s.run("""
+            CYPHER 25
+            MATCH (d:Document {tenantId: $t})
+            WHERE coalesce(d.workKeys, []) = []
+            RETURN count(d) AS n
+        """, t=tenant).single() or {"n": 0})["n"]
         edges = [(r["a"], r["b"], r["type"], r["cids"] or []) for r in s.run(
             "CYPHER 25 MATCH (a:Entity)-[r]->(b:Entity) "
             "WHERE a.tenantId = $t AND b.tenantId = $t "
@@ -83,7 +109,8 @@ def fetch(tenant: str) -> dict:
         stored_error = str(exc)[:120]
     return {"chunks": chunks, "skipped": skipped, "entities": ents,
             "edges": edges, "per_doc": per_doc, "stored": stored,
-            "stored_error": stored_error}
+            "stored_error": stored_error, "citations": citations,
+            "document_nodes": doc_nodes}
 
 
 def main() -> int:
@@ -99,8 +126,10 @@ def main() -> int:
         return 1
 
     docs_of = {eid: {chunks[c] for c in e["chunks"] if c in chunks} for eid, e in ents.items()}
-    n_docs = len({d for d in chunks.values() if d})
-    R: dict = {"tenant": args.tenant, "documents": n_docs, "chunks": len(chunks),
+    n_docs = g["document_nodes"]
+    docs_with_chunks = len({d for d in chunks.values() if d})
+    R: dict = {"tenant": args.tenant, "documents": n_docs,
+               "documents_with_chunks": docs_with_chunks, "chunks": len(chunks),
                "chunks_skipped_as_references": g["skipped"],
                "entities": len(ents), "entity_entity_edges": len(edges)}
 
@@ -115,8 +144,15 @@ def main() -> int:
     R["coverage_gaps"] = gaps
     R["chunks_stored_total"] = sum(g["stored"].values()) or None
     R["qdrant_unreachable"] = g["stored_error"]
-    print(f"corpus: {n_docs} documents · {len(chunks)} chunks "
-          f"({g['skipped']} skipped as references) · {len(ents)} entities · {len(edges)} edges\n")
+    print(f"corpus: {n_docs} :Document nodes ({docs_with_chunks} with chunks in the graph) · "
+          f"{len(chunks)} chunks ({g['skipped']} skipped as references) · "
+          f"{len(ents)} entities · {len(edges)} edges")
+    if n_docs > docs_with_chunks:
+        print(f"  NOTE: {n_docs - docs_with_chunks} documents have no :Chunk node. :Chunk and "
+              "HAS_CHUNK are written by entity extraction, so a document ingested with "
+              "SKIP_EXTRACTION reaches the graph as a :Document with citations and nothing else.\n")
+    else:
+        print()
 
     if g["stored_error"]:
         print(f"  WARNING: Qdrant unreachable ({g['stored_error']}), so graph completeness "
@@ -242,6 +278,16 @@ def main() -> int:
         for a, c in list(sorted(bridges, key=lambda p: ents[p[0]]["name"]))[:5]:
             print(f"      {ents[a]['name'][:34]:34} <-> {ents[c]['name'][:34]}")
 
+    # D8 - citation structure (ADR-017): the edge type that CAN cross a document
+    cit = g["citations"]
+    R["D8_citations"] = dict(cit)
+    print(f"\nD8  citations: {cit['works']} :Work nodes · {cit['cites']} CITES edges")
+    print(f"    document -> document (cited work is ingested): {cit['doc_to_doc']}")
+    print(f"    co-citation pairs (two documents, one ABSENT shared work): "
+          f"{cit['cocitation_pairs']}")
+    print(f"    documents carrying no identifier of their own (can cite, cannot be cited): "
+          f"{cit['unidentified_documents']} of {n_docs}")
+
     # --- mechanical verdicts ----------------------------------------------------------
     v = []
     eff_shared = shared + merged_shared
@@ -303,6 +349,19 @@ def main() -> int:
         v.append(("D7", f"{len(bridges)} cross-document bridges exist",
                   "the connections the project promises are present in the graph; "
                   "whether retrieval surfaces them is a separate question."))
+
+    cross_doc_total = cit["doc_to_doc"] + cit["cocitation_pairs"]
+    if cross_doc_total == 0 and endpoint_cross == 0:
+        v.append(("D8", "THE GRAPH HOLDS NO CROSS-DOCUMENT EDGE OF ANY KIND",
+                  "no entity edge can cross a document (D4) and no citation edge does either. "
+                  "Nothing in the graph connects two documents; the project's purpose has no "
+                  "material here."))
+    elif cross_doc_total:
+        v.append(("D8", f"{cross_doc_total} cross-document citation connections exist",
+                  f"{cit['doc_to_doc']} document-to-document citations and "
+                  f"{cit['cocitation_pairs']} co-citation pairs, against {endpoint_cross} "
+                  "entity edges that cross a document. Citations carry what entities cannot; "
+                  "whether retrieval uses them is a separate question."))
 
     R["verdicts"] = [{"measurement": a, "verdict": b, "detail": c} for a, b, c in v]
     print("\n" + "=" * 78 + "\nVERDICTS (thresholds fixed before the run)\n" + "=" * 78)
