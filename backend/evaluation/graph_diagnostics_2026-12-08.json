@@ -1,0 +1,418 @@
+{
+  "tenant": "default",
+  "documents": 3,
+  "chunks": 293,
+  "chunks_skipped_as_references": 128,
+  "entities": 822,
+  "entity_entity_edges": 692,
+  "coverage_gaps": [
+    {
+      "doc": "01a24643-2d41-7ec8-a70b-5fe40f76506c",
+      "chunks_in_graph": 93,
+      "chunks_stored": 94,
+      "skipped": 19,
+      "covered": 74,
+      "missing": 1
+    },
+    {
+      "doc": "01a24648-0102-7376-863d-4bfeb5e68cfc",
+      "chunks_in_graph": 12,
+      "chunks_stored": 25,
+      "skipped": 0,
+      "covered": 12,
+      "missing": 13
+    }
+  ],
+  "chunks_stored_total": 307,
+  "qdrant_unreachable": null,
+  "D1_document_spread": {
+    "1": 782,
+    "2": 38,
+    "3": 2
+  },
+  "D1_entities_in_2plus_documents": 40,
+  "D3_duplicate_entities_mergeable": 17,
+  "D3_new_shared_entities_after_merge": 3,
+  "D3_shared_after_merge": 43,
+  "D2_top_shared_entities": [
+    {
+      "name": "Digital Twin",
+      "type": "Technology",
+      "documents": 3,
+      "chunks": 96
+    },
+    {
+      "name": "data mining",
+      "type": "Concept",
+      "documents": 3,
+      "chunks": 6
+    },
+    {
+      "name": "IoT",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 42
+    },
+    {
+      "name": "Industry 4.0",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 22
+    },
+    {
+      "name": "AI",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 21
+    },
+    {
+      "name": "Data Analytics",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 19
+    },
+    {
+      "name": "Digital Twins",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 18
+    },
+    {
+      "name": "Machine Learning",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 16
+    },
+    {
+      "name": "Artificial Intelligence",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 13
+    },
+    {
+      "name": "Deep Learning",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 9
+    },
+    {
+      "name": "Internet of Things",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 8
+    },
+    {
+      "name": "Big Data",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 8
+    },
+    {
+      "name": "Blockchain",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 7
+    },
+    {
+      "name": "supervised learning",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 6
+    },
+    {
+      "name": "simulation",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 6
+    },
+    {
+      "name": "smart city",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 5
+    },
+    {
+      "name": "Virtual Reality",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 5
+    },
+    {
+      "name": "NASA",
+      "type": "Organization",
+      "documents": 2,
+      "chunks": 5
+    },
+    {
+      "name": "Industrial IoT",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 5
+    },
+    {
+      "name": "unsupervised learning",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 4
+    },
+    {
+      "name": "cyber-physical system",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 4
+    },
+    {
+      "name": "augmented reality",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 4
+    },
+    {
+      "name": "U.S. Air Force",
+      "type": "Organization",
+      "documents": 2,
+      "chunks": 4
+    },
+    {
+      "name": "Hughes",
+      "type": "Person",
+      "documents": 2,
+      "chunks": 4
+    },
+    {
+      "name": "5G",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 4
+    },
+    {
+      "name": "neural networks",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "data science",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "Siemens",
+      "type": "Organization",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "Predix",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "PHM",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "Microsoft",
+      "type": "Organization",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "Mandolla",
+      "type": "Person",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "Grieves",
+      "type": "Person",
+      "documents": 2,
+      "chunks": 3
+    },
+    {
+      "name": "prognostics and health management",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 2
+    },
+    {
+      "name": "cloud services",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 2
+    },
+    {
+      "name": "anomaly detection",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 2
+    },
+    {
+      "name": "Security",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 2
+    },
+    {
+      "name": "Graphics Processing Unit",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 2
+    },
+    {
+      "name": "Edge Computing",
+      "type": "Concept",
+      "documents": 2,
+      "chunks": 2
+    },
+    {
+      "name": "4G",
+      "type": "Technology",
+      "documents": 2,
+      "chunks": 2
+    }
+  ],
+  "D4_edges_with_evidence_in_2plus_documents": 8,
+  "D4_edges_whose_endpoints_share_no_document": 0,
+  "D5_top_entities": [
+    {
+      "name": "Digital Twin",
+      "type": "Technology",
+      "chunks": 96
+    },
+    {
+      "name": "IoT",
+      "type": "Technology",
+      "chunks": 42
+    },
+    {
+      "name": "Industry 4.0",
+      "type": "Concept",
+      "chunks": 22
+    },
+    {
+      "name": "AI",
+      "type": "Technology",
+      "chunks": 21
+    },
+    {
+      "name": "Data Analytics",
+      "type": "Technology",
+      "chunks": 19
+    },
+    {
+      "name": "Digital Twins",
+      "type": "Concept",
+      "chunks": 18
+    },
+    {
+      "name": "Machine Learning",
+      "type": "Technology",
+      "chunks": 16
+    },
+    {
+      "name": "Artificial Intelligence",
+      "type": "Technology",
+      "chunks": 13
+    },
+    {
+      "name": "ML",
+      "type": "Technology",
+      "chunks": 10
+    },
+    {
+      "name": "Deep Learning",
+      "type": "Technology",
+      "chunks": 9
+    },
+    {
+      "name": "Internet of Things",
+      "type": "Technology",
+      "chunks": 8
+    },
+    {
+      "name": "Big Data",
+      "type": "Concept",
+      "chunks": 8
+    },
+    {
+      "name": "cloud",
+      "type": "Technology",
+      "chunks": 7
+    },
+    {
+      "name": "IIoT",
+      "type": "Technology",
+      "chunks": 7
+    },
+    {
+      "name": "Blockchain",
+      "type": "Technology",
+      "chunks": 7
+    },
+    {
+      "name": "American Institute of Aeronautics and Astronautics",
+      "type": "Organization",
+      "chunks": 7
+    },
+    {
+      "name": "supervised learning",
+      "type": "Concept",
+      "chunks": 6
+    },
+    {
+      "name": "simulation",
+      "type": "Technology",
+      "chunks": 6
+    },
+    {
+      "name": "data mining",
+      "type": "Concept",
+      "chunks": 6
+    },
+    {
+      "name": "data fusion",
+      "type": "Concept",
+      "chunks": 6
+    }
+  ],
+  "D5_top_entity_chunk_fraction": 0.3276,
+  "D6_connected_entity_proportion": 0.736,
+  "D6_avg_degree": 1.684,
+  "D6_avg_degree_per_1k_tokens": 9.226,
+  "D7_cross_document_bridge_pairs": 4720,
+  "D7_pairs_examined": 13034,
+  "D7_hub_entities_skipped": [],
+  "D7_capped": false,
+  "verdicts": [
+    {
+      "measurement": "D1/D3",
+      "verdict": "INCONCLUSIVE - graph is incomplete",
+      "detail": "43 shared entities is under the 50 threshold, but 14 stored chunks never reached the graph, so this number is biased low. Re-measure after completing the graph before concluding anything from D1."
+    },
+    {
+      "measurement": "D5",
+      "verdict": "NAME-MATCH RETRIEVAL IS DOOMED BY DESIGN",
+      "detail": "'Digital Twin' is in 32.8% of all chunks, over 30%. Any question containing that word matches most of the corpus, so no RRF weight can rescue the current retriever."
+    },
+    {
+      "measurement": "D6",
+      "verdict": "connectivity is in the range where graphs pay off",
+      "detail": "73.6% connected, at or above 66%."
+    },
+    {
+      "measurement": "D4",
+      "verdict": "NO EDGE CAN BRIDGE TWO DOCUMENTS - ARCHITECTURAL, NOT DATA",
+      "detail": "0 of 692 relationships join entities from different documents. Relationships are extracted inside one chunk, so both endpoints always come from the same document by construction. The graph can only bridge documents through shared entity NODES, never through an edge - and re-ingesting more text cannot change that."
+    },
+    {
+      "measurement": "D7",
+      "verdict": "4720 cross-document bridges exist",
+      "detail": "the connections the project promises are present in the graph; whether retrieval surfaces them is a separate question."
+    }
+  ]
+}
