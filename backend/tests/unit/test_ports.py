@@ -20,6 +20,7 @@ from llm.prompt_templates import RAG_SYSTEM_PROMPT
 from models.document import DocumentMetadata, RetrievedChunk
 from models.graph import Entity, ExtractionResult, Relationship
 from retrieval.hybrid_retriever import HybridRetriever, Retrieval
+from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.reranker import PassThroughReranker
 from db.document_repository import PostgresDocumentRepository
 from fakes import FakeGraphSearch, FakeJobQueue, FakeVectorIndex, InMemoryDocumentRepository, chunk
@@ -39,7 +40,8 @@ ADAPTERS = [
     (ports.Parser, PDFLoader), (ports.Extractor, EntityExtractor),
     (ports.VectorIndex, VectorRetriever),
     (ports.GraphWriter, Neo4jGraphStore), (ports.GraphSearch, Neo4jGraphStore),
-    (ports.Reranker, PassThroughReranker),
+    (ports.CitationSearch, Neo4jGraphStore),
+    (ports.Reranker, PassThroughReranker), (ports.Reranker, CrossEncoderReranker),
 ]
 
 

@@ -162,6 +162,17 @@ class Settings(BaseSettings):
     # ms-graphrag.pdf was cut, and with plain relevance order and no cap the opposite happened.
     CITATION_CHUNKS_PER_DOCUMENT: int = 5
 
+    # Reranker (ADR-019). `passthrough` keeps fusion's order; `cross-encoder` re-scores each
+    # (query, passage) pair with a model that reads both together. Measured on this laptop
+    # (Ryzen 5 5500U, no GPU): ~24 ms a pair, so ~974 ms for a pool of 40 against ~38 ms for
+    # the whole dense search - a product constraint for Phase 3, recorded rather than gated.
+    # RERANKER_TOP_N None scores every candidate, which the measurement needs: a passage at
+    # rank 40 cannot be lifted by a reranker that only reads the first 20.
+    RERANKER: str = "passthrough"
+    RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    RERANKER_TOP_N: int | None = None
+    RERANKER_BATCH_SIZE: int = 16
+
 
     # Upload
 

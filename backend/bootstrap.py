@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from core.ports import Reranker
 from db.document_repository import PostgresDocumentRepository
 from db.session import create_engine, create_session_factory
 from embeddings.embedder_factory import get_embedder
@@ -16,6 +17,7 @@ from ingestion.pdf_loader import PDFLoader
 from llm.llm_factory import get_llm
 from retrieval.citation_retriever import CitationRetriever
 from retrieval.hybrid_retriever import HybridRetriever
+from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.reranker import PassThroughReranker
 from storage.local_blob_store import LocalBlobStore
 from services.chat_service import ChatService
@@ -31,7 +33,7 @@ class RetrievalStack:
     The eval harness (evaluation/run.py) builds this and nothing else."""
     vector_index: VectorRetriever
     graph_store: Neo4jGraphStore
-    reranker: PassThroughReranker
+    reranker: Reranker
     retriever: HybridRetriever
     citations: CitationRetriever | None = None
 
@@ -45,11 +47,23 @@ class Services:
     graph_store: Neo4jGraphStore  # graph view route
 
 
+def build_reranker(settings: Settings):
+    """The Reranker port's adapter. Unknown names fail loudly rather than silently falling
+    back to passthrough, which would read as "the reranker did nothing" in an eval table."""
+    if settings.RERANKER == "passthrough":
+        return PassThroughReranker()
+    if settings.RERANKER == "cross-encoder":
+        return CrossEncoderReranker(model_name=settings.RERANKER_MODEL,
+                                    top_n=settings.RERANKER_TOP_N,
+                                    batch_size=settings.RERANKER_BATCH_SIZE)
+    raise ValueError(f"unknown RERANKER {settings.RERANKER!r}: passthrough | cross-encoder")
+
+
 def build_retrieval_stack(settings: Settings) -> RetrievalStack:
     """Everything a query needs, built once. Shared by build_services and the eval harness."""
     vector_index = VectorRetriever(get_qdrant_client(), get_embedder(), settings.COLLECTION_NAME)
     graph_store = Neo4jGraphStore()
-    reranker = PassThroughReranker()
+    reranker = build_reranker(settings)
     citations = CitationRetriever(
         vector_index, graph_store,
         seed_documents=settings.CITATION_SEED_DOCUMENTS,
