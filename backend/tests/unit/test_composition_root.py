@@ -108,11 +108,16 @@ def _settings(**overrides) -> Settings:
 def test_the_reranker_is_chosen_by_configuration_and_unknown_names_fail_loudly():
     """The default is the cross-encoder since the human chose it (ADR-019), so a typo in
     RERANKER must not quietly fall back to passthrough - that would read as "the reranker
-    did nothing" in an eval table, which is the one reading that must never be wrong."""
+    did nothing" in an eval table, which is the one reading that must never be wrong.
+
+    `top_n` is pinned because it is a decided value, not an implementation detail: 20 from
+    ADR-019, raised to 40 on 2026-12-09 once ADR-021 measured that at 20 the model reads only
+    9 of the 17 expected passages the pool holds, and at 40 it reads 15.
+    """
     settings = _settings()
     reranker = bootstrap.build_reranker(settings)
     assert isinstance(reranker, CrossEncoderReranker)
-    assert reranker.top_n == 20
+    assert reranker.top_n == 40
 
     passthrough = settings.model_copy(update={"RERANKER": "passthrough"})
     assert isinstance(bootstrap.build_reranker(passthrough), PassThroughReranker)

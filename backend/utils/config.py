@@ -168,10 +168,11 @@ class Settings(BaseSettings):
     # Measured, and stated plainly: it improves the COMPONENT and no system metric - the fused
     # and reranked rows read the same with it on and off, at every reranker window tested,
     # because at weight 0.25 this list's unique chunks never reach the window at all (ADR-021).
-    # Default false; the value is the human's, as RRF_WEIGHT_CITATION and RERANKER were.
-    CITATION_SCOPED_KEYWORD: bool = False
+    # ON since 2026-12-09 by the human's decision, on that component-quality ground alone.
+    CITATION_SCOPED_KEYWORD: bool = True
 
-    # Reranker (ADR-019; human chose cross-encoder at top_n 20 on 2026-12-08). `passthrough`
+    # Reranker (ADR-019; human chose cross-encoder 2026-12-08 at top_n 20, raised to 40 on
+    # 2026-12-09 by ADR-021 - the reasons are under `RERANKER_TOP_N`). `passthrough`
     # keeps fusion's order; `cross-encoder` re-scores each (query, passage) pair with a model
     # that reads both together, which is why it ranks better and why it cannot be used for
     # search - it runs on every candidate it is given.
@@ -184,17 +185,27 @@ class Settings(BaseSettings):
     #
     # top_n bounds the cost, which is linear in candidates. On this laptop (Ryzen 5 5500U, no
     # GPU) real chunks cost ~60 ms a pair: 20 -> ~1.3 s a query, 40 -> ~2.6 s, unbounded (~127
-    # fused candidates) -> ~7 s, against ~5 ms for fusion alone. 20 is chosen because it is the
-    # setting that connected the most questions AND the cheapest of the useful ones; 40 scores
-    # exactly what unbounded does, so nothing above 40 is ever worth paying for. A bounded
-    # rerank only reorders - the tail it never reads keeps fusion's order below the scored ones.
+    # fused candidates) -> ~7 s, against ~5 ms for fusion alone. A bounded rerank only reorders
+    # - the tail it never reads keeps fusion's order below the scored ones.
+    #
+    # 40 since 2026-12-09, and ADR-021 is why the earlier 20 was wrong. A reranker can only
+    # reorder what it READS, and at 20 it reads 9 of the 17 expected passages the candidate
+    # pool holds; at 40 it reads 15, and at 60 all 17. Measured at 40: cross-document
+    # recall@10 0.29 -> 0.35, hit@10 0.43 -> 0.64, mrr 0.17 -> 0.20, and the 30-question set
+    # better on every measure (recall@1 0.75 -> 0.78, recall@10 0.88 -> 0.92). conn@10 reads
+    # 0.08 against 20's 0.15, which is ONE question on n=13 and is the metric ADR-019 itself
+    # recorded as mis-specified for a ranking change. 60 is identical to 40 at 3.9 s, so 40 is
+    # the knee - and the reason is measured rather than coincidental: the 2 passages past
+    # fused depth 40 are never ranked into the top 10 anyway. Nothing above 40 is worth paying
+    # for, and above 40 the ceiling is the MODEL - it scores 17 of the 28 expected passages
+    # BELOW the weakest chunk already holding a top-10 slot, at -7 to -11 logits (ADR-021).
     #
     # Cold start: the model is ~90 MB and loads on first use - ~45 s the first time, including
     # the download, and ~3 s afterwards from the Hugging Face cache - so the first query after
     # a restart pays for it. Warming it at startup is a Phase 3 item.
     RERANKER: str = "cross-encoder"
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-    RERANKER_TOP_N: int | None = 20
+    RERANKER_TOP_N: int | None = 40
     RERANKER_BATCH_SIZE: int = 16
 
 
