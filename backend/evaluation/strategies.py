@@ -10,10 +10,10 @@ import asyncio
 from dataclasses import dataclass
 from time import perf_counter
 
-from core.ports import GraphSearch, Reranker, VectorIndex
+from core.ports import CitationExpansion, GraphSearch, Reranker, VectorIndex
 from evaluation.golden_set import GoldenQuestion
 from models.document import RetrievedChunk
-from retrieval.citation_retriever import CITATION, CitationRetriever
+from retrieval.citation_retriever import CITATION
 from retrieval.hybrid_retriever import HybridRetriever
 from retrieval.reranker import PassThroughReranker
 
@@ -64,7 +64,7 @@ def _elapsed_ms(since: float) -> float:
 
 async def retrieve_all(vector_index: VectorIndex, graph_search: GraphSearch, reranker: Reranker,
                        question: GoldenQuestion, tenant_id: str, knobs: Knobs,
-                       citations: CitationRetriever | None = None) -> list[Ranking]:
+                       citations: CitationExpansion | None = None) -> list[Ranking]:
     """Every strategy's ranking for one question. The three retrievers are timed one at a time,
     so each row's ms is that retriever's own cost; the API runs them concurrently."""
     query, doc_ids, pool = question.question, question.doc_ids, knobs.pool

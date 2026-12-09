@@ -161,6 +161,15 @@ class Settings(BaseSettings):
     # against each other: with 2, hipporag2.pdf surfaced but the passage x12 needed from
     # ms-graphrag.pdf was cut, and with plain relevance order and no cap the opposite happened.
     CITATION_CHUNKS_PER_DOCUMENT: int = 5
+    # Whether the scoped pass is dense + BM25 fused rather than dense alone. The hop reaches a
+    # document holding an expected passage in 7 of the 13 cross-document questions and scoped
+    # DENSE then surfaces it in 1; scoped BM25 surfaces 2 and the fusion of the two surfaces 3
+    # (x01's passage moves rank 9 -> 1, and x12's and x13's appear at all). BM25 costs ~5 ms.
+    # Measured, and stated plainly: it improves the COMPONENT and no system metric - the fused
+    # and reranked rows read the same with it on and off, at every reranker window tested,
+    # because at weight 0.25 this list's unique chunks never reach the window at all (ADR-021).
+    # Default false; the value is the human's, as RRF_WEIGHT_CITATION and RERANKER were.
+    CITATION_SCOPED_KEYWORD: bool = False
 
     # Reranker (ADR-019; human chose cross-encoder at top_n 20 on 2026-12-08). `passthrough`
     # keeps fusion's order; `cross-encoder` re-scores each (query, passage) pair with a model

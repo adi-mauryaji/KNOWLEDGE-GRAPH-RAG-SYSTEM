@@ -353,3 +353,72 @@ async def test_document_reach_is_empty_without_a_cross_document_question():
     evaluation = await evaluate(GOLDEN, vector, graph, BadReranker(), tenant_id="t1",
                                 knobs=Knobs(cutoffs=(3,), rerank=False))
     assert format_document_reach(evaluation) == ""
+
+
+# --- reach, as distinct from re-ranking what was already in the pool (ADR-021) ------------
+
+class StubCitations:
+    """The CitationRetriever's shape, with the expansion handed to it."""
+
+    def __init__(self, by_query):
+        self.by_query = by_query
+
+    def expand(self, query, seed_chunks, top_k, tenant_id, doc_ids=None):
+        return [c.model_copy(update={"source": "citation"}) for c in self.by_query.get(query, [])]
+
+
+async def test_a_passage_the_pool_already_held_is_not_counted_as_reach():
+    """The measure that made the citation weight look like it was working: lifting a chunk
+    dense had at rank 40 scores recall, but it reached nothing new."""
+    dense = {BERT: [chunk("c1", 0.9, "irrelevant"), chunk("c2", 0.8, "made by Google")],
+             TRANSFORMER: []}
+    vector = QueryVectorIndex(dense, {BERT: [], TRANSFORMER: []})
+    citations = StubCitations({BERT: [chunk("c2", 0.8, "made by Google")]})
+
+    evaluation = await evaluate(GOLDEN, vector, QueryGraphSearch({}), BadReranker(),
+                                tenant_id="t1", knobs=Knobs(cutoffs=(10,), rerank=False),
+                                citations=citations)
+
+    rows = {s.strategy: s for s in evaluation.strategies}
+    assert rows["fused(k=60)+cite"].averages[10].recall > 0     # it scores
+    assert rows["fused(k=60)+cite"].beyond_pool_questions == 0  # and it reached nothing
+
+
+async def test_a_passage_no_primitive_list_held_is_counted_as_reach():
+    dense = {BERT: [chunk("c1", 0.9, "irrelevant")], TRANSFORMER: []}
+    vector = QueryVectorIndex(dense, {BERT: [], TRANSFORMER: []})
+    citations = StubCitations({BERT: [chunk("hop", 0.4, "made by Google")]})
+
+    evaluation = await evaluate(GOLDEN, vector, QueryGraphSearch({}), BadReranker(),
+                                tenant_id="t1", knobs=Knobs(cutoffs=(10,), rerank=False),
+                                citations=citations)
+
+    rows = {s.strategy: s for s in evaluation.strategies}
+    assert rows["fused(k=60)+cite"].beyond_pool_questions == 1
+    assert rows["citation"].beyond_pool_questions == 1
+    assert rows["fused(k=60)"].beyond_pool_questions == 0  # the row without the hop
+
+
+async def test_reach_is_judged_against_the_whole_primitive_list_not_the_cutoff():
+    """A chunk dense held at rank 2 is in reach even when the cutoff is 1: the question is
+    whether another list could have surfaced it, not whether it did."""
+    dense = {BERT: [chunk("c1", 0.9, "irrelevant"), chunk("c2", 0.8, "made by Google")],
+             TRANSFORMER: []}
+    vector = QueryVectorIndex(dense, {BERT: [], TRANSFORMER: []})
+    citations = StubCitations({BERT: [chunk("c2", 0.8, "made by Google")]})
+
+    evaluation = await evaluate(GOLDEN, vector, QueryGraphSearch({}), BadReranker(),
+                                tenant_id="t1", knobs=Knobs(cutoffs=(1,), rerank=False),
+                                citations=citations)
+
+    rows = {s.strategy: s for s in evaluation.strategies}
+    assert rows["fused(k=60)+cite"].beyond_pool_questions == 0
+
+
+async def test_the_reach_column_is_in_the_table():
+    vector, graph = build_stack()
+    evaluation = await evaluate(GOLDEN, vector, graph, BadReranker(), tenant_id="t1",
+                                knobs=Knobs(cutoffs=(3,), rerank=False))
+    table = format_table(evaluation)
+    header = next(line for line in table.splitlines() if line.startswith("strategy"))
+    assert "reach" in header

@@ -27,7 +27,7 @@ def format_table(evaluation: Evaluation) -> str:
     header += f"mrr@{max_k}".rjust(9) + f"hit@{max_k}".rjust(9) + f"p@{max_k}".rjust(9)
     if cross_document:
         header += f"conn@{max_k}".rjust(10)
-    header += "ms/q".rjust(8)
+    header += "reach".rjust(8) + "ms/q".rjust(8)
     lines.append(header)
     for strategy in evaluation.strategies:
         row = strategy.strategy.ljust(_NAME_WIDTH)
@@ -37,6 +37,7 @@ def format_table(evaluation: Evaluation) -> str:
         if cross_document:
             connection = strategy.connection_averages.get(max_k)
             row += ("-" if connection is None else f"{connection:.2f}").rjust(10)
+        row += str(strategy.beyond_pool_questions).rjust(8)
         row += f"{strategy.ms_per_question:8.1f}"
         lines.append(row)
     lines += [
@@ -47,6 +48,9 @@ def format_table(evaluation: Evaluation) -> str:
         " fusion, hydration and reranking.",
         "only the dense row is cut by min_score; BM25 and the graph are not. A +rerank row equal to its"
         " fused row means the reranker changed nothing.",
+        f"reach: questions where an expected passage in the top {max_k} is one the dense, BM25 and graph"
+        " lists did not hold AT ALL - a reach rather than a re-ranking of what was already there."
+        " recall@k counts the two the same (ADR-021).",
     ]
     if cross_document:
         lines.append(

@@ -20,6 +20,7 @@ from llm.prompt_templates import RAG_SYSTEM_PROMPT
 from models.document import DocumentMetadata, RetrievedChunk
 from models.graph import Entity, ExtractionResult, Relationship
 from retrieval.hybrid_retriever import HybridRetriever, Retrieval
+from retrieval.citation_retriever import CitationRetriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.reranker import PassThroughReranker
 from db.document_repository import PostgresDocumentRepository
@@ -41,6 +42,7 @@ ADAPTERS = [
     (ports.VectorIndex, VectorRetriever),
     (ports.GraphWriter, Neo4jGraphStore), (ports.GraphSearch, Neo4jGraphStore),
     (ports.CitationSearch, Neo4jGraphStore),
+    (ports.CitationExpansion, CitationRetriever),
     (ports.Reranker, PassThroughReranker), (ports.Reranker, CrossEncoderReranker),
 ]
 

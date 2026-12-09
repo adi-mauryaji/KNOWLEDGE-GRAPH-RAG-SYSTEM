@@ -10,12 +10,13 @@ A citation can, and it is ground truth rather than inference (ADR-017).
 The hop is deliberately two-stage, seeded by the retrieval that already works:
 
     query -> dense hits -> the documents they came from -> documents those cite, are cited by,
-    or co-cite -> dense search AGAIN, scoped to just those documents
+    or co-cite -> search AGAIN, scoped to just those documents
 
-The second dense pass is what ranks the expanded chunks, so a citation link decides which
-documents are candidates and relevance decides which passage. It runs with its own floor
-(`min_score`, default 0.0) because the entire point is passages that did not clear the global
-bar: if they had, this retriever would be unnecessary.
+The second pass is what ranks the expanded chunks, so a citation link decides which documents
+are candidates and relevance decides which passage. It runs with its own floor (`min_score`,
+default 0.0) because the entire point is passages that did not clear the global bar: if they
+had, this retriever would be unnecessary. `scoped_keyword` makes that pass dense + BM25 fused
+rather than dense alone, which is where most of its recall comes from (`_scoped`).
 
 Scope, measured and not promised away: of the 13 cross-document questions, 8 have their
 document pair connected in the live citation graph and 5 do not, and those 5 are exactly the
@@ -30,6 +31,7 @@ from __future__ import annotations
 
 from core.ports import CitationSearch, VectorIndex
 from models.document import RetrievedChunk
+from retrieval.fusion import reciprocal_rank_fusion
 
 CITATION = "citation"
 
@@ -39,13 +41,15 @@ class CitationRetriever:
 
     def __init__(self, vector_index: VectorIndex, citations: CitationSearch,
                  seed_documents: int = 3, expand_documents: int = 5, min_score: float = 0.0,
-                 chunks_per_document: int = 2):
+                 chunks_per_document: int = 2, scoped_keyword: bool = False, rrf_k: int = 60):
         self.vector_index = vector_index
         self.citations = citations
         self.seed_documents = seed_documents
         self.expand_documents = expand_documents
         self.min_score = min_score
         self.chunks_per_document = chunks_per_document
+        self.scoped_keyword = scoped_keyword
+        self.rrf_k = rrf_k
 
     def seeds(self, chunks: list[RetrievedChunk]) -> list[str]:
         """The first `seed_documents` distinct documents in the ranking, best first.
@@ -79,9 +83,35 @@ class CitationRetriever:
             targets = [doc_id for doc_id in targets if doc_id in allowed]
         if not targets:
             return []
-        hits = self.vector_index.search(query, top_k, targets, tenant_id, self.min_score)
+        hits = self._scoped(query, targets, top_k, tenant_id)
         return [chunk.model_copy(update={"source": CITATION})
                 for chunk in self._by_document(hits)]
+
+    def _scoped(self, query: str, targets: list[str], top_k: int,
+                tenant_id: str) -> list[RetrievedChunk]:
+        """The reached documents' chunks, most query-relevant first.
+
+        Dense alone was the first version and it is the weaker half. Measured 2026-12-09 on the
+        13 cross-document questions: the hop reaches a document that holds an expected passage
+        in 7 of them, and the scoped DENSE pass then surfaces that passage in 1. Scoped BM25
+        surfaces 2, and an RRF of the two surfaces 3 - x01's passage moves from rank 9 to
+        rank 1, and x12's and x13's appear at all. The reason is the same one that makes this
+        retriever exist: the question is phrased in the citing document's words, so the cited
+        document's passage is a poor dense match by construction, while a reporter cite or a
+        model name in it is an exact lexical hit. BM25 is also the strongest single strategy on
+        this golden set globally (recall@10 0.21 against dense's 0.07).
+
+        `min_score` floors the dense half only; BM25 has no comparable scale and needs none,
+        because the document set is already restricted to what a citation edge reached.
+        """
+        dense = self.vector_index.search(query, top_k, targets, tenant_id, self.min_score)
+        if not self.scoped_keyword:
+            return dense
+        keyword = self.vector_index.keyword_search(query, top_k, targets, tenant_id)
+        fused = reciprocal_rank_fusion({"vector": [c.chunk_id for c in dense],
+                                        "keyword": [c.chunk_id for c in keyword]}, k=self.rrf_k)
+        known = {c.chunk_id: c for c in dense + keyword}
+        return [known[chunk_id] for chunk_id, _, _ in fused]
 
     def _by_document(self, hits: list[RetrievedChunk]) -> list[RetrievedChunk]:
         """Each reached document's best chunk first, then its second, and so on.

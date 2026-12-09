@@ -27,14 +27,15 @@ class FakeCitations:
         return self.related[:limit]
 
 
-def build(related=(), found=()):
+def build(related=(), found=(), keyword=(), scoped_keyword=False):
     """(vector index, citation port, retriever) - the fakes are returned so a test can read
     their call logs without reaching through the retriever's port-typed attributes."""
-    vector = FakeVectorIndex(hits=list(found))
+    vector = FakeVectorIndex(hits=list(found), keyword_hits=list(keyword))
     citations = FakeCitations(related)
     return vector, citations, CitationRetriever(vector, citations, seed_documents=2,
                                                 expand_documents=3, min_score=0.0,
-                                                chunks_per_document=2)
+                                                chunks_per_document=2,
+                                                scoped_keyword=scoped_keyword)
 
 
 class TestSeeds:
@@ -145,3 +146,97 @@ async def test_fusion_surfaces_a_chunk_only_the_citation_hop_found():
 
     assert [c.chunk_id for c in fused.chunks] == ["c1", "x1"]
     assert fused.breakdown == {"vector": 1, "keyword": 0, "graph": 0, CITATION: 1}
+
+
+class TestScopedKeyword:
+    """The scoped pass is dense + BM25 fused, not dense alone (ADR-021).
+
+    Measured on the 13 cross-document questions: the hop reaches a document holding an
+    expected passage in 7 of them, and a scoped DENSE pass then surfaces that passage in 1.
+    Scoped BM25 surfaces 2 and the fusion of the two surfaces 3. The reason is structural:
+    the question is phrased in the citing document's words, so the cited document's passage
+    is a weak dense match by construction while a reporter cite or a model name in it is an
+    exact lexical hit.
+    """
+
+    def test_off_by_default_the_scoped_pass_asks_bm25_nothing(self):
+        vector, _, retriever = build(related=[("dB", 2.0, ["cites"])], found=[hit("c1", "dB")])
+        retriever.expand("q", [hit("seed", "dA")], 10, "t")
+        assert vector.keyword_calls == []
+
+    def test_on_it_searches_bm25_over_the_same_documents_the_hop_reached(self):
+        vector, _, retriever = build(related=[("dB", 2.0, ["cites"])], found=[hit("c1", "dB")],
+                                     keyword=[hit("c2", "dB")], scoped_keyword=True)
+        retriever.expand("q", [hit("seed", "dA")], 10, "t")
+        assert [call[2] for call in vector.keyword_calls] == [["dB"]]
+        assert [call[2] for call in vector.search_calls] == [["dB"]]
+
+    def test_a_passage_only_bm25_found_is_in_the_list(self):
+        """The whole point: dense is the half that cannot see it."""
+        _, _, retriever = build(related=[("dB", 2.0, ["cites"])], found=[hit("c1", "dB")],
+                                keyword=[hit("lexical", "dB")], scoped_keyword=True)
+        out = retriever.expand("q", [hit("seed", "dA")], 10, "t")
+        assert "lexical" in [c.chunk_id for c in out]
+
+    def test_a_passage_both_halves_found_appears_once(self):
+        _, _, retriever = build(related=[("dB", 2.0, ["cites"])], found=[hit("c1", "dB")],
+                                keyword=[hit("c1", "dB")], scoped_keyword=True)
+        out = retriever.expand("q", [hit("seed", "dA")], 10, "t")
+        assert [c.chunk_id for c in out] == ["c1"]
+
+    def test_bm25_agreement_lifts_a_chunk_dense_ranked_second(self):
+        """RRF, not concatenation: a chunk both halves found outranks one only dense found."""
+        _, _, retriever = build(related=[("dB", 2.0, ["cites"])],
+                                found=[hit("dense-only", "dB"), hit("agreed", "dB")],
+                                keyword=[hit("agreed", "dB")], scoped_keyword=True)
+        out = retriever.expand("q", [hit("seed", "dA")], 10, "t")
+        assert [c.chunk_id for c in out][0] == "agreed"
+
+    def test_every_chunk_still_carries_the_citation_source(self):
+        _, _, retriever = build(related=[("dB", 2.0, ["cites"])], found=[hit("c1", "dB")],
+                                keyword=[hit("c2", "dB")], scoped_keyword=True)
+        out = retriever.expand("q", [hit("seed", "dA")], 10, "t")
+        assert {c.source for c in out} == {CITATION}
+
+    def test_the_round_robin_still_applies_across_the_fused_list(self):
+        """`chunks_per_document=2`, two reached documents, so two chunks of each at most."""
+        _, _, retriever = build(related=[("dB", 2.0, ["cites"]), ("dC", 1.0, ["co_cited"])],
+                                found=[hit("b1", "dB"), hit("b2", "dB"), hit("b3", "dB")],
+                                keyword=[hit("c1", "dC"), hit("c2", "dC"), hit("c3", "dC")],
+                                scoped_keyword=True)
+        out = retriever.expand("q", [hit("seed", "dA")], 10, "t")
+        per_document = {}
+        for chunk in out:
+            per_document[chunk.doc_id] = per_document.get(chunk.doc_id, 0) + 1
+        assert per_document == {"dB": 2, "dC": 2}
+
+
+@pytest.mark.asyncio
+async def test_the_citation_lists_own_chunks_sit_below_the_whole_pool():
+    """Why a weight cannot make the hop reach anything, measured as arithmetic (ADR-021).
+
+    A reranker reads the first `RERANKER_TOP_N` of fused order, so a chunk below that is never
+    judged. At the configured weight 0.25 and k=60 a citation chunk scores at most
+    0.25/61 = 0.0041, while a dense chunk at the bottom of a 40-deep pool holds 1/100 = 0.01.
+    The whole dense and BM25 pool therefore outranks the whole citation list whatever its
+    internal order: on the live corpus, 174 citation-only chunks over 14 questions with 0 of
+    them inside a window of 20, the best at fused rank 54 and the median at 65.
+
+    Reserving slots in the window for them was built and measured on 2026-12-09 and REJECTED:
+    with the window widened so nothing is displaced the result is unchanged, because the
+    cross-encoder ranks every promoted chunk below the fused candidates; with the window held
+    at 20 the four displaced candidates cost recall@10 0.29 -> 0.21, since those are exactly
+    the ones the cross-encoder was lifting into the top 10.
+    """
+    from retrieval.hybrid_retriever import HybridRetriever
+    from retrieval.reranker import PassThroughReranker
+    from fakes import FakeGraphSearch
+
+    dense = [hit(f"d{i}", "dA", 0.9) for i in range(40)]
+    citation = [hit("x1", "dX", 0.4).model_copy(update={"source": CITATION})]
+    retriever = HybridRetriever(FakeVectorIndex(), FakeGraphSearch(), PassThroughReranker(),
+                               rrf_k=60, weights={CITATION: 0.25})
+
+    fused = await retriever.fuse("why", dense, [], [], top_k=41, citation=citation)
+
+    assert [c.chunk_id for c in fused.chunks][-1] == "x1"

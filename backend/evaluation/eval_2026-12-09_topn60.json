@@ -1,0 +1,5098 @@
+{
+  "golden_set": {
+    "name": "corpus cross-document v1",
+    "path": "evaluation/golden_set_corpus.json",
+    "questions": 14
+  },
+  "tenant_id": "default",
+  "reranker": "CrossEncoderReranker",
+  "knobs": {
+    "cutoffs": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "min_score": 0.5,
+    "rrf_ks": [
+      60
+    ],
+    "graph_weights": [
+      0.1
+    ],
+    "citation_weights": [
+      0.25
+    ],
+    "use_graph": true,
+    "use_citations": true,
+    "rerank": true,
+    "citation_slots": [
+      0
+    ],
+    "pool": 40
+  },
+  "strategies": [
+    {
+      "strategy": "vector",
+      "ms_per_question": 39.5,
+      "averages": {
+        "1": {
+          "k": 1,
+          "recall": 0.0,
+          "precision": 0.0,
+          "mrr": 0.0,
+          "hit": 0.0
+        },
+        "3": {
+          "k": 3,
+          "recall": 0.07142857142857142,
+          "precision": 0.047619047619047616,
+          "mrr": 0.047619047619047616,
+          "hit": 0.14285714285714285
+        },
+        "5": {
+          "k": 5,
+          "recall": 0.07142857142857142,
+          "precision": 0.042857142857142864,
+          "mrr": 0.047619047619047616,
+          "hit": 0.14285714285714285
+        },
+        "10": {
+          "k": 10,
+          "recall": 0.07142857142857142,
+          "precision": 0.021428571428571432,
+          "mrr": 0.047619047619047616,
+          "hit": 0.14285714285714285
+        }
+      },
+      "connection_averages": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "cross_document_questions": 13,
+      "questions": [
+        {
+          "question_id": "x01-deference-to-an-agency-reading",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 41.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x02-what-courts-do-instead-of-chevron",
+          "retrieved": 40,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 35.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x03-deference-to-a-regulation-reading",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 37.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x04-eavesdropping-without-a-trespass",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 39.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "katz-v-us-1967.pdf",
+            "kyllo-v-us-2001.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x05-information-handed-to-a-company",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 44.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "us-v-miller-1976.pdf"
+          ]
+        },
+        {
+          "question_id": "x06-model-size-against-training-tokens",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 37.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        },
+        {
+          "question_id": "x07-tokens-for-a-70b-model",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 45.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "gpt3.pdf",
+            "kaplan-scaling-laws.pdf",
+            "llama.pdf",
+            "self-rag.pdf"
+          ]
+        },
+        {
+          "question_id": "x08-training-past-compute-optimal",
+          "retrieved": 40,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 37.9,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.4,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        },
+        {
+          "question_id": "x09-is-next-sentence-prediction-necessary",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 38.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "gpt3.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x10-what-replaced-next-sentence-prediction",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 40.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "chinchilla.pdf",
+            "gpt3.pdf",
+            "sentence-bert.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x11-does-a-knowledge-graph-help-rag",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 37.7,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "hipporag.pdf"
+          ]
+        },
+        {
+          "question_id": "x12-graphrag-result-not-reproduced",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 41.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "lightrag.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x13-where-graph-methods-win",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 39.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "ms-graphrag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x14-control-no-cross-cluster-link",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 37.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": null,
+            "3": null,
+            "5": null,
+            "10": null
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "control-adversarial-tree-child-networks.pdf",
+            "graph-rag-survey.pdf",
+            "kaplan-scaling-laws.pdf",
+            "raptor.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "strategy": "keyword",
+      "ms_per_question": 5.3,
+      "averages": {
+        "1": {
+          "k": 1,
+          "recall": 0.0,
+          "precision": 0.0,
+          "mrr": 0.0,
+          "hit": 0.0
+        },
+        "3": {
+          "k": 3,
+          "recall": 0.03571428571428571,
+          "precision": 0.023809523809523808,
+          "mrr": 0.023809523809523808,
+          "hit": 0.07142857142857142
+        },
+        "5": {
+          "k": 5,
+          "recall": 0.17857142857142858,
+          "precision": 0.07142857142857142,
+          "mrr": 0.0880952380952381,
+          "hit": 0.35714285714285715
+        },
+        "10": {
+          "k": 10,
+          "recall": 0.21428571428571427,
+          "precision": 0.042857142857142864,
+          "mrr": 0.09999999999999999,
+          "hit": 0.42857142857142855
+        }
+      },
+      "connection_averages": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "cross_document_questions": 13,
+      "questions": [
+        {
+          "question_id": "x01-deference-to-an-agency-reading",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 5.9,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x02-what-courts-do-instead-of-chevron",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 5.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chevron-v-nrdc-1984.pdf",
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x03-deference-to-a-regulation-reading",
+          "retrieved": 40,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 4.6,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.25,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.25,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x04-eavesdropping-without-a-trespass",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 4.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "katz-v-us-1967.pdf",
+            "kyllo-v-us-2001.pdf",
+            "olmstead-v-us-1928.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x05-information-handed-to-a-company",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 5.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "us-v-miller-1976.pdf"
+          ]
+        },
+        {
+          "question_id": "x06-model-size-against-training-tokens",
+          "retrieved": 40,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 4.9,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.16666666666666666,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "llama.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x07-tokens-for-a-70b-model",
+          "retrieved": 40,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 5.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.2,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.2,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        },
+        {
+          "question_id": "x08-training-past-compute-optimal",
+          "retrieved": 40,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 5.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x09-is-next-sentence-prediction-necessary",
+          "retrieved": 40,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 5.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.2,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.2,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "bert.pdf",
+            "gpt3.pdf",
+            "megatron-lm.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x10-what-replaced-next-sentence-prediction",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 5.9,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "gpt3.pdf",
+            "megatron-lm.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x11-does-a-knowledge-graph-help-rag",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 5.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graphrag-bench.pdf",
+            "hipporag.pdf",
+            "ms-graphrag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf",
+            "realm.pdf"
+          ]
+        },
+        {
+          "question_id": "x12-graphrag-result-not-reproduced",
+          "retrieved": 40,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 5.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.25,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.25,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "lightrag.pdf",
+            "ms-graphrag.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x13-where-graph-methods-win",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 5.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "lightrag.pdf",
+            "ms-graphrag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x14-control-no-cross-cluster-link",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 5.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": null,
+            "3": null,
+            "5": null,
+            "10": null
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "control-adversarial-tree-child-networks.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "strategy": "graph",
+      "ms_per_question": 10.6,
+      "averages": {
+        "1": {
+          "k": 1,
+          "recall": 0.0,
+          "precision": 0.0,
+          "mrr": 0.0,
+          "hit": 0.0
+        },
+        "3": {
+          "k": 3,
+          "recall": 0.0,
+          "precision": 0.0,
+          "mrr": 0.0,
+          "hit": 0.0
+        },
+        "5": {
+          "k": 5,
+          "recall": 0.0,
+          "precision": 0.0,
+          "mrr": 0.0,
+          "hit": 0.0
+        },
+        "10": {
+          "k": 10,
+          "recall": 0.0,
+          "precision": 0.0,
+          "mrr": 0.0,
+          "hit": 0.0
+        }
+      },
+      "connection_averages": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "cross_document_questions": 13,
+      "questions": [
+        {
+          "question_id": "x01-deference-to-an-agency-reading",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 11.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf"
+          ]
+        },
+        {
+          "question_id": "x02-what-courts-do-instead-of-chevron",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 10.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf"
+          ]
+        },
+        {
+          "question_id": "x03-deference-to-a-regulation-reading",
+          "retrieved": 36,
+          "found": [],
+          "elapsed_ms": 10.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf",
+            "20120008178.pdf"
+          ]
+        },
+        {
+          "question_id": "x04-eavesdropping-without-a-trespass",
+          "retrieved": 4,
+          "found": [],
+          "elapsed_ms": 6.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf"
+          ]
+        },
+        {
+          "question_id": "x05-information-handed-to-a-company",
+          "retrieved": 5,
+          "found": [],
+          "elapsed_ms": 8.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf"
+          ]
+        },
+        {
+          "question_id": "x06-model-size-against-training-tokens",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 11.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf"
+          ]
+        },
+        {
+          "question_id": "x07-tokens-for-a-70b-model",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 12.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf",
+            "20120008178.pdf"
+          ]
+        },
+        {
+          "question_id": "x08-training-past-compute-optimal",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 11.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf",
+            "20120008178.pdf"
+          ]
+        },
+        {
+          "question_id": "x09-is-next-sentence-prediction-necessary",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 11.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf",
+            "20120008178.pdf"
+          ]
+        },
+        {
+          "question_id": "x10-what-replaced-next-sentence-prediction",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 11.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "20120008178.pdf"
+          ]
+        },
+        {
+          "question_id": "x11-does-a-knowledge-graph-help-rag",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 12.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf"
+          ]
+        },
+        {
+          "question_id": "x12-graphrag-result-not-reproduced",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 10.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf",
+            "20120008178.pdf"
+          ]
+        },
+        {
+          "question_id": "x13-where-graph-methods-win",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 10.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf",
+            "20120008178.pdf"
+          ]
+        },
+        {
+          "question_id": "x14-control-no-cross-cluster-link",
+          "retrieved": 40,
+          "found": [],
+          "elapsed_ms": 11.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": null,
+            "3": null,
+            "5": null,
+            "10": null
+          },
+          "documents_reached": [
+            "1910.01719v1.pdf",
+            "1911.01276v5.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "strategy": "citation",
+      "ms_per_question": 44.9,
+      "averages": {
+        "1": {
+          "k": 1,
+          "recall": 0.03571428571428571,
+          "precision": 0.07142857142857142,
+          "mrr": 0.07142857142857142,
+          "hit": 0.07142857142857142
+        },
+        "3": {
+          "k": 3,
+          "recall": 0.03571428571428571,
+          "precision": 0.023809523809523808,
+          "mrr": 0.07142857142857142,
+          "hit": 0.07142857142857142
+        },
+        "5": {
+          "k": 5,
+          "recall": 0.03571428571428571,
+          "precision": 0.014285714285714287,
+          "mrr": 0.07142857142857142,
+          "hit": 0.07142857142857142
+        },
+        "10": {
+          "k": 10,
+          "recall": 0.10714285714285714,
+          "precision": 0.021428571428571432,
+          "mrr": 0.08750000000000001,
+          "hit": 0.21428571428571427
+        }
+      },
+      "connection_averages": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "cross_document_questions": 13,
+      "questions": [
+        {
+          "question_id": "x01-deference-to-an-agency-reading",
+          "retrieved": 23,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 43.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.5,
+              "precision": 1.0,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 1.0,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "chevron-v-nrdc-1984.pdf",
+            "olmstead-v-us-1928.pdf",
+            "riley-v-california-2014.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x02-what-courts-do-instead-of-chevron",
+          "retrieved": 23,
+          "found": [],
+          "elapsed_ms": 43.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "katz-v-us-1967.pdf",
+            "olmstead-v-us-1928.pdf",
+            "riley-v-california-2014.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x03-deference-to-a-regulation-reading",
+          "retrieved": 24,
+          "found": [],
+          "elapsed_ms": 44.9,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "katz-v-us-1967.pdf",
+            "olmstead-v-us-1928.pdf",
+            "riley-v-california-2014.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x04-eavesdropping-without-a-trespass",
+          "retrieved": 20,
+          "found": [],
+          "elapsed_ms": 46.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "olmstead-v-us-1928.pdf",
+            "riley-v-california-2014.pdf",
+            "smith-v-maryland-1979.pdf",
+            "us-v-miller-1976.pdf"
+          ]
+        },
+        {
+          "question_id": "x05-information-handed-to-a-company",
+          "retrieved": 25,
+          "found": [],
+          "elapsed_ms": 48.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "katz-v-us-1967.pdf",
+            "kyllo-v-us-2001.pdf",
+            "olmstead-v-us-1928.pdf",
+            "riley-v-california-2014.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x06-model-size-against-training-tokens",
+          "retrieved": 25,
+          "found": [],
+          "elapsed_ms": 42.7,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "llama.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x07-tokens-for-a-70b-model",
+          "retrieved": 21,
+          "found": [],
+          "elapsed_ms": 47.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "llama.pdf",
+            "rag-survey.pdf",
+            "raptor.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x08-training-past-compute-optimal",
+          "retrieved": 17,
+          "found": [],
+          "elapsed_ms": 41.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "bert.pdf",
+            "gpt3.pdf",
+            "rag-survey.pdf",
+            "raptor.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x09-is-next-sentence-prediction-necessary",
+          "retrieved": 24,
+          "found": [],
+          "elapsed_ms": 45.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "llama.pdf",
+            "megatron-lm.pdf",
+            "realm.pdf",
+            "roberta.pdf"
+          ]
+        },
+        {
+          "question_id": "x10-what-replaced-next-sentence-prediction",
+          "retrieved": 25,
+          "found": [],
+          "elapsed_ms": 42.7,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "llama.pdf",
+            "megatron-lm.pdf",
+            "realm.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x11-does-a-knowledge-graph-help-rag",
+          "retrieved": 24,
+          "found": [],
+          "elapsed_ms": 45.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "hipporag2.pdf",
+            "lightrag.pdf",
+            "ms-graphrag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x12-graphrag-result-not-reproduced",
+          "retrieved": 19,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 46.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.1,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "hipporag.pdf",
+            "hipporag2.pdf",
+            "lightrag.pdf",
+            "ms-graphrag.pdf",
+            "rag-survey.pdf"
+          ]
+        },
+        {
+          "question_id": "x13-where-graph-methods-win",
+          "retrieved": 21,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 48.6,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.125,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graphrag-bench.pdf",
+            "hipporag.pdf",
+            "hipporag2.pdf",
+            "rag-survey.pdf",
+            "raptor.pdf"
+          ]
+        },
+        {
+          "question_id": "x14-control-no-cross-cluster-link",
+          "retrieved": 25,
+          "found": [],
+          "elapsed_ms": 42.7,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": null,
+            "3": null,
+            "5": null,
+            "10": null
+          },
+          "documents_reached": [
+            "llama.pdf",
+            "ms-graphrag.pdf",
+            "rag-lewis.pdf",
+            "rag-survey.pdf",
+            "realm.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "strategy": "fused(k=60, graph=0.1)",
+      "ms_per_question": 5.6,
+      "averages": {
+        "1": {
+          "k": 1,
+          "recall": 0.07142857142857142,
+          "precision": 0.14285714285714285,
+          "mrr": 0.14285714285714285,
+          "hit": 0.14285714285714285
+        },
+        "3": {
+          "k": 3,
+          "recall": 0.07142857142857142,
+          "precision": 0.047619047619047616,
+          "mrr": 0.14285714285714285,
+          "hit": 0.14285714285714285
+        },
+        "5": {
+          "k": 5,
+          "recall": 0.10714285714285714,
+          "precision": 0.042857142857142864,
+          "mrr": 0.15714285714285717,
+          "hit": 0.21428571428571427
+        },
+        "10": {
+          "k": 10,
+          "recall": 0.14285714285714285,
+          "precision": 0.028571428571428574,
+          "mrr": 0.16507936507936508,
+          "hit": 0.2857142857142857
+        }
+      },
+      "connection_averages": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "cross_document_questions": 13,
+      "questions": [
+        {
+          "question_id": "x01-deference-to-an-agency-reading",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x02-what-courts-do-instead-of-chevron",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x03-deference-to-a-regulation-reading",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 4.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x04-eavesdropping-without-a-trespass",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 2.9,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "katz-v-us-1967.pdf",
+            "kyllo-v-us-2001.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x05-information-handed-to-a-company",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 4.7,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "us-v-miller-1976.pdf"
+          ]
+        },
+        {
+          "question_id": "x06-model-size-against-training-tokens",
+          "retrieved": 10,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 5.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.1111111111111111,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf",
+            "llama.pdf"
+          ]
+        },
+        {
+          "question_id": "x07-tokens-for-a-70b-model",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 5.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.2,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.2,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        },
+        {
+          "question_id": "x08-training-past-compute-optimal",
+          "retrieved": 10,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 6.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.5,
+              "precision": 1.0,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 1.0,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        },
+        {
+          "question_id": "x09-is-next-sentence-prediction-necessary",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 7.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "bert.pdf",
+            "gpt3.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x10-what-replaced-next-sentence-prediction",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 5.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "gpt3.pdf",
+            "megatron-lm.pdf",
+            "roberta.pdf",
+            "sentence-bert.pdf"
+          ]
+        },
+        {
+          "question_id": "x11-does-a-knowledge-graph-help-rag",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 5.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "hipporag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf",
+            "realm.pdf"
+          ]
+        },
+        {
+          "question_id": "x12-graphrag-result-not-reproduced",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 6.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.5,
+              "precision": 1.0,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 1.0,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "lightrag.pdf",
+            "ms-graphrag.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x13-where-graph-methods-win",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "ms-graphrag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x14-control-no-cross-cluster-link",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": null,
+            "3": null,
+            "5": null,
+            "10": null
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "control-adversarial-tree-child-networks.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "strategy": "fused(k=60, graph=0.1)+cite(0.25)",
+      "ms_per_question": 5.7,
+      "averages": {
+        "1": {
+          "k": 1,
+          "recall": 0.03571428571428571,
+          "precision": 0.07142857142857142,
+          "mrr": 0.07142857142857142,
+          "hit": 0.07142857142857142
+        },
+        "3": {
+          "k": 3,
+          "recall": 0.07142857142857142,
+          "precision": 0.047619047619047616,
+          "mrr": 0.09523809523809523,
+          "hit": 0.14285714285714285
+        },
+        "5": {
+          "k": 5,
+          "recall": 0.10714285714285714,
+          "precision": 0.042857142857142864,
+          "mrr": 0.10952380952380951,
+          "hit": 0.21428571428571427
+        },
+        "10": {
+          "k": 10,
+          "recall": 0.17857142857142858,
+          "precision": 0.03571428571428571,
+          "mrr": 0.11666666666666667,
+          "hit": 0.2857142857142857
+        }
+      },
+      "connection_averages": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.07692307692307693
+      },
+      "cross_document_questions": 13,
+      "questions": [
+        {
+          "question_id": "x01-deference-to-an-agency-reading",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x02-what-courts-do-instead-of-chevron",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 5.7,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x03-deference-to-a-regulation-reading",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 5.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x04-eavesdropping-without-a-trespass",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 3.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "katz-v-us-1967.pdf",
+            "kyllo-v-us-2001.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x05-information-handed-to-a-company",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 3.6,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "us-v-miller-1976.pdf"
+          ]
+        },
+        {
+          "question_id": "x06-model-size-against-training-tokens",
+          "retrieved": 10,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 5.6,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.1,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "llama.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x07-tokens-for-a-70b-model",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 6.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.2,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.2,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf"
+          ]
+        },
+        {
+          "question_id": "x08-training-past-compute-optimal",
+          "retrieved": 10,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 5.6,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.5,
+              "precision": 1.0,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 1.0,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x09-is-next-sentence-prediction-necessary",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "gpt3.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x10-what-replaced-next-sentence-prediction",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.6,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "gpt3.pdf",
+            "megatron-lm.pdf",
+            "roberta.pdf",
+            "sentence-bert.pdf"
+          ]
+        },
+        {
+          "question_id": "x11-does-a-knowledge-graph-help-rag",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "hipporag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf",
+            "realm.pdf"
+          ]
+        },
+        {
+          "question_id": "x12-graphrag-result-not-reproduced",
+          "retrieved": 10,
+          "found": [
+            0,
+            1
+          ],
+          "elapsed_ms": 6.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 1.0,
+              "precision": 0.2,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 1.0
+          },
+          "documents_reached": [
+            "graphrag-bench.pdf",
+            "lightrag.pdf",
+            "ms-graphrag.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x13-where-graph-methods-win",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 6.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "ms-graphrag.pdf",
+            "rag-survey.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x14-control-no-cross-cluster-link",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 5.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": null,
+            "3": null,
+            "5": null,
+            "10": null
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "control-adversarial-tree-child-networks.pdf",
+            "kaplan-scaling-laws.pdf",
+            "llama.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "strategy": "fused(k=60, graph=0.1)+cite(0.25)+rerank",
+      "ms_per_question": 3862.5,
+      "averages": {
+        "1": {
+          "k": 1,
+          "recall": 0.03571428571428571,
+          "precision": 0.07142857142857142,
+          "mrr": 0.07142857142857142,
+          "hit": 0.07142857142857142
+        },
+        "3": {
+          "k": 3,
+          "recall": 0.14285714285714285,
+          "precision": 0.09523809523809523,
+          "mrr": 0.15476190476190474,
+          "hit": 0.2857142857142857
+        },
+        "5": {
+          "k": 5,
+          "recall": 0.17857142857142858,
+          "precision": 0.07142857142857142,
+          "mrr": 0.15476190476190474,
+          "hit": 0.2857142857142857
+        },
+        "10": {
+          "k": 10,
+          "recall": 0.34523809523809523,
+          "precision": 0.07857142857142858,
+          "mrr": 0.19512471655328797,
+          "hit": 0.6428571428571429
+        }
+      },
+      "connection_averages": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.07692307692307693,
+        "10": 0.07692307692307693
+      },
+      "cross_document_questions": 13,
+      "questions": [
+        {
+          "question_id": "x01-deference-to-an-agency-reading",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 5951.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.1111111111111111,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chevron-v-nrdc-1984.pdf",
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x02-what-courts-do-instead-of-chevron",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 3530.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chevron-v-nrdc-1984.pdf",
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x03-deference-to-a-regulation-reading",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 3222.5,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "kisor-v-wilkie-2019.pdf",
+            "loper-bright-v-raimondo-2024.pdf"
+          ]
+        },
+        {
+          "question_id": "x04-eavesdropping-without-a-trespass",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 4399.4,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "katz-v-us-1967.pdf",
+            "us-v-jones-2012.pdf"
+          ]
+        },
+        {
+          "question_id": "x05-information-handed-to-a-company",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 4218.6,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "carpenter-v-us-2018.pdf",
+            "us-v-miller-1976.pdf"
+          ]
+        },
+        {
+          "question_id": "x06-model-size-against-training-tokens",
+          "retrieved": 10,
+          "found": [
+            1
+          ],
+          "elapsed_ms": 3473.9,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.1,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf",
+            "llama.pdf"
+          ]
+        },
+        {
+          "question_id": "x07-tokens-for-a-70b-model",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 3732.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.5,
+              "precision": 1.0,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 1.0,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 1.0,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "llama.pdf"
+          ]
+        },
+        {
+          "question_id": "x08-training-past-compute-optimal",
+          "retrieved": 10,
+          "found": [
+            0,
+            1
+          ],
+          "elapsed_ms": 3578.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 1.0,
+              "precision": 0.4,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 1.0,
+              "precision": 0.3,
+              "mrr": 0.3333333333333333,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 1.0,
+            "10": 1.0
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf",
+            "llama.pdf"
+          ]
+        },
+        {
+          "question_id": "x09-is-next-sentence-prediction-necessary",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 3826.2,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.14285714285714285,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "gpt3.pdf",
+            "realm.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x10-what-replaced-next-sentence-prediction",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 3490.8,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.1,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "albert.pdf",
+            "bert.pdf",
+            "gpt3.pdf",
+            "roberta.pdf",
+            "t5.pdf"
+          ]
+        },
+        {
+          "question_id": "x11-does-a-knowledge-graph-help-rag",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 3754.0,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.3333333333333333,
+              "precision": 0.1,
+              "mrr": 0.1111111111111111,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "hipporag2.pdf",
+            "ms-graphrag.pdf",
+            "rag-vs-graphrag.pdf",
+            "realm.pdf"
+          ]
+        },
+        {
+          "question_id": "x12-graphrag-result-not-reproduced",
+          "retrieved": 10,
+          "found": [
+            0
+          ],
+          "elapsed_ms": 3654.7,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.5,
+              "precision": 0.3333333333333333,
+              "mrr": 0.5,
+              "hit": 1.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.5,
+              "precision": 0.2,
+              "mrr": 0.5,
+              "hit": 1.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.5,
+              "precision": 0.1,
+              "mrr": 0.5,
+              "hit": 1.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graphrag-bench.pdf",
+            "lightrag.pdf",
+            "ms-graphrag.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x13-where-graph-methods-win",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 3607.1,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0,
+            "10": 0.0
+          },
+          "documents_reached": [
+            "graph-rag-survey.pdf",
+            "graphrag-bench.pdf",
+            "ms-graphrag.pdf",
+            "rag-vs-graphrag.pdf"
+          ]
+        },
+        {
+          "question_id": "x14-control-no-cross-cluster-link",
+          "retrieved": 10,
+          "found": [],
+          "elapsed_ms": 3635.3,
+          "scores": {
+            "1": {
+              "k": 1,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "3": {
+              "k": 3,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "5": {
+              "k": 5,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            },
+            "10": {
+              "k": 10,
+              "recall": 0.0,
+              "precision": 0.0,
+              "mrr": 0.0,
+              "hit": 0.0
+            }
+          },
+          "connection": {
+            "1": null,
+            "3": null,
+            "5": null,
+            "10": null
+          },
+          "documents_reached": [
+            "chinchilla.pdf",
+            "kaplan-scaling-laws.pdf",
+            "llama.pdf"
+          ]
+        }
+      ]
+    }
+  ],
+  "unreachable": {
+    "x01-deference-to-an-agency-reading": [
+      1
+    ],
+    "x02-what-courts-do-instead-of-chevron": [
+      1
+    ],
+    "x03-deference-to-a-regulation-reading": [
+      1
+    ],
+    "x04-eavesdropping-without-a-trespass": [
+      0,
+      1
+    ],
+    "x05-information-handed-to-a-company": [
+      0,
+      1,
+      2
+    ],
+    "x06-model-size-against-training-tokens": [
+      0
+    ],
+    "x07-tokens-for-a-70b-model": [
+      1
+    ],
+    "x09-is-next-sentence-prediction-necessary": [
+      1
+    ],
+    "x10-what-replaced-next-sentence-prediction": [
+      1
+    ],
+    "x11-does-a-knowledge-graph-help-rag": [
+      1,
+      2
+    ],
+    "x13-where-graph-methods-win": [
+      0
+    ],
+    "x14-control-no-cross-cluster-link": [
+      0
+    ]
+  }
+}

@@ -152,5 +152,15 @@ class CitationSearch(Protocol):
         ...
 
 
+class CitationExpansion(Protocol):
+    """The citation hop as the evaluation harness and the fuser need it: one ranked list of
+    chunks from documents the seeds are cited-connected to. A port because the harness takes
+    ports and not the application, and because a test of the harness has to be able to say
+    "the hop returned THIS" without standing up a vector index and a graph."""
+
+    def expand(self, query: str, seed_chunks: list[RetrievedChunk], top_k: int, tenant_id: str,
+               doc_ids: list[str] | None = None) -> list[RetrievedChunk]: ...
+
+
 class Reranker(Protocol):
     def rerank(self, chunks: list[RetrievedChunk], query: str) -> list[RetrievedChunk]: ...

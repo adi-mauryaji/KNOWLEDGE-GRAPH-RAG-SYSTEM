@@ -70,6 +70,8 @@ def build_retrieval_stack(settings: Settings) -> RetrievalStack:
         expand_documents=settings.CITATION_EXPAND_DOCUMENTS,
         min_score=settings.CITATION_MIN_SCORE,
         chunks_per_document=settings.CITATION_CHUNKS_PER_DOCUMENT,
+        scoped_keyword=settings.CITATION_SCOPED_KEYWORD,
+        rrf_k=settings.RRF_K,
     ) if settings.CITATION_EXPANSION else None
     retriever = HybridRetriever(vector_index, graph_store, reranker,
                                 min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K,
