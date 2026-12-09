@@ -31,6 +31,13 @@ class Knobs:
     use_graph: bool = True
     use_citations: bool = True       # score the citation expansion, and include it in the fused rows
     rerank: bool = True              # also score the configured Reranker on top of the first fused row
+    # How deep each retriever goes. None means the production rule, `pool_size(max_k)` = 40 at
+    # k=10. Overridable because depth turned out to decide what is reachable at all: every one
+    # of the 28 real expectations is in dense or BM25 somewhere, but only 17 within 40 - 20
+    # within 80, 23 within 160 and all 28 within 320 (ADR-021). A deeper pool costs
+    # milliseconds in search and nothing in the reranker, which reads `top_n` whatever the
+    # pool holds.
+    pool_depth: int | None = None
 
     @property
     def max_k(self) -> int:
@@ -38,7 +45,7 @@ class Knobs:
 
     @property
     def pool(self) -> int:
-        return HybridRetriever.pool_size(self.max_k)
+        return self.pool_depth or HybridRetriever.pool_size(self.max_k)
 
 
 @dataclass(frozen=True)

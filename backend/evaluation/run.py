@@ -61,6 +61,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="RRF weight on the citation list; a fused row per value "
                              f"(default {settings.RRF_WEIGHT_CITATION})")
     parser.add_argument("--no-rerank", action="store_true", help="skip the configured reranker's row")
+    parser.add_argument("--pool", type=int,
+                        help="how deep each retriever goes (default: the production rule, "
+                             "max(largest cutoff * 4, 20))")
     parser.add_argument("--tenant", help="tenant to query (default: the golden set's, else DEFAULT_TENANT_ID)")
     parser.add_argument("--per-question", action="store_true", help="also print every question's scores")
     parser.add_argument("--json", type=Path, help="write the full result to this file")
@@ -204,7 +207,7 @@ async def main(argv: list[str] | None = None) -> int:
     knobs = Knobs(cutoffs=args.cutoffs, min_score=args.min_score, rrf_ks=args.rrf_k,
                   graph_weights=args.graph_weight, use_graph=not args.no_graph,
                   citation_weights=args.citation_weight, use_citations=not args.no_citations,
-                  rerank=not args.no_rerank)
+                  rerank=not args.no_rerank, pool_depth=args.pool)
     stack = build_retrieval_stack(settings)
     if knobs.use_graph:
         get_driver().verify_connectivity()

@@ -422,3 +422,22 @@ async def test_the_reach_column_is_in_the_table():
     table = format_table(evaluation)
     header = next(line for line in table.splitlines() if line.startswith("strategy"))
     assert "reach" in header
+
+
+async def test_the_pool_depth_can_be_overridden_and_is_what_the_retrievers_are_asked_for():
+    """Depth decides what is reachable at all: of the 28 real expectations only 17 are in
+    dense or BM25 within 40, and all 28 are within 320 (ADR-021). Without this knob the pool
+    was pinned to `pool_size(max_k)` and had never been swept."""
+    vector, graph = build_stack()
+    knobs = Knobs(cutoffs=(10,), rerank=False, pool_depth=160)
+
+    assert knobs.pool == 160
+    await evaluate(GOLDEN, vector, graph, BadReranker(), tenant_id="t1", knobs=knobs)
+
+    assert [call[1] for call in vector.search_calls] == [160, 160]
+    assert [call[1] for call in vector.keyword_calls] == [160, 160]
+
+
+async def test_without_the_override_the_pool_is_the_production_rule():
+    knobs = Knobs(cutoffs=(10,))
+    assert knobs.pool == 40
