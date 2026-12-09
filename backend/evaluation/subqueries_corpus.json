@@ -1,0 +1,68 @@
+{
+  "name": "hand-written decompositions of golden_set_corpus v1",
+  "notes": "One sub-query per half of each cross-document question, written to measure whether query decomposition moves the passages the cross-encoder rejects (ADR-022). DISCIPLINE: each is written from the QUESTION's own structure, never from the expected passage's wording, and none names a document - a sub-query paraphrasing the answer string would only prove that lexical search finds a phrase already known. These are what a decomposer could produce knowing only the question. x14 is decomposed too, and that is deliberate: each of its halves is individually answerable, so decomposition is the first mechanism that could make the control fire. It did not - the control scored 0.00 under every merge tried.",
+  "measured_2026_12_09": {
+    "part_a": "The expected chunk's cross-encoder logit under the full question vs under its best sub-query: 18 of 28 rise by more than 1.0, and the emphatic rejections are exactly the ones that move - carpenter -9.32 -> +6.91, roberta -10.26 -> -0.06, rag-vs-graphrag -7.74 -> +2.37, smith -7.10 -> +1.99. The rejections are the point-wise objective meeting a set-level question, not model weakness.",
+    "part_b": "A higher logit is necessary and NOT sufficient: under the same sub-query the competing chunks rise too. Best merge (score-merge over the sub-lists, each reranked under its own sub-query) scores recall@10 0.31 against the single query's 0.31, mrr 0.19 -> 0.22, conn@10 0.08 -> 0.15 - one question on n=13 - at 2-3x the query latency. Measured at pool 80 (top_k=20), so not comparable with the pool-40 numbers elsewhere."
+  },
+  "subqueries": {
+    "x01-deference-to-an-agency-reading": [
+      "When a statute is ambiguous, must a court defer to the agency's reasonable interpretation?",
+      "Has the rule requiring courts to defer to an agency's interpretation been overruled?"
+    ],
+    "x02-what-courts-do-instead-of-chevron": [
+      "What must a court do when an agency and a challenger read a statute differently?",
+      "What was the earlier rule for resolving a statutory ambiguity in the agency's favour?"
+    ],
+    "x03-deference-to-a-regulation-reading": [
+      "What must a court do before deferring to an agency's reading of its own regulation?",
+      "What is the standard for deferring to an agency's interpretation of an ambiguous statute?"
+    ],
+    "x04-eavesdropping-without-a-trespass": [
+      "Is wiretapping a search when the police never physically enter the premises?",
+      "Does the Fourth Amendment require a physical trespass for a search to occur?"
+    ],
+    "x05-information-handed-to-a-company": [
+      "Do you retain a Fourth Amendment interest in records voluntarily given to a third party?",
+      "Is there a Fourth Amendment interest in bank records held by a bank?",
+      "Does the third-party doctrine apply to cell phone location records?"
+    ],
+    "x06-model-size-against-training-tokens": [
+      "For a fixed compute budget, is it better to train a very large model?",
+      "How should model size and the number of training tokens be traded off under a compute budget?"
+    ],
+    "x07-tokens-for-a-70b-model": [
+      "How many training tokens does a 70B parameter model need to be compute-optimal?",
+      "What did earlier scaling work say about how sample-efficient large models are?"
+    ],
+    "x08-training-past-compute-optimal": [
+      "Why train a smaller model on far more data than the compute-optimal point?",
+      "What is the compute-optimal rule for model size against training tokens?"
+    ],
+    "x09-is-next-sentence-prediction-necessary": [
+      "What is the next sentence prediction objective used in pre-training?",
+      "Does removing the next sentence prediction objective hurt downstream performance?"
+    ],
+    "x10-what-replaced-next-sentence-prediction": [
+      "What objective was proposed to replace next sentence prediction?",
+      "What evidence showed that next sentence prediction was ineffective?"
+    ],
+    "x11-does-a-knowledge-graph-help-rag": [
+      "Does building a knowledge graph over a corpus improve retrieval-augmented question answering?",
+      "Do knowledge-graph-based GraphRAG methods underperform plain RAG on question answering?",
+      "On which kinds of task are graph-based retrieval methods evaluated?"
+    ],
+    "x12-graphrag-result-not-reproduced": [
+      "Has anyone failed to reproduce the advantage claimed for community-based GraphRAG?",
+      "What advantage does community-based GraphRAG claim for global search?"
+    ],
+    "x13-where-graph-methods-win": [
+      "On which kinds of question do graph-based retrieval methods beat plain RAG?",
+      "Which graph retrieval method wins on multi-hop reasoning questions?"
+    ],
+    "x14-control-no-cross-cluster-link": [
+      "How does the phylogenetic tree-child network constraint work?",
+      "What is the compute-optimal token budget for a language model?"
+    ]
+  }
+}
