@@ -178,9 +178,19 @@ class Retrieval:
     adapter imports it from here, so `from retrieval.hybrid_retriever import Retrieval`
     still resolves.
     """
-    context: str          # exactly what the LLM reads; marker `[n]` is the nth chunk below
-    chunks: list[RetrievedChunk]
+    context: str          # exactly what the LLM reads
+    chunks: list[RetrievedChunk]                             # the ranked top_k: retrieval's output
     breakdown: dict[str, int] = field(default_factory=dict)  # retriever -> chunks it contributed
+    # The chunks `context` actually holds, in marker order - `[n]` is the nth of THESE. None
+    # means "all of `chunks`", which is what a retriever that cannot truncate returns. Kept
+    # apart from `chunks` because the evaluation harness scores `chunks` as retrieval's output,
+    # and shrinking that would silently restate every recall@k this project has recorded.
+    context_chunks: list[RetrievedChunk] | None = None
+
+    @property
+    def prompt_chunks(self) -> list[RetrievedChunk]:
+        """What a citation marker indexes into: never a chunk the model was not shown."""
+        return self.chunks if self.context_chunks is None else self.context_chunks
 
 
 class Retriever(Protocol):

@@ -17,6 +17,7 @@ from ingestion.pdf_loader import PDFLoader
 from llm.llm_factory import get_llm
 from core.telemetry import LogTelemetry, NullTelemetry
 from retrieval.citation_retriever import CitationRetriever
+from retrieval.context_builder import ContextBuilder
 from retrieval.hybrid_retriever import HybridRetriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.reranker import PassThroughReranker
@@ -80,6 +81,7 @@ def build_retrieval_stack(settings: Settings) -> RetrievalStack:
         max_hops=settings.CITATION_MAX_HOPS,
     ) if settings.CITATION_EXPANSION else None
     retriever = HybridRetriever(vector_index, graph_store, reranker,
+                                context_builder=ContextBuilder(settings.MAX_CONTEXT_TOKENS),
                                 min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K,
                                 weights=settings.rrf_weights, citation_retriever=citations,
                                 telemetry=telemetry)

@@ -112,4 +112,12 @@ class HybridRetriever:
         if citation or self.citation_retriever is not None:
             names.append(CITATION)
         breakdown = {name: sum(1 for c in top if name in found_by[c.chunk_id]) for name in names}
-        return Retrieval(context=self.context_builder.build(top, query), chunks=top, breakdown=breakdown)
+        built = self.context_builder.build(top)
+        if built.dropped:
+            # Worth a line of its own: these chunks were retrieved, ranked, and still never
+            # shown to the model, and before this nothing anywhere said so.
+            with self.telemetry.span("context", kept=len(built.chunks), dropped=built.dropped,
+                                     est_tokens=built.estimated_tokens):
+                pass
+        return Retrieval(context=built.text, chunks=top, breakdown=breakdown,
+                         context_chunks=built.chunks)

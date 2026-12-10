@@ -135,6 +135,11 @@ class Settings(BaseSettings):
 
     # Retrieval
 
+    # Token ceiling on the context, estimated at 4 characters a token. It was hardcoded at
+    # 4000 where no setting could reach it, and it BINDS: at top_k=10 on 2026-12-10, 12 of the
+    # 30-question set's questions went over it and 13 ranked chunks never reached the prompt,
+    # while the cross-document set's median was 2956. Raise it with top_k, not alone.
+    MAX_CONTEXT_TOKENS: int = 4000
     DEFAULT_TOP_K: int = 5
     MIN_RELEVANCE_SCORE: float = 0.5
     # Reciprocal rank fusion of dense, BM25 and graph results: score = sum w / (RRF_K + rank)

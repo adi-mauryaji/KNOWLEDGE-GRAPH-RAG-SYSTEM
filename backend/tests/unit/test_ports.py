@@ -475,3 +475,37 @@ async def test_a_refused_question_is_still_traced():
     assert result.answer == NO_ANSWER
     assert len(lines) == 1 and lines[0].startswith("answer ")
     assert "refused=True" in lines[0]
+
+
+async def test_a_marker_for_a_chunk_the_budget_dropped_is_invented_not_valid():
+    """The bug this pins: `chunks` is the ranked top_k and the context may hold fewer.
+
+    Measured 2026-12-10 — at top_k=10 the 4000-token ceiling dropped a ranked chunk on 12 of
+    the 30-question set's questions. Resolving `[3]` against a chunk the model was never shown
+    would report an invented citation as a valid one, and the answer-level metric would count
+    that chunk as "in context".
+    """
+    shown, dropped = [chunk("c1"), chunk("c2")], chunk("c3")
+    retrieval = Retrieval(context="[1] ..\n\n[2] ..", chunks=[*shown, dropped],
+                          context_chunks=shown)
+
+    class TruncatingRetriever:
+        async def retrieve(self, query, top_k, doc_ids, tenant_id, use_graph=True):
+            return retrieval
+
+    result = await ChatService(TruncatingRetriever(),
+                               FakeLLM("From the third source [3].")).answer_query(
+        "q", tenant_id="t1")
+
+    assert result.citation_report.out_of_range == [3]
+    assert result.citation_report.valid == []
+    assert [c.chunk_id for c in result.chunks] == ["c1", "c2"], "the chunks the model was shown"
+    assert result.chunks_retrieved == 2
+
+
+async def test_without_truncation_the_prompt_chunks_are_every_ranked_chunk():
+    """`context_chunks=None` means "nothing was dropped", which is the ordinary case and what
+    a retriever that cannot truncate returns."""
+    chunks = [chunk("c1"), chunk("c2")]
+
+    assert Retrieval(context="x", chunks=chunks).prompt_chunks == chunks

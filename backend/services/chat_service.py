@@ -59,15 +59,18 @@ class ChatService:
             with self.telemetry.span("llm", context_chars=len(retrieval.context)):
                 raw_answer = await self.llm.complete(system=RAG_SYSTEM_PROMPT, user=prompt)
 
-            # Step 4: Extract citations from answer
-            citations = self.citation_service.extract_citations(answer=raw_answer, retrieved_chunks=retrieval.chunks)
+            # Step 4: Extract citations from answer. `prompt_chunks`, not `chunks`: the
+            # context's budget can drop a ranked chunk, and resolving `[10]` against a chunk
+            # the model never saw would invent a citation instead of catching one.
+            shown = retrieval.prompt_chunks
+            citations = self.citation_service.extract_citations(answer=raw_answer, retrieved_chunks=shown)
 
             # Step 5: Check them. This reports and does not rewrite the answer - the model's text is
             # what it said, and silently editing it would hide the failure the check exists to show.
             with self.telemetry.span("cite-check") as span:
-                report = self.citation_checker.check(answer=raw_answer,
-                                                     retrieved_chunks=retrieval.chunks)
+                report = self.citation_checker.check(answer=raw_answer, retrieved_chunks=shown)
                 span.set(markers=len(report.markers), ok=report.ok)
-            whole.set(chunks=len(retrieval.chunks), cited=len(report.valid))
-            return ChatResult(raw_answer, citations, len(retrieval.chunks), retrieval.breakdown,
-                              report, retrieval.context, retrieval.chunks)
+            whole.set(chunks=len(shown), dropped=len(retrieval.chunks) - len(shown),
+                      cited=len(report.valid))
+            return ChatResult(raw_answer, citations, len(shown), retrieval.breakdown,
+                              report, retrieval.context, shown)

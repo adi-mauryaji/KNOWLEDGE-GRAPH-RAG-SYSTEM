@@ -1,0 +1,335 @@
+{
+  "golden_set": {
+    "name": "corpus cross-document v1",
+    "path": "evaluation/golden_set_corpus.json",
+    "questions": 14
+  },
+  "tenant_id": "default",
+  "knobs": {
+    "top_k": 10,
+    "judge": true,
+    "rpm": 15,
+    "max_context_tokens": 4000,
+    "chat_model": "gemini-3.5-flash-lite",
+    "judge_is_the_same_model_family": true
+  },
+  "summary": {
+    "questions": 14,
+    "expectations": 29,
+    "in_context": 10,
+    "cited": 9,
+    "cited_of_expected": 0.3103448275862069,
+    "cited_of_in_context": 0.9,
+    "ignored_in_context": 1,
+    "refused": 1,
+    "citation_ok": 14,
+    "invented_markers": 0,
+    "faithfulness": 0.9923076923076923,
+    "faithfulness_judged": 13,
+    "relevancy": 1.0,
+    "relevancy_judged": 13,
+    "controls": 1,
+    "controls_refused": 1,
+    "ms_per_question": 5573.358570928382
+  },
+  "questions": [
+    {
+      "question_id": "x01-deference-to-an-agency-reading",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 8781.268519999685,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: \nYes, under certain circumstances, if a statute is silent or ambiguous, a court must cede the primary interpretive role and accept an agency's interpretation as long as it is within the sphere of reasonable readings (or a permissible construction) [1][9]. However, courts also must exercise independent judgment and may not defer to an agency interpretation of the law simply because a statute is ambiguous [3].\n\n- Supporting details with citations:\n  - If a court concludes that a statute is silent or ambiguous after utilizing its legal toolkit, it must cede the primary interpretive role, asking only whether the agency's construction is \"reasonable\" or a \"permissible construction\" [1][9]. If the reading falls within that permissible or reasonable sphere, the agency's interpretation controls [1]. This rule rests on a presumption about legislative intent regarding what Congress wants when a statute contains an ambiguity or a gap [1].\n  - Conversely, courts must exercise independent judgment in deciding whether an agency acts within its statutory authority under the APA, and courts need not\u2014and under the APA may not\u2014defer to an agency interpretation of the law simply because a statute is ambiguous [3].\n\n- Confidence note: \nThe provided documents reflect differing legal frameworks and case law (such as *Chevron* and *Loper Bright*), which present nuanced views on whether and when deference is required versus when courts must exercise independent judgment [1][3][9]."
+    },
+    {
+      "question_id": "x02-what-courts-do-instead-of-chevron",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5144.107313999484,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: \nWhen facing statutory ambiguities\u2014including in agency cases\u2014courts are required to use all relevant interpretive tools to independently determine the best reading of the statute, rather than deferring to an agency's interpretation simply because the statute is ambiguous [1][3][10]. \n\n- Supporting details with citations:\n  - Courts must exercise their independent legal judgment to decide whether an agency has acted within its statutory authority, as required by the Administrative Procedure Act (APA) [3].\n  - Courts are not relieved of their obligation to independently interpret statutes when confronting ambiguities [1][6]. Instead, they use every tool at their disposal to determine the single best reading\u2014defined as the reading the court would have reached if no agency were involved [1][6][10].\n  - In statutory interpretation, if an interpretation is not the best one found by the court after applying all relevant tools, it is not considered permissible [1][10]. \n  - While careful attention to the Executive Branch's judgment may help inform the inquiry, and courts must respect statutory delegations made consistent with constitutional limits, courts are not required (and under the APA may not) defer to an agency interpretation simply because a statute is ambiguous [3].\n\n- Confidence note: The information is fully supported by the provided documents, though it reflects the specific legal standards and critiques surrounding the overturning of *Chevron* deference."
+    },
+    {
+      "question_id": "x03-deference-to-a-regulation-reading",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 4993.885083999885,
+      "evidence": {
+        "total": 2,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: Before a court can afford *Auer* deference to an agency's interpretation of its regulation, it must first exhaust all traditional tools of construction and determine that the regulation is genuinely ambiguous [1].\n\n- Supporting details with citations:\n  - A court must carefully consider the text, structure, history, and purpose of the regulation before resorting to deference [1].\n  - A court must apply all traditional methods of interpretation and enforce the plain meaning that those methods uncover; there is no thought of deference unless the regulation remains genuinely susceptible to multiple reasonable meanings [7].\n  - Even if genuine ambiguity remains, the agency's reading must fall within the bounds of reasonable interpretation [1], and the court must independently inquire whether the character and context of the agency interpretation entitle it to controlling weight [1], ensuring it reflects an authoritative, expertise-based, and \"fair and considered judgment\" rather than a merely convenient litigating position or post hoc rationalization [2][5].\n\n- Confidence note: The information is fully supported by the provided documents."
+    },
+    {
+      "question_id": "x04-eavesdropping-without-a-trespass",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5921.138908999637,
+      "evidence": {
+        "total": 2,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer:** Historically, wiretapping where the taps are made outside the premises (such as in nearby streets) and without physical trespass has been held not to be a search under the Fourth Amendment [7]. However, more recent case law establishes that the interception of conversations reasonably intended to be private can constitute a \"search and seizure\" even without the examination or taking of physical property or physical penetration [5].\n\n- **Supporting details:**\n  - In *Olmstead v. United States* (1928), the Court found that the Fourth Amendment did not apply because the wiretaps from house lines were made in the streets near the houses, meaning there was no physical search or entry of the house or person [2][7]. \n  - Similarly, in *Goldman v. United States*, the Court concluded no search occurred when a detectaphone was placed on the outer wall of an office without physical penetration of the premises [5][7].\n  - Conversely, later jurisprudence established that intercepting conversations reasonably intended to be private can constitute a \"search and seizure,\" noting that the examination or taking of physical property is not required [5], and that reasonable expectations of privacy may be defeated by electronic as well as physical invasion [5].\n\n- **Confidence note:** The provided documents contain differing views and legal evolution over time regarding wiretapping and electronic eavesdropping, shifting from a strict trespass-based rule (*Olmstead*, *Goldman*) to recognizing electronic interception as a search (*Katz*)."
+    },
+    {
+      "question_id": "x05-information-handed-to-a-company",
+      "spans_documents": 3,
+      "refused": false,
+      "elapsed_ms": 4900.33450700048,
+      "evidence": {
+        "total": 3,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: No, individuals do not retain a protected Fourth Amendment interest in records that are possessed, owned, and controlled by a third party, such as a bank or a phone company [3][8][10].\n\n- Supporting details with citations:\n  - The Fourth Amendment does not prohibit obtaining information that has been revealed to a third party and conveyed to government authorities [3].\n  - In *United States v. Miller*, the Court ruled that a bank depositor has no legitimate \"expectation of privacy\" or protected Fourth Amendment interest in bank records (such as checks and deposit slips) because they are records of transactions to which the bank itself was a party and are owned, kept, and controlled by the third-party bank [2][4][8][10].\n  - Similarly, individuals lack protected Fourth Amendment interests in records (such as cell-site records or telephone call records) that are possessed, owned, and controlled exclusively by third-party service providers like phone companies, as individuals give up \"dominion and control\" over that information [8][10]."
+    },
+    {
+      "question_id": "x06-model-size-against-training-tokens",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5373.766173000149,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: \nFor a fixed compute budget, model size and the number of training tokens should be scaled in equal proportions (for every doubling of model size, the number of training tokens should also be doubled) [2][8][10]. Rather than prioritizing ever-larger models, the best performances are achieved by smaller models trained on more data [4].\n\n- Supporting details with citations:\n  - When increasing compute, model parameters and training tokens should be increased equally [8][10].\n  - Past large language models have been significantly under-trained because of a predominant focus on increasing model size while keeping training data constant [10]. \n  - For example, the authors predict based on compute-optimal frontiers that for the budget used to train Gopher, an optimal model should be 4 times smaller and trained on 4 times more tokens (which led to the creation of the 70B Chinchilla model trained on 1.4 trillion tokens) [1].\n  - Similarly, LLaMA research notes that smaller models trained longer on more tokens ultimately achieve better performance and are cheaper at inference [4].\n\n- Confidence note: The information is fully supported by the provided documents, with consensus pointing to scaling model size and training tokens equally for a given compute budget."
+    },
+    {
+      "question_id": "x07-tokens-for-a-70b-model",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5446.779183999752,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 2,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: \nA compute-optimal 70B-parameter model should be trained on 1.4 trillion tokens, which revised earlier guidance from Kaplan et al. (2020) that recommended scaling model size significantly faster than the number of training tokens [1][4][7].\n\n- Supporting details with citations:\n  - **Optimal Tokens for 70B:** Based on the compute-optimal frontier, a compute-optimal 70B model (such as Chinchilla) is predicted to be trained on 1.4 trillion tokens [1]. \n  - **Previous Guidance/Revision:** Kaplan et al. (2020) previously suggested that for a 10x increase in computational budget, model size should increase by a factor of 5.5 while the number of training tokens should only increase by 1.8x [7]. In contrast, the provided research finds that model size and the number of training tokens should be scaled in equal proportions (for every doubling of model size, the number of training tokens should also be doubled) [4][7]. \n\n- Confidence note: \nThe information is fully supported by the provided documents, which explicitly detail the token count for the 70B model [1] and compare the new findings against the earlier work of Kaplan et al. (2020) [4][7]."
+    },
+    {
+      "question_id": "x08-training-past-compute-optimal",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5597.766408000098,
+      "evidence": {
+        "total": 2,
+        "retrieved": 2,
+        "cited": 1,
+        "uncited": [
+          "chinchilla.pdf \u00b7 \"scaled in equal proportions\""
+        ]
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 2,
+      "control": false,
+      "faithfulness": 0.9,
+      "unsupported_claims": [
+        "Researchers typically train smaller models for longer than would be predicted by certain purely compute-optimal allocations."
+      ],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: \nTraining smaller models on more data than strictly indicated by certain compute-optimal points can reduce inference costs, greatly facilitate downstream usage on smaller hardware, and achieve better performance at inference when considering inference budgets.\n\n- Supporting details with citations:\n  - Reduced model size lowers inference costs considerably and makes it much easier to use downstream on smaller hardware [1].\n  - The energy cost of a large language model is amortized through inference and fine-tuning, meaning the benefits of a smaller, more optimally trained model extend past its immediate performance [1].\n  - When serving a language model at scale, the inference budget becomes critical; although it may be cheaper to train a larger model to a specific performance level, a smaller model trained longer (on more tokens) will ultimately be cheaper at inference [5]. For example, while Hoffmann et al. (2022) recommended a 10B model on 200B tokens, the LLaMA research found that a 7B model's performance continues to improve even past 1T tokens to achieve the best performance at various inference budgets [5].\n  - Additionally, researchers typically train smaller models for longer than would be predicted by certain purely compute-optimal allocations [9]."
+    },
+    {
+      "question_id": "x09-is-next-sentence-prediction-necessary",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5430.664875999355,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: \nWhile pre-training towards the next-sentence-prediction (NSP) task is demonstrated to be very beneficial to tasks like QA and NLI [1], subsequent studies found its impact unreliable and chose to eliminate it, leading to improvements in downstream task performance across several tasks [9]. Additionally, other models and studies found NSP's impact questionable or eliminated it [9].\n\n- Supporting details with citations:\n  - BERT uses the NSP task to train models to understand sentence relationships, which is beneficial for downstream tasks like Question Answering (QA) and Natural Language Inference (NLI) [1][4][7].\n  - Conversely, subsequent studies (such as Yang et al., 2019 and Liu et al., 2019) found NSP's impact to be unreliable, decided to eliminate it, and actually observed an improvement in downstream task performance across several tasks [9].\n  - The ineffectiveness of NSP is conjectured to be due to its lack of difficulty as a task compared to masked language modeling (MLM), as it conflates topic prediction and coherence prediction [9].\n\n- Confidence note: The provided documents present conflicting perspectives on the necessity of NSP (showing it is beneficial for BERT [1][4] while noting that other studies found it unreliable and eliminated it with good results [9]), so the answer reflects both viewpoints found in the text."
+    },
+    {
+      "question_id": "x10-what-replaced-next-sentence-prediction",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5326.639686999442,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: ALBERT introduced a self-supervised loss for sentence-order prediction (SOP) to replace the next-sentence prediction (NSP) objective [9].\n- Supporting details with citations: \n  - SOP primarily focuses on inter-sentence coherence [9].\n  - It was proposed to address the ineffectiveness of the original NSP loss [9], which studies found to have an unreliable impact (leading to its elimination in some models) [1][9] and to lack difficulty as a task compared to masked language modeling (MLM), as it conflates topic prediction and coherence prediction [1].\n- Confidence note: The information is fully supported by the provided text; no partial data limitations apply."
+    },
+    {
+      "question_id": "x11-does-a-knowledge-graph-help-rag",
+      "spans_documents": 3,
+      "refused": false,
+      "elapsed_ms": 5500.145945999975,
+      "evidence": {
+        "total": 3,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 2,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: Yes, structuring a retrieval corpus by building a knowledge graph (or using graph structures) improves the performance and contextual understanding of retrieval-augmented generation (RAG) systems for tasks like question answering [1, 2, 4, 5].\n\n- Supporting details with citations:\n  - Structure-augmented RAG methods, such as generating knowledge graphs or summaries to link related passages, help LLMs understand longer, more complex discourse like long stories [1].\n  - GraphRAG leverages external structured knowledge graphs to enhance the contextual understanding of language models, improve answers for downstream tasks, and retrieve the most relevant knowledge from databases [2].\n  - For global sensemaking questions over large datasets, GraphRAG approaches lead to substantial improvements over conventional RAG baselines regarding the comprehensiveness and diversity of generated answers [4].\n  - Graph structures allow systems to exploit relational signals among connected entities, documents, or chunks, supporting tasks like knowledge-graph question answering [5].\n\n- Confidence note: The provided documents uniformly support the conclusion that graph-based RAG methods improve question answering and retrieval tasks, and the information is complete enough to answer the question directly."
+    },
+    {
+      "question_id": "x12-graphrag-result-not-reproduced",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5632.576739999422,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Yes, the provided documents report that evaluations contrasting with the claims of Community-based GraphRAG with global search have been made [2][3]. \n- While Edge et al. previously found that Community-based GraphRAG with global search outperformed both local search and RAG, subsequent evaluations in the provided benchmark showed that Community-based GraphRAG (particularly with global search) generally underperforms RAG on the selected datasets [2][3]. This discrepancy is attributed to differences in evaluation focus (corpus-level global summarization versus queries targeting specific roles or events) and evaluation metrics (LLM-as-a-Judge without references versus reference-based metrics like ROUGE and BERTScore that emphasize factual coverage and fine-grained details) [2].\n\nConfidence note: The information is fully supported by the provided text [2][3]."
+    },
+    {
+      "question_id": "x13-where-graph-methods-win",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 5309.3808120001995,
+      "evidence": {
+        "total": 2,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer first**: Graph-based retrieval methods outperform plain RAG on queries that require aggregating information across multiple documents or sessions, as well as multi-hop, reasoning-intensive question answering (QA) [3][10].\n- **Supporting details with citations**: \n  - Graph-based methods are particularly useful when information needs to be aggregated across documents or sessions [3]. For example, on the LongBench-v2 benchmark, HippoRAG2 performs best on multi-document reasoning, and on the LoCoMo benchmark, HippoRAG2 achieves the best overall performance, improving over standard RAG on single-session, multi-session, and temporal questions [3].\n  - GraphRAG is also advantageous for multi-hop, reasoning-intensive QA [10].\n- **Confidence note**: The provided documents clearly identify graph-based/GraphRAG approaches and specifically name HippoRAG2 as a method achieving top performance on multi-document and multi-session reasoning tasks [3][10]."
+    },
+    {
+      "question_id": "x14-control-no-cross-cluster-link",
+      "spans_documents": 0,
+      "refused": true,
+      "elapsed_ms": 4668.565832999775,
+      "evidence": {
+        "total": 1,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": true,
+      "faithfulness": null,
+      "unsupported_claims": [],
+      "relevancy": 0.0,
+      "answer": "- I don't have enough information to answer this question from the provided documents."
+    }
+  ]
+}

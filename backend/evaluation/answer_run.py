@@ -95,6 +95,8 @@ async def score_question(service: ChatService, question: GoldenQuestion,
     elapsed = timed["ms"]
 
     report = result.citation_report
+    # `result.chunks` is now what the PROMPT held, so an expectation whose chunk the context
+    # budget dropped counts as not-in-context, which is what it was.
     use = evidence_use(question, result.chunks, report)
     scored = QuestionResult(
         question_id=question.id, spans_documents=question.spans_documents(),
@@ -217,6 +219,10 @@ async def run(args: argparse.Namespace) -> int:
                            "questions": len(questions)},
             "tenant_id": tenant_id,
             "knobs": {"top_k": args.top_k, "judge": not args.no_judge, "rpm": args.rpm,
+                      # The context's ceiling belongs in the record: at top_k=10 it already
+                      # dropped ranked chunks on 12 of 30 questions, so a run that does not
+                      # state it cannot be compared with one at a different width.
+                      "max_context_tokens": settings.MAX_CONTEXT_TOKENS,
                       "chat_model": settings.GEMINI_CHAT_MODEL,
                       "judge_is_the_same_model_family": not args.no_judge},
             "summary": summary,
