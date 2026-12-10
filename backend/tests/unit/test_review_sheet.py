@@ -1,0 +1,51 @@
+"""The review sheet is only useful if it reviews what ships and renders every expectation shape.
+
+Both failures would be silent: a sheet built from a primitive row would describe retrieval the
+project does not run, and an expectation shape the renderer cannot read would raise mid-file or,
+worse, be skipped - and the one question whose shape is unusual (`q16`, a raw `doc_id`) is
+exactly the one the ROADMAP flags as fragile.
+"""
+import pytest
+
+from evaluation.review_sheet import QuestionView, expectation_line, shipped_row
+
+
+def view(**kw) -> QuestionView:
+    base = dict(id="x01", question="q?", tags=[], notes="", expectations=[],
+                found_indices=set(), max_k=10, in_context=None, cited=None, uncited=[],
+                refused=None, control=False, answer="")
+    return QuestionView(**{**base, **kw})
+
+
+def test_the_sheet_reviews_the_reranked_row_that_ships():
+    run = {"strategies": [{"strategy": "vector"}, {"strategy": "fused(k=60)"},
+                          {"strategy": "fused(k=60)+cite(0.25)+rerank"}]}
+    assert shipped_row(run)["strategy"] == "fused(k=60)+cite(0.25)+rerank"
+
+
+def test_a_run_without_a_reranked_row_is_refused_rather_than_reviewed():
+    """Silently reviewing the fused row would describe a pipeline that is not the product."""
+    with pytest.raises(SystemExit):
+        shipped_row({"strategies": [{"strategy": "vector"}, {"strategy": "fused(k=60)"}]})
+
+
+def test_every_expectation_shape_in_both_golden_sets_renders():
+    v = view(found_indices={0}, max_k=30)
+    named = {"filename": "chevron-v-nrdc-1984.pdf", "must_contain": ["permissible construction"]}
+    assert "`chevron-v-nrdc-1984.pdf`" in expectation_line(0, named, v)
+    assert "reached within top 30" in expectation_line(0, named, v)
+
+    # q16: a raw doc_id, which a re-upload changes (ROADMAP)
+    by_id = {"doc_id": "01a25ec2", "page": 12, "must_contain": ["three broad areas"]}
+    line = expectation_line(0, by_id, v)
+    assert "doc_id 01a25ec2 p.12" in line
+
+    # q17: the control question names no document, because its phrase is in none
+    control = {"must_contain": ["denoising diffusion probabilistic model"]}
+    assert "any document" in expectation_line(0, control, v)
+
+
+def test_an_expectation_retrieval_missed_is_marked_not_reached():
+    v = view(found_indices={0}, max_k=10)
+    missed = {"filename": "loper-bright-v-raimondo-2024.pdf", "must_contain": ["Chevron is overruled"]}
+    assert "**NOT reached**" in expectation_line(1, missed, v)
