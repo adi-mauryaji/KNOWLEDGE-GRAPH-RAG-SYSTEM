@@ -22,7 +22,7 @@ class FakeCitations:
     def __init__(self, related=()):
         self.related, self.calls = list(related), []
 
-    def related_documents(self, doc_ids, tenant_id, limit=20):
+    def related_documents(self, doc_ids, tenant_id, limit=20, max_hops=1):
         self.calls.append((list(doc_ids), tenant_id, limit))
         return self.related[:limit]
 

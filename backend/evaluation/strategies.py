@@ -30,6 +30,10 @@ class Knobs:
     citation_weights: tuple[float, ...] = (1.0,)  # RRF weight on the citation list, same shape
     use_graph: bool = True
     use_citations: bool = True       # score the citation expansion, and include it in the fused rows
+    # Resolved citations followed from a seed document. Recorded here so a run's JSON says
+    # which depth produced it: 1 is the application default, and 2 is the depth the live
+    # corpus has 81 extra document pairs at.
+    citation_hops: int = 1
     rerank: bool = True              # also score the configured Reranker on top of the first fused row
     # How deep each retriever goes. None means the production rule, `pool_size(max_k)` = 40 at
     # k=10. Overridable because depth turned out to decide what is reachable at all: every one

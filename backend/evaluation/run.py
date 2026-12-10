@@ -60,6 +60,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--citation-weight", type=_floats, default=(settings.RRF_WEIGHT_CITATION,),
                         help="RRF weight on the citation list; a fused row per value "
                              f"(default {settings.RRF_WEIGHT_CITATION})")
+    parser.add_argument("--citation-hops", type=int, default=settings.CITATION_MAX_HOPS,
+                        help="resolved citations to follow from a seed document "
+                             f"(default {settings.CITATION_MAX_HOPS}; a second hop adds 81 "
+                             "document pairs to the corpus's 91, measured 2026-12-10)")
     parser.add_argument("--no-rerank", action="store_true", help="skip the configured reranker's row")
     parser.add_argument("--pool", type=int,
                         help="how deep each retriever goes (default: the production rule, "
@@ -207,8 +211,13 @@ async def main(argv: list[str] | None = None) -> int:
     knobs = Knobs(cutoffs=args.cutoffs, min_score=args.min_score, rrf_ks=args.rrf_k,
                   graph_weights=args.graph_weight, use_graph=not args.no_graph,
                   citation_weights=args.citation_weight, use_citations=not args.no_citations,
-                  rerank=not args.no_rerank, pool_depth=args.pool)
+                  rerank=not args.no_rerank, pool_depth=args.pool,
+                  citation_hops=args.citation_hops)
     stack = build_retrieval_stack(settings)
+    if stack.citations is not None:
+        # Set on the built retriever rather than through the settings, so one run can be
+        # compared against another by its flag and the JSON records which depth it was.
+        stack.citations.max_hops = knobs.citation_hops
     if knobs.use_graph:
         get_driver().verify_connectivity()
         if not args.quiet:

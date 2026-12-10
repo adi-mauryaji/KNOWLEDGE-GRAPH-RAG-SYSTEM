@@ -41,7 +41,8 @@ class CitationRetriever:
 
     def __init__(self, vector_index: VectorIndex, citations: CitationSearch,
                  seed_documents: int = 3, expand_documents: int = 5, min_score: float = 0.0,
-                 chunks_per_document: int = 2, scoped_keyword: bool = False, rrf_k: int = 60):
+                 chunks_per_document: int = 2, scoped_keyword: bool = False, rrf_k: int = 60,
+                 max_hops: int = 1):
         self.vector_index = vector_index
         self.citations = citations
         self.seed_documents = seed_documents
@@ -50,6 +51,7 @@ class CitationRetriever:
         self.chunks_per_document = chunks_per_document
         self.scoped_keyword = scoped_keyword
         self.rrf_k = rrf_k
+        self.max_hops = max_hops
 
     def seeds(self, chunks: list[RetrievedChunk]) -> list[str]:
         """The first `seed_documents` distinct documents in the ranking, best first.
@@ -76,7 +78,9 @@ class CitationRetriever:
         seed_ids = self.seeds(seed_chunks)
         if not seed_ids:
             return []
-        related = self.citations.related_documents(seed_ids, tenant_id, limit=self.expand_documents)
+        related = self.citations.related_documents(seed_ids, tenant_id,
+                                                   limit=self.expand_documents,
+                                                   max_hops=self.max_hops)
         targets = [doc_id for doc_id, _, _ in related]
         if doc_ids is not None:
             allowed = set(doc_ids)

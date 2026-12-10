@@ -164,6 +164,12 @@ class Settings(BaseSettings):
     # wide hop would dilute that pass back towards an unscoped search.
     CITATION_SEED_DOCUMENTS: int = 3
     CITATION_EXPAND_DOCUMENTS: int = 5
+    # How many resolved citations to follow from a seed. 1 is the measured default and stays
+    # so until a golden set rewards more: on the live 44-document corpus a second hop adds 81
+    # document pairs to the 91 at one hop (+89% reach, measured 2026-12-10), but the corpus
+    # golden set's cross-document questions were BUILT from one-hop pairs, so it cannot reward
+    # the second hop - only dilute the expansion's budget. Raise it with a measurement.
+    CITATION_MAX_HOPS: int = 1
     # No floor on the expansion's own dense pass: these are the passages that did NOT clear
     # MIN_RELEVANCE_SCORE globally, which is the whole reason this retriever exists.
     CITATION_MIN_SCORE: float = 0.0

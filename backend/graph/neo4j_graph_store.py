@@ -199,15 +199,35 @@ class Neo4jGraphStore:
     # paper pair in the measured corpus is exactly that shape - llama.pdf and chinchilla.pdf
     # share five works and the direct edge between them is one the extractor cannot see (it is
     # written as a title, not an arXiv id), so x08 is reachable by co-citation alone.
-    _RELATED_DOCUMENTS = """
+    # Neo4j rejects a parameter in a quantifier bound - `{1,$max}` is a syntax error - so the
+    # depth is chosen from these literal fragments and concatenated. Concatenating
+    # LiteralStrings yields a LiteralString, which is the only thing the driver's `run` accepts:
+    # the depth therefore CANNOT carry caller text, and the type checker enforces it rather
+    # than a comment promising a validated f-string.
+    _MAX_HOPS = 3
+    _HOP_BOUND: dict[int, LiteralString] = {1: "{1,1}", 2: "{1,2}", 3: "{1,3}"}
+
+    _RELATED_HEAD: LiteralString = """
     CYPHER 25
     MATCH (a:Document {tenantId: $tenant}) WHERE a.id IN $ids
     CALL (a) {
-      MATCH (a)-[:CITES]->(:Work)-[:IS_DOCUMENT]->(b:Document {tenantId: $tenant})
-      RETURN b AS b, 2.0 AS w, 'cites' AS how
+      MATCH (a)
+            ((:Document {tenantId: $tenant})-[:CITES]->(:Work)
+             -[:IS_DOCUMENT]->(d:Document {tenantId: $tenant}))"""
+    _RELATED_MID: LiteralString = """
+            (b:Document {tenantId: $tenant})
+      WITH b, min(size(d)) AS hops
+      RETURN b AS b, 2.0 / hops AS w,
+             CASE WHEN hops = 1 THEN 'cites' ELSE 'cites@' + toString(hops) END AS how
       UNION ALL
-      MATCH (b:Document {tenantId: $tenant})-[:CITES]->(:Work)-[:IS_DOCUMENT]->(a)
-      RETURN b AS b, 2.0 AS w, 'cited_by' AS how
+      MATCH (a)
+            ((d:Document {tenantId: $tenant})<-[:IS_DOCUMENT]-(:Work)
+             <-[:CITES]-(:Document {tenantId: $tenant}))"""
+    _RELATED_TAIL: LiteralString = """
+            (b:Document {tenantId: $tenant})
+      WITH b, min(size(d)) AS hops
+      RETURN b AS b, 2.0 / hops AS w,
+             CASE WHEN hops = 1 THEN 'cited_by' ELSE 'cited_by@' + toString(hops) END AS how
       UNION ALL
       MATCH (a)-[:CITES]->(w:Work)<-[:CITES]-(b:Document {tenantId: $tenant})
       WHERE NOT EXISTS { (w)-[:IS_DOCUMENT]->(:Document) }
@@ -219,8 +239,27 @@ class Neo4jGraphStore:
     RETURN b.id AS doc_id, weight, hows ORDER BY weight DESC, doc_id LIMIT $limit
     """
 
-    def related_documents(self, doc_ids: list[str], tenant_id: str,
-                          limit: int = 20) -> list[tuple[str, float, list[str]]]:
+    @classmethod
+    def _related_documents_cypher(cls, max_hops: int) -> LiteralString:
+        """The citation hop, out to `max_hops` resolved citations.
+
+        A resolved hop is two relationships - `CITES` to a Work, `IS_DOCUMENT` back to a
+        Document - so depth counts DOCUMENTS, not relationships. Measured on the live
+        44-document corpus (2026-12-10): 91 pairs at 1 hop, 81 MORE at exactly 2, 52 more at
+        3. The second hop nearly doubles the reach, and it is what joins kyllo-v-us-2001 to
+        us-v-miller-1976 through smith-v-maryland-1979 - a chain no single edge expresses.
+
+        Weight is 2.0 / hops, taken after `min`, so a hop farther is worth half and the
+        shortest distance decides. Fusion reads rank and not score.
+
+        The intermediate documents are tenant-scoped too: a bridge through another tenant's
+        document would be a leak, not a connection.
+        """
+        bound = cls._HOP_BOUND[max(1, min(int(max_hops), cls._MAX_HOPS))]
+        return cls._RELATED_HEAD + bound + cls._RELATED_MID + bound + cls._RELATED_TAIL
+
+    def related_documents(self, doc_ids: list[str], tenant_id: str, limit: int = 20,
+                          max_hops: int = 1) -> list[tuple[str, float, list[str]]]:
         """Documents connected to these by citation, best first (port: CitationSearch).
 
         This is the hop no entity edge can make. D4 measured 0 of 692 entity relationships
@@ -232,8 +271,8 @@ class Neo4jGraphStore:
             return []
         with get_neo4j_session() as session:
             return [(r["doc_id"], float(r["weight"]), list(r["hows"]))
-                    for r in session.run(self._RELATED_DOCUMENTS, tenant=tenant_id,
-                                         ids=list(doc_ids), limit=limit)]
+                    for r in session.run(self._related_documents_cypher(max_hops),
+                                         tenant=tenant_id, ids=list(doc_ids), limit=limit)]
 
     def search(self, query: str, top_k: int, doc_ids: list[str] | None,
                tenant_id: str) -> list[tuple[str, float]]:

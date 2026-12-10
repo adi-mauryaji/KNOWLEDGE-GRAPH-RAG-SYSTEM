@@ -141,11 +141,13 @@ class CitationSearch(Protocol):
     store. Kept as its own port because ADR-016 gates the entity graph and this is not it: no
     entity relationship can join two documents (D4) and a citation always does."""
 
-    def related_documents(self, doc_ids: list[str], tenant_id: str,
-                          limit: int = 20) -> list[tuple[str, float, list[str]]]:
+    def related_documents(self, doc_ids: list[str], tenant_id: str, limit: int = 20,
+                          max_hops: int = 1) -> list[tuple[str, float, list[str]]]:
         """(doc_id, weight, how) for documents these are connected to, best first.
 
-        `how` names the connections found: `cites`, `cited_by`, `co_cited`. Both directions
+        `how` names the connections found: `cites`, `cited_by`, `co_cited`, and past the first
+        hop `cites@2`, `cited_by@2` and so on, so a caller can tell a chain from an edge.
+        `max_hops` counts DOCUMENTS, not relationships: a resolved citation is two edges. Both directions
         are returned because the seed may be either end - the retriever does not know whether
         dense search found the citing paper or the cited one. The seeds themselves are never
         returned. Weight orders the list and nothing more; fusion reads rank, not score.

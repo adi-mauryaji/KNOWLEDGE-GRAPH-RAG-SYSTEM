@@ -212,6 +212,52 @@ def test_related_documents_hops_both_ways_and_never_back_to_the_seed(store):
 
 
 @pytest.mark.integration
+def test_a_second_hop_reaches_a_document_no_single_citation_edge_connects(store):
+    """a cites b, b cites c: c is two hops from a and one citation edge cannot say so.
+
+    This is the kyllo -> smith-v-maryland -> us-v-miller shape, which the live corpus has, and
+    the corpus-wide figure that justifies the depth: 91 document pairs at one hop, 81 more at
+    exactly two (2026-12-10). Default stays 1 hop, so the depth has to be asked for.
+    """
+    tenant = f"t-{uuid.uuid4()}"
+    a, b, c = (str(uuid7()) for _ in range(3))
+    try:
+        store.record_citations(a, tenant, ["arxiv:3000.00001"], ["arxiv:3000.00002"])
+        store.record_citations(b, tenant, ["arxiv:3000.00002"], ["arxiv:3000.00003"])
+        store.record_citations(c, tenant, ["arxiv:3000.00003"], [])
+
+        one_hop = {doc: how for doc, _, how in store.related_documents([a], tenant)}
+        assert set(one_hop) == {b}, "c is out of reach at the default depth"
+
+        two_hops = {doc: (weight, how) for doc, weight, how
+                    in store.related_documents([a], tenant, max_hops=2)}
+        assert set(two_hops) == {b, c}
+        assert two_hops[c][1] == ["cites@2"], "the chain names its length"
+        assert two_hops[c][0] == pytest.approx(1.0), "a hop farther is worth half of 2.0"
+        assert two_hops[b][0] > two_hops[c][0], "the nearer document still ranks first"
+
+        # and from the far end, because the retriever does not know which end it found
+        backward = {doc: how for doc, _, how in store.related_documents([c], tenant, max_hops=2)}
+        assert backward == {b: ["cited_by"], a: ["cited_by@2"]}
+    finally:
+        for doc in (a, b, c):
+            store.delete_document_graph(doc)
+
+
+@pytest.mark.integration
+def test_the_hop_depth_is_validated_not_interpolated(store):
+    """The depth is formatted into the query text, because Neo4j rejects a parameter in a
+    quantifier bound. So it is clamped, and a caller cannot put anything but an int there."""
+    from graph.neo4j_graph_store import Neo4jGraphStore
+
+    assert "{1,1}" in Neo4jGraphStore._related_documents_cypher(0)
+    assert "{1,1}" in Neo4jGraphStore._related_documents_cypher(-5)
+    assert "{1,3}" in Neo4jGraphStore._related_documents_cypher(99)
+    with pytest.raises((TypeError, ValueError)):
+        Neo4jGraphStore._related_documents_cypher("2; MATCH (n) DETACH DELETE n")  # type: ignore[arg-type]
+
+
+@pytest.mark.integration
 def test_co_citation_weight_falls_as_more_documents_cite_the_shared_work(store):
     """Sharing a work almost nobody cites says more than sharing Adam. Measured on the corpus,
     583 of 743 cited works have a single citing document and the works shared by four or more
