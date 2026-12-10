@@ -136,9 +136,13 @@ class Settings(BaseSettings):
     # Retrieval
 
     # Token ceiling on the context, estimated at 4 characters a token. It was hardcoded at
-    # 4000 where no setting could reach it, and it BINDS: at top_k=10 on 2026-12-10, 12 of the
-    # 30-question set's questions went over it and 13 ranked chunks never reached the prompt,
-    # while the cross-document set's median was 2956. Raise it with top_k, not alone.
+    # 4000 where no setting could reach it, and it BINDS - but it has never cost an expected
+    # passage. Measured deterministically at top_k=10 by `evaluation/context_run.py`
+    # (2026-12-10, both golden sets, no LLM call): on the 30-question set it truncates 12 of
+    # 30 questions, each losing exactly ONE trailing chunk, and 4395 tokens would remove the
+    # ceiling entirely; on the cross-document set nothing truncates at all. In both sets
+    # `expectations in prompt` is IDENTICAL at 4000 and 16000, so no recorded `in context`
+    # figure depends on this value. 4000 stays the default from the five-arm A/B (ADR-027).
     MAX_CONTEXT_TOKENS: int = 4000
     DEFAULT_TOP_K: int = 5
     MIN_RELEVANCE_SCORE: float = 0.5

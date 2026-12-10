@@ -1,0 +1,1342 @@
+{
+ "golden_set": {
+  "name": "Digital Twin papers (1911.01276v5, 1910.01719v1, 20120008178) \u00b7 draft v2",
+  "questions": 30
+ },
+ "tenant_id": "default",
+ "knobs": {
+  "top_k": 10,
+  "budgets": [
+   4000,
+   6000,
+   8000,
+   12000,
+   16000
+  ],
+  "llm_calls": 0
+ },
+ "totals": {
+  "questions": 30,
+  "expectations": 34,
+  "expectations_in_ranked": 30,
+  "arms": {
+   "4000": {
+    "expectations_in_prompt": 30,
+    "questions_truncated": 12,
+    "chunks_dropped": 12
+   },
+   "6000": {
+    "expectations_in_prompt": 30,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   },
+   "8000": {
+    "expectations_in_prompt": 30,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   },
+   "12000": {
+    "expectations_in_prompt": 30,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   },
+   "16000": {
+    "expectations_in_prompt": 30,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   }
+  }
+ },
+ "questions": [
+  {
+   "question_id": "q01-definition",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3973,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3973,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3973,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3973,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3973,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q02-misconceptions",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3899,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3899,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3899,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3899,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3899,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q03-manufacturing-driver",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3898,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4312,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4312,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4312,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4312,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q04-industry-40",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3433,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3433,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3433,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3433,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3433,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q05-healthcare-realtime",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3799,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4165,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4165,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4165,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4165,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q06-compute-and-infrastructure",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3529,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4014,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4014,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4014,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4014,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q07-privacy-federated-learning",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3751,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4166,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4166,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4166,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4166,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q08-legacy-machines",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3726,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3726,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3726,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3726,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3726,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q09-imputation",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3867,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3867,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3867,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3867,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3867,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q10-data-quality",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3648,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4053,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4053,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4053,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4053,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q11-ai-origin",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2719,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2719,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2719,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2719,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2719,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q12-review-size",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3319,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3319,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3319,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3319,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3319,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q13-remote-surgery",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2965,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2965,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2965,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2965,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2965,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q14-conclusion-focus",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3772,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3772,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3772,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3772,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3772,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q15-document-level",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3783,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3783,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3783,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3783,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3783,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q16-scoped-to-one-document",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3983,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3983,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3983,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3983,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3983,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q17-control-unanswerable",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3330,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3330,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3330,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3330,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3330,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q18-risk-without-the-real-asset",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3720,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4184,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4184,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4184,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4184,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q19-enabler-categories",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3705,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4141,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4141,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4141,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4141,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q20-open-source-libraries",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3809,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3809,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3809,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3809,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3809,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q21-cybernetics-error-signal",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3653,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3653,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3653,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3653,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3653,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q22-greenfield-and-brownfield",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3840,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4237,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4237,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4237,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4237,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q23-recommendation-to-society",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3774,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4254,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4254,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4254,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4254,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q24-nasa-standards",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3955,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4262,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4262,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4262,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4262,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q25-no-test-option",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3990,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3990,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3990,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3990,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3990,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q26-afrl-testbed",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3850,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3850,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3850,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3850,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3850,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q27-data-and-text-mining",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3938,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4395,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4395,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4395,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4395,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q28-nasa-definition-across-documents",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 2,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3838,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3838,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3838,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3838,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3838,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q29-who-named-the-digital-twin",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 2,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3870,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3870,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3870,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3870,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3870,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "q30-industry-digital-twins-across-documents",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 2,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 9,
+     "dropped": 1,
+     "estimated_tokens": 3843,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4277,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4277,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4277,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 4277,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    }
+   }
+  }
+ ]
+}

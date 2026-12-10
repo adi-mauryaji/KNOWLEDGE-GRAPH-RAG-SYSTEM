@@ -1,0 +1,654 @@
+{
+ "golden_set": {
+  "name": "corpus cross-document v1",
+  "questions": 14
+ },
+ "tenant_id": "default",
+ "knobs": {
+  "top_k": 10,
+  "budgets": [
+   4000,
+   6000,
+   8000,
+   12000,
+   16000
+  ],
+  "llm_calls": 0
+ },
+ "totals": {
+  "questions": 14,
+  "expectations": 29,
+  "expectations_in_ranked": 10,
+  "arms": {
+   "4000": {
+    "expectations_in_prompt": 10,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   },
+   "6000": {
+    "expectations_in_prompt": 10,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   },
+   "8000": {
+    "expectations_in_prompt": 10,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   },
+   "12000": {
+    "expectations_in_prompt": 10,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   },
+   "16000": {
+    "expectations_in_prompt": 10,
+    "questions_truncated": 0,
+    "chunks_dropped": 0
+   }
+  }
+ },
+ "questions": [
+  {
+   "question_id": "x01-deference-to-an-agency-reading",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2694,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2694,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2694,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2694,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2694,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x02-what-courts-do-instead-of-chevron",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3188,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3188,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3188,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3188,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3188,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x03-deference-to-a-regulation-reading",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2784,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2784,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2784,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2784,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2784,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x04-eavesdropping-without-a-trespass",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2872,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2872,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2872,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2872,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2872,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x05-information-handed-to-a-company",
+   "expectations": 3,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2959,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2959,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2959,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2959,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2959,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x06-model-size-against-training-tokens",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2879,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2879,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2879,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2879,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2879,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x07-tokens-for-a-70b-model",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2910,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2910,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2910,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2910,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2910,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x08-training-past-compute-optimal",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 2,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3183,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3183,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3183,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3183,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3183,
+     "expectations_in_prompt": 2,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x09-is-next-sentence-prediction-necessary",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3478,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3478,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3478,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3478,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3478,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x10-what-replaced-next-sentence-prediction",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3626,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3626,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3626,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3626,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3626,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x11-does-a-knowledge-graph-help-rag",
+   "expectations": 3,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2953,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2953,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2953,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2953,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2953,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x12-graphrag-result-not-reproduced",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 1,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3747,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3747,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3747,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3747,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3747,
+     "expectations_in_prompt": 1,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x13-where-graph-methods-win",
+   "expectations": 2,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3083,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3083,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3083,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3083,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 3083,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  },
+  {
+   "question_id": "x14-control-no-cross-cluster-link",
+   "expectations": 1,
+   "chunks_ranked": 10,
+   "expectations_in_ranked": 0,
+   "arms": {
+    "4000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2929,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "6000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2929,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "8000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2929,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "12000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2929,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    },
+    "16000": {
+     "chunks_in_prompt": 10,
+     "dropped": 0,
+     "estimated_tokens": 2929,
+     "expectations_in_prompt": 0,
+     "lost_to_the_ceiling": []
+    }
+   }
+  }
+ ]
+}
