@@ -1,5 +1,6 @@
 import time
 import uuid
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Depends, Request
@@ -36,6 +37,8 @@ async def chat(request: ChatRequest, service: Annotated[ChatService, Depends(get
             sources_used=list({c.filename for c in result.citations}),
             chunks_retrieved=result.chunks_retrieved,
             retrieval_breakdown=result.retrieval_breakdown,
+            # `ok` is a property, so asdict() alone would drop the one field a caller reads first.
+            citation_check={**asdict(result.citation_report), "ok": result.citation_report.ok},
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

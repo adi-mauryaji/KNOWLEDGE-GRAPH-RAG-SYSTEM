@@ -129,6 +129,19 @@ async def test_chat_service_without_chunks_skips_the_llm():
     assert llm.calls == []
 
 
+async def test_chat_service_reports_an_invented_citation():
+    """An answer citing `[9]` over two chunks used to read exactly like one citing nothing:
+    `extract_citations` dropped the marker. The report is what makes the two distinguishable."""
+    llm = FakeLLM("Google built it [9].")
+    retriever = FakeRetriever([chunk("c1"), chunk("c2")])
+
+    result = await ChatService(retriever, llm).answer_query("q", tenant_id="t1")
+
+    assert result.citation_report.out_of_range == [9]
+    assert result.citation_report.ok is False
+    assert result.citations == []  # unchanged: there is no real chunk to cite
+
+
 async def test_chat_service_cites_retrieved_chunks():
     llm = FakeLLM("BERT came from Google [1].")
     retriever = FakeRetriever([chunk("c1", 0.03, source="hybrid"), chunk("c2", 0.02)])

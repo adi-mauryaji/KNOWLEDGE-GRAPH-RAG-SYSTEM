@@ -1,7 +1,8 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from core.ports import LLMGateway
 from retrieval.hybrid_retriever import HybridRetriever
+from services.citation_check import CitationChecker, CitationReport
 from services.citation_service import CitationService
 from models.chat import Citation
 from llm.prompt_templates import RAG_SYSTEM_PROMPT, RAG_USER_TEMPLATE
@@ -15,15 +16,21 @@ class ChatResult:
     citations: list[Citation]
     chunks_retrieved: int
     retrieval_breakdown: dict[str, int]
+    # ADR-003's pipeline ends `LLM -> citation check`. Separate from `citations`, which only
+    # resolves the markers that happen to land on a chunk: the report also names the ones that
+    # do not, and those used to vanish.
+    citation_report: CitationReport = field(default_factory=CitationReport)
 
 
 class ChatService:
 
     def __init__(self, retriever: HybridRetriever, llm: LLMGateway,
-                 citation_service: CitationService | None = None):
+                 citation_service: CitationService | None = None,
+                 citation_checker: CitationChecker | None = None):
         self.retriever = retriever
         self.llm = llm
         self.citation_service = citation_service or CitationService()
+        self.citation_checker = citation_checker or CitationChecker()
 
     async def answer_query(self, query: str, tenant_id: str, doc_ids: list[str] | None = None,
                            top_k: int = 5, use_graph: bool = True) -> ChatResult:
@@ -42,4 +49,8 @@ class ChatService:
 
         # Step 4: Extract citations from answer
         citations = self.citation_service.extract_citations(answer=raw_answer, retrieved_chunks=retrieval.chunks)
-        return ChatResult(raw_answer, citations, len(retrieval.chunks), retrieval.breakdown)
+
+        # Step 5: Check them. This reports and does not rewrite the answer - the model's text is
+        # what it said, and silently editing it would hide the failure the check exists to show.
+        report = self.citation_checker.check(answer=raw_answer, retrieved_chunks=retrieval.chunks)
+        return ChatResult(raw_answer, citations, len(retrieval.chunks), retrieval.breakdown, report)

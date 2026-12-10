@@ -6,37 +6,16 @@ are new on every re-ingestion; `chunk_id` and `doc_id` are there for a pinned co
 """
 from __future__ import annotations
 
-import re
-import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from core.text_match import normalise
 from models.document import RetrievedChunk
-
-_WHITESPACE = re.compile(r"\s+")
-_LINE_BREAK_HYPHEN = re.compile(r"(?<=\w)-\s+")  # "infrastruc-\nture" in a PDF is one word
-_TYPOGRAPHY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
-                            "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u00a0": " "})
 
 DEFAULT_PATH = Path(__file__).with_name("golden_set.json")
 EXAMPLE_PATH = Path(__file__).with_name("golden_set.example.json")
-
-
-def normalise(text: str) -> str:
-    """Fold what PDF extraction does to text, so a phrase typed by hand still matches the chunk.
-
-    A real paper's chunks hold ligatures (241 `fi` + 21 `fl` in the corpus this was measured on),
-    curly quotes, en-dashes and words split by a line-end hyphen (`infrastruc-\nture`). Someone
-    writing a golden question types plain ASCII, so without this every one of those is a silent
-    miss that reads like a retrieval failure. Both sides go through the same function.
-    NFKC maps the ligatures; the rest is explicit. A genuinely hyphenated word split at a line end
-    (`state-\nof-the-art`) still will not match a phrase typed with its hyphens.
-    """
-    folded = unicodedata.normalize("NFKC", text).translate(_TYPOGRAPHY)
-    folded = _LINE_BREAK_HYPHEN.sub("", folded)
-    return _WHITESPACE.sub(" ", folded).strip().lower()
 
 
 class Expectation(BaseModel):

@@ -44,6 +44,15 @@ class ChatResponse(BaseModel):
         default = None,
         description="How many of the returned chunks each retriever found: vector, keyword, graph"
     )
+    citation_check: Optional[dict] = Field(
+        default = None,
+        description="Citation integrity (ADR-003 item 8). `out_of_range`: markers resolving to no "
+                    "retrieved chunk, i.e. invented. `weak_support`: a citation whose chunk shares "
+                    "no content word with the sentence citing it. `uncited_sentences`: claims "
+                    "written without a marker. `ok` is true when out_of_range and weak_support are "
+                    "both empty; coverage is not part of it, so a refusal passes. It reports - the "
+                    "answer is never rewritten."
+    )
 
 class DocumentUploadResponse(BaseModel):
     doc_id: str
