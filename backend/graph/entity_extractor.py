@@ -1,9 +1,10 @@
 import json
 import re
-import threading
 import time
 from openai import OpenAI, RateLimitError
 from models.graph import Entity, Relationship, ExtractionResult
+from core.llm_retry import retry_after
+from core.rate_limiter import RateLimiter
 from utils.config import get_settings
 from utils.logger import get_logger
 
@@ -52,42 +53,6 @@ Return ONLY this JSON structure:
     {{"source": "Entity1", "target": "Entity2", "type": "RELATIONSHIP_TYPE"}}
   ]
 }}"""
-
-# Google answers a 429 with the wait it wants, in the body and sometimes in a header
-_RETRY_DELAY_PATTERNS = (
-    re.compile(r"retryDelay['\"]?\s*:\s*['\"]?(\d+(?:\.\d+)?)s"),
-    re.compile(r"retry in (\d+(?:\.\d+)?)s"),
-)
-
-
-class RateLimiter:
-    """Spaces LLM calls to stay under a requests-per-minute ceiling; rpm <= 0 disables it.
-
-    Shared by every extraction thread of a document, because the quota is per API key,
-    not per thread. A 429 that slips through still pushes the whole schedule back.
-    """
-
-    def __init__(self, rpm: int):
-        self._interval = 60.0 / rpm if rpm > 0 else 0.0
-        self._lock = threading.Lock()
-        self._next_slot = 0.0
-
-    def acquire(self) -> None:
-        """Claim the next slot, then sleep until it (outside the lock, so callers don't queue)"""
-        if self._interval <= 0:
-            return
-        with self._lock:
-            now = time.monotonic()
-            wait = max(0.0, self._next_slot - now)
-            self._next_slot = max(now, self._next_slot) + self._interval
-        if wait > 0:
-            time.sleep(wait)
-
-    def penalise(self, seconds: float) -> None:
-        """Hold every slot back by at least `seconds`, after a limit we did not predict"""
-        with self._lock:
-            self._next_slot = max(self._next_slot, time.monotonic() + seconds)
-
 
 VALID_ENTITY_TYPES = {"Person", "Organization", "Technology", "Concept", "Location"}
 VALID_REL_TYPES = {
@@ -154,23 +119,8 @@ class EntityExtractor:
         raise AssertionError("unreachable: the loop returns or raises")
 
     def _retry_after(self, error: RateLimitError, attempt: int) -> float:
-        """Seconds to wait: what the server asked for, else exponential backoff; capped"""
-        header = getattr(getattr(error, "response", None), "headers", None)
-        candidates: list[float] = []
-        if header is not None:
-            raw = header.get("retry-after")
-            if raw:
-                try:
-                    candidates.append(float(raw))
-                except (TypeError, ValueError):
-                    pass
-        text = str(error)
-        for pattern in _RETRY_DELAY_PATTERNS:
-            found = pattern.search(text)
-            if found:
-                candidates.append(float(found.group(1)))
-        wait = max(candidates) if candidates else 2.0 * 2 ** attempt
-        return min(max(wait, 0.0), self.retry_max_wait)
+        """Seconds to wait, from `core.llm_retry`, which the evaluation path shares."""
+        return retry_after(error, attempt, self.retry_max_wait)
 
     def _call_llm(self, text: str) -> dict:
         response = self.client.chat.completions.create(

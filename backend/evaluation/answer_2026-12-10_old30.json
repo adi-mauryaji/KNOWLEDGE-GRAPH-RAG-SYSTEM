@@ -1,0 +1,670 @@
+{
+  "golden_set": {
+    "name": "Digital Twin papers (1911.01276v5, 1910.01719v1, 20120008178) \u00b7 draft v2",
+    "path": "evaluation/golden_set.json",
+    "questions": 30
+  },
+  "tenant_id": "default",
+  "knobs": {
+    "top_k": 10,
+    "judge": true,
+    "rpm": 15,
+    "chat_model": "gemini-3.5-flash-lite",
+    "judge_is_the_same_model_family": true
+  },
+  "summary": {
+    "questions": 30,
+    "expectations": 34,
+    "in_context": 30,
+    "cited": 30,
+    "cited_of_expected": 0.8823529411764706,
+    "cited_of_in_context": 1.0,
+    "ignored_in_context": 0,
+    "refused": 2,
+    "citation_ok": 29,
+    "invented_markers": 3,
+    "faithfulness": 1.0,
+    "faithfulness_judged": 27,
+    "relevancy": 0.9629629629629629,
+    "relevancy_judged": 27,
+    "controls": 1,
+    "controls_refused": 1,
+    "ms_per_question": 8356.502362033218
+  },
+  "questions": [
+    {
+      "question_id": "q01-definition",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 9413.638543000161,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- A physical object and a digital object constitute a \"Digital Twin\" when data flows between them and they are fully integrated in both directions, meaning a change made to the physical object automatically leads to a change in the digital object and vice versa [1]. \n\n- Additional supporting details:\n  - According to NASA (2012), it is an integrated multiphysics, multiscale, probabilistic simulation of an as-built vehicle or system that uses the best available physical models, sensor updates, fleet history, and other data to mirror the life of its flying twin [2][7][10].\n  - Hicks (referenced in [8]) defines it as an appropriately synchronized body of useful information (structure, function, and behavior) of a physical entity in virtual space, with information flows that enable convergence between the physical and virtual states [8]."
+    },
+    {
+      "question_id": "q02-misconceptions",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8411.131764999936,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer:** The three definitions help to identify common misconceptions found in the literature regarding digital models, shadows, and twins [1].\n- **Supporting details:** \n  - They help distinguish the different levels of integration for a Digital Twin [1].\n  - They address misconceptions such as the belief that Digital Twins must be an exact 3D model of a physical thing, or that a Digital Twin is simply a 3D model [1].\n- **Confidence note:** Complete information is provided in the text."
+    },
+    {
+      "question_id": "q03-manufacturing-driver",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 9191.376403999584,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: Digital Twins make their most significant impact in manufacturing because manufacturers constantly seek ways to track and monitor products to save time and money, driven further by the connectivity demands of smart cities and the Industry 4.0 concept [1].\n- Supporting details with citations:\n  - Manufacturers are continually looking for methods to track and monitor products to save time and money, which acts as a key driver and motivation [1].\n  - Connectivity serves as a major driver for manufacturers to utilize Digital Twins, aligning with smart city developments [1].\n  - Growth in this area is consistent with the Industry 4.0 concept (the 4th industrial revolution), which harnesses device connectivity to make Digital Twins a reality for manufacturing processes [1]."
+    },
+    {
+      "question_id": "q04-industry-40",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8601.872586999889,
+      "evidence": {
+        "total": 1,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 2,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": null,
+      "answer": "- Direct answer first: \nIndustry 4.0 is also known by different initiatives as Advanced Manufacturing (in the USA), e-factory (in Japan), and Intelligent Manufacturing (in China) [2].\n\n- Supporting details with citations:\n  - According to Borangiu et al. (cited in the text), different initiatives with similar goals are known regionally as Industry 4.0 in Germany, Advanced Manufacturing in the USA, e-factory in Japan, and Intelligent Manufacturing in China [2].\n\n- Confidence note: The information is directly provided in the text and is fully supported by the cited source."
+    },
+    {
+      "question_id": "q05-healthcare-realtime",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8009.078595000119,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer:** Acting in real-time is more paramount within healthcare because it can be the difference between life and death [1][2]."
+    },
+    {
+      "question_id": "q06-compute-and-infrastructure",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7999.575332999939,
+      "evidence": {
+        "total": 2,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer:** IT infrastructure is a challenge for Digital Twins because they require a connected and well-thought-out infrastructure to facilitate the effective running of IoT and data analytics; without it, the Digital Twin will fail to achieve its goals [4]. Additionally, high-performance infrastructure requires updated hardware and software [1], [3]. The compute demand can be met by using GPUs \"as a service,\" which provide on-demand GPUs through the cloud [1], [3].\n\n- **Supporting details:**\n  - Digital Twins rely on successful IoT and data analytics, meaning they share infrastructure challenges with them [4]. Without a proper infrastructure, a Digital Twin becomes ineffective [4].\n  - Meeting compute demands involves cloud-based, on-demand services (such as those offered by Amazon, Google, Microsoft, and NVIDIA) that break the barrier of high installation and running costs for high-performance GPUs (which can cost anywhere from $1,000 to $10,000) [1], [3]. \n  - Successful systems also require up-to-date software and hardware [1], [3]. \n\n- **Confidence note:** The information is fully supported by the provided documents."
+    },
+    {
+      "question_id": "q07-privacy-federated-learning",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 9547.60338799997,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer:** User data can remain localized and private during model training by utilizing federated learning, which is a decentralized framework for training models without any data sharing [1].\n- **Supporting details:** \n  - Federated learning addresses privacy and security issues when implementing data analytics within a Digital Twin by allowing user data to stay localized [1].\n  - Additionally, comprehensive privacy and security regulations (such as GDPR) help ensure the protection of personal data [1][6]."
+    },
+    {
+      "question_id": "q08-legacy-machines",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7988.9763230003155,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: Data from old or legacy machines is collected by retrofitting IoT sensors to them [1].\n\n- Supporting details with citations: \n  - Retrofitting legacy machines ensures that data is not wasted, allowing older machines to have some form of analytics [1].\n  - This process involves harvesting the data already served up by the machine, which ensures that all data is collected [1][2].\n\n- Confidence note: The provided information fully answers the question with clear and specific details from the text."
+    },
+    {
+      "question_id": "q09-imputation",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8606.657742000152,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: Imputation methods are used to find replacement values for missing IoT sensor data [1]. \n- Supporting details with citations: \n  - This concept is applied to ensure full connectivity and facilitate the smooth running of AI models with high accuracy and minimal to no missing data [1].\n  - During the data cleaning phase, imputation methods are utilized to ensure that no gaps or missing data exist before the data is used in algorithms and statistical analysis [5].\n- Confidence note if information seems partial: The information provided directly answers the question from the text without notable gaps."
+    },
+    {
+      "question_id": "q10-data-quality",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7996.977833000074,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer: A Digital Twin needs high-quality, noise-free data with a constant, uninterrupted stream to function effectively [1].\n- Supporting details:\n  - The data must be consistent and of good quality; poor or inconsistent data risks causing the Digital Twin to underperform because it would act on poor and missing information [1].\n  - The quality and number of Internet of Things (IoT) signals are essential factors for Digital Twin data [1].\n  - Proper planning and analysis of device usage are necessary to ensure that the correct data is collected and utilized efficiently [1]."
+    },
+    {
+      "question_id": "q11-ai-origin",
+      "spans_documents": 1,
+      "refused": true,
+      "elapsed_ms": 8270.031303999986,
+      "evidence": {
+        "total": 1,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": null,
+      "unsupported_claims": [],
+      "relevancy": 0.0,
+      "answer": "I don't have enough information to answer this question from the provided documents."
+    },
+    {
+      "question_id": "q12-review-size",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8259.62326499939,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: The review examined 177 papers published from 2015 to December 31, 2019 [1][3].\n- Supporting details with citations: \n  - Out of the 177 papers reviewed from the period starting in 2015 up to December 31, 2019, only 42 papers were published prior to 2017 [1][3].\n  - The search specifically targeted papers from 2015 onwards across the areas of manufacturing, healthcare, and smart cities [1][6].\n- Confidence note: The information is fully supported by the provided documents with no apparent partiality."
+    },
+    {
+      "question_id": "q13-remote-surgery",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8850.596422999843,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 2,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer first:** \nOpen research around remote surgery with Digital Twins focuses on network-supported systems utilizing 5G/mobile networks, the combination of historical and real-time data for simulations to spot risks, and the integration of autonomous systems using IoT and Industry 4.0 connectivity [1][2][3].\n\n- **Supporting details with citations:**\n  - **Network and Mobile Connectivity:** Research explores network-supported remote surgery aligned with the developments of 5G for mobile networked surgery [1]. Laaki et al. presented a working prototype of autonomous and remote surgery over mobile networks (using a 4G environment, virtual reality, and a robotic arm) to deliver precision surgery [3].\n  - **Simulations and Risk Reduction:** Digital Twins can perform pre-surgery checks remotely to minimize risk to life [1]. Research by Laaki et al. involves using historical data alongside current real-time data for Digital Twin simulations of surgery and overall healthcare to identify risks before they arise [2].\n  - **Challenges in Integration:** Research highlights the complexities of multidisciplinary collaboration, connectivity, and integrating prototypes with a Digital Twin [3]. Additionally, data fusion and ensuring the security, privacy, and accurate processing of sensitive patient data across virtual and physical twins are highlighted as vital areas of future research [2][5].\n\n- **Confidence note:** The provided documents contain specific details about remote surgery prototypes, network integration (4G/5G), data simulation usage, and associated data security challenges, though information on this specific sub-topic is relatively concise within the broader literature reviews."
+    },
+    {
+      "question_id": "q14-conclusion-focus",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8192.275369000527,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Manufacturing is the field that holds the majority of the Digital Twin research [1].\n- Supporting details: The large proportion of reviewed papers in the manufacturing field, as well as a noticeably higher number of papers found in manufacturing compared to those discussing smart cities and healthcare, highlights that the field is dominated by manufacturing [1][9]."
+    },
+    {
+      "question_id": "q15-document-level",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7785.47361299934,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": false,
+      "out_of_range": [
+        24,
+        81,
+        82
+      ],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": null,
+      "answer": "- Direct answer first: \nThe provided documents review Digital Twins across manufacturing, healthcare, and smart cities in the paper authored by the reviewed publication itself [1]. Additionally, specific categorical literature reviews and papers covering manufacturing include works by Qi and Tao [24], as well as Tao ([81], [82]) [10].\n\n- Supporting details with citations:\n  - A published review paper performs a categorical review of recent papers categorized by manufacturing, healthcare, and smart cities [1].\n  - The review captures relevant publications from 2015 onwards across these three broad areas: manufacturing, healthcare, and smart cities [1][2].\n  - In the manufacturing sector specifically, reviews are discussed, such as the comprehensive view on Digital Twins by Qi and Tao [24], and two review papers by Tao ([82] and [81]) focusing on smart manufacturing environments and industry [10].\n\n- Confidence note: \nThe information directly identifies that the main reviewed paper covers all three areas [1], and points to specific authors for manufacturing reviews [10]."
+    },
+    {
+      "question_id": "q16-scoped-to-one-document",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7376.469523999731,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct Answer:** \nThe reviewed papers are ordered into three broad areas: manufacturing, healthcare, and smart cities [1][2][3][5].\n\n- **Supporting Details:**\n  - The literature review captures publications across these three specific disciplines [4][5].\n  - The volume of research is predominantly focused on the manufacturing field, which contains the majority of the reviewed papers, while healthcare and smart cities have a smaller number of findings [1][5][6]."
+    },
+    {
+      "question_id": "q17-control-unanswerable",
+      "spans_documents": 0,
+      "refused": true,
+      "elapsed_ms": 7782.296349999342,
+      "evidence": {
+        "total": 1,
+        "retrieved": 0,
+        "cited": 0,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": true,
+      "faithfulness": null,
+      "unsupported_claims": [],
+      "relevancy": 0.0,
+      "answer": "I don't have enough information to answer this question from the provided documents."
+    },
+    {
+      "question_id": "q18-risk-without-the-real-asset",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8399.033656000029,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": null,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Unexpected scenarios can be studied without endangering the real asset by using a digital twin (or digital sibling) to perform what-if analyses and perturb the system to synthesize unexpected scenarios [1][2].\n\n- Supporting details:\n  - A digital twin allows the system to be perturbed to synthesize unexpected scenarios and study both the system's response and the corresponding mitigation strategies [1].\n  - Real-time data can be perturbed to generate hypothetical scenarios that can be analyzed for \"what if\", risk analysis, or evaluating mitigation strategies [2].\n  - This kind of analysis is only possible via a digital twin without jeopardizing the real asset [1].\n\n- Confidence note: The information is fully supported by the provided documents [1][2]."
+    },
+    {
+      "question_id": "q19-enabler-categories",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7988.429481999447,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: The \"Values, Challenges and Enablers\" paper groups the enabling technologies into five major categories [1].\n- Supporting details with citations: \n  - The enabling technologies are categorized under physics-based modeling, data-driven modeling, big data cybernetics, infrastructure and platforms, and human-machine interface [1].\n- Confidence note: The information is fully supported by the provided source text [1]."
+    },
+    {
+      "question_id": "q20-open-source-libraries",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8398.488287999498,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: \nTensorFlow, torch, and openAI are named as open-source cutting-edge and easy-to-use libraries that contribute to the popularity of data-driven modeling [1].\n\n- Supporting details with citations:\n  - Open-source libraries such as TensorFlow, torch, and openAI are cited alongside cheap computational infrastructure (CPU, GPU, and TPU) and readily available training resources as factors making data-driven modeling very popular in a digital twin context [1].\n\n- Confidence note: The information is directly stated and fully supported by the provided text."
+    },
+    {
+      "question_id": "q21-cybernetics-error-signal",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7783.57466899979,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- The difference between the system's output and a reference point, called the error signal, is applied as feedback to the controller [1].\n- The controller then uses this feedback to generate a system input that can direct the system toward the reference point [1]."
+    },
+    {
+      "question_id": "q22-greenfield-and-brownfield",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7747.614760999568,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- A digital twin of a planned installation is called a greenfield digital twin [1].\n- A digital twin for maintenance and repair is called a brownfield digital twin [1].\n\n- Supporting details: Kongsberg dynamic digital twin provides a model to represent a planned installation (greenfield digital twin) or maintenance and repair (brownfield) [1]."
+    },
+    {
+      "question_id": "q23-recommendation-to-society",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8671.112557000015,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer:** Society is recommended to start developing new skills during K12 education to facilitate the embracement of emerging digital twin technology [1][3].\n- **Supporting details:** \n  - The onus to stay well-informed about the new technology rests on society itself, as it will inevitably bring remarkable changes to both private and professional lives [1].\n  - Introducing digital twin education to people through K12 schooling is highlighted as an important contribution and recommendation for the society stakeholder group [1][3].\n- **Confidence note:** The information is fully supported by the provided documents with no apparent gaps regarding this specific question."
+    },
+    {
+      "question_id": "q24-nasa-standards",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7615.492656000242,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer: The Digital Twin paradigm paper takes examples from NASA-STD-5001A, NASA-STD-5019, and NASA-HDBK-5010 [1][3].\n\n- Supporting details: \n  - The paper includes a \"discussion of examples taken from several documents, including: NASA-STD-5001A, NASA-STD-5019 and NASA-HDBK-5010\" [1].\n  - It notes that these documents are used to illustrate conventional approaches to certification, fleet management, and sustainment [3].\n  - Specifically, NASA-STD-5001A addresses structural design and test factors of safety for spaceflight hardware [1][3]."
+    },
+    {
+      "question_id": "q25-no-test-option",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 7743.761581999934,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: Projects that choose the \"no-test\" approach for metallic structures are generally required to use larger factors of safety [1].\n- Supporting details with citations: \n  - \"No test\" options are allowed for metallic structures according to the standard [1].\n  - Projects proposing this approach \"generally must use larger factors of safety\" [1].\n- Confidence note: The information is fully supported by the provided text and appears complete regarding this specific question."
+    },
+    {
+      "question_id": "q26-afrl-testbed",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8673.238707000564,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 2,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer: The Air Force Research Laboratory (AFRL) Digital Twin program uses the F-15 aircraft as a testbed [1].\n- Supporting details: \n  - The program is known as Air Force Research Laboratory (AFRL) Digital Twin: Spiral 1 [1].\n  - It is a plan designed to integrate existing state-of-the-art technologies, benchmark current capabilities, and identify gaps using components from an existing U.S. Air Force vehicle, specifically the F-15, as a testbed [1].\n- Confidence note: The information is fully supported by the provided documents with\n no apparent partiality."
+    },
+    {
+      "question_id": "q27-data-and-text-mining",
+      "spans_documents": 1,
+      "refused": false,
+      "elapsed_ms": 8846.250630000213,
+      "evidence": {
+        "total": 1,
+        "retrieved": 1,
+        "cited": 1,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- Direct answer first: The Digital Twin integrates fleet data, maintenance reports, and other historical information using data mining and text mining techniques [1][2][3].\n- Supporting details with citations: \n  - The Digital Twin incorporates fleet history, maintenance history, and data obtained through data mining and text mining to inform its simulations and continuously forecast the health of the vehicle or system [1][2][3].\n  - This historical information is combined with best-physics models, sensor updates from the on-board integrated vehicle health management (IVHM) system, and manufacturing anomaly evaluations to mirror the life of the flying twin [2][3][4].\n- Confidence note: The information is fully supported by the provided documents with no partiality gaps regarding how fleet data and maintenance reports are processed into the simulations."
+    },
+    {
+      "question_id": "q28-nasa-definition-across-documents",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 8497.509347999767,
+      "evidence": {
+        "total": 2,
+        "retrieved": 2,
+        "cited": 2,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer:** \nNASA defines a Digital Twin as an integrated multiphysics, multiscale, probabilistic simulation of an as-built vehicle or system that utilizes the best available physical models, sensor updates, fleet history, and other data to mirror the life of its corresponding flying twin [1][2][8].\n\n- **Supporting details:**\n  - The definition was established in a 2012 NASA paper titled \u201cThe Digital Twin Paradigm for Future NASA and U.S. Air Force Vehicles\u201d [1][3].\n  - It is described as an ambiguous definition specifically tailored for NASA's interplanetary vehicle development [4].\n  - The Digital Twin is ultra-realistic and integrates sensor data from the vehicle's on-board integrated vehicle health management (IVHM) system, maintenance history, and all accessible historical and fleet data to continuously forecast system health, remaining useful life, and the probability of mission success [2][8].\n\n- **Confidence note:** Information is complete and directly supported by multiple sources in the provided text [1][2][3][4][8]."
+    },
+    {
+      "question_id": "q29-who-named-the-digital-twin",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 8809.950379999464,
+      "evidence": {
+        "total": 2,
+        "retrieved": 2,
+        "cited": 2,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 0,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct Answer:** Grieves first named the virtual representation the \"Digital Twin\" in a whitepaper [6], and the first terminology/formal ideas were introduced in a 2003 presentation and later documented in a white paper [3]. *(Note: The text also mentions the first mention of the word digital twin can be traced back to the year 2000 when Grieves mentioned it in the context of manufacturing [1].)*\n\n- **Supporting Details:** \n  - Grieves named the presence of this virtual representation as \"Digital Twin\" in his whitepaper [6].\n  - The first terminology was given by Grieves in a 2003 presentation and subsequently documented in a white paper [3].\n  - The word digital twin was first mentioned by Grieves in the year 2000 in the context of manufacturing, though without a formal mention [1].\n\n- **Confidence Note:** The provided documents contain slight variations in the timeline (mentioning the year 2000 for the first mention of the word [1] versus a 2003 presentation for the first terminology [3]), but consistently attribute the naming and origin to Grieves [1][3][6]."
+    },
+    {
+      "question_id": "q30-industry-digital-twins-across-documents",
+      "spans_documents": 2,
+      "refused": false,
+      "elapsed_ms": 9236.959783999737,
+      "evidence": {
+        "total": 2,
+        "retrieved": 2,
+        "cited": 2,
+        "uncited": []
+      },
+      "citation_ok": true,
+      "out_of_range": [],
+      "weak_support": [],
+      "uncited_sentences": 1,
+      "control": false,
+      "faithfulness": 1.0,
+      "unsupported_claims": [],
+      "relevancy": 1.0,
+      "answer": "- **Direct answer first**\n  General Electric (GE) has used and developed digital twin technology for designing products, monitoring power plants, and creating a tool for creating digital twins called the \"Predix\" platform, while Siemens has developed a cloud-based platform called \"MindSphere,\" offered diverse computational tools, and utilized digital twins for plant simulation and smart factory knowledge graph completion [1][2][3][4].\n\n- **Supporting details with citations**\n  - **General Electric (GE):** \n    - Used a customized version of ANSYS digital twins to design megawatt-sized electric circuit breakers [1].\n    - Developed a digital twin environment integrated with power plant components that measures asset health, wear, and performance based on customer-defined KPIs and business objectives, running on the Predix\u2122 platform to handle large-scale industrial sensor data [2].\n    - First documented its use of a digital twin in a patent application in 2016, leading to the development of the \"Predix\" platform used for data analytics and monitoring (though they have scaled back plans recently to focus on their industrial multinational heritage) [3].\n  - **Siemens:**\n    - Developed a platform called \"MindSphere\" utilizing a cloud-based system to connect machines and physical infrastructure to a digital twin using connected devices and data streams [3].\n    - Offers diverse computational tools in CAE, CAD, manufacturing, and electronic design connected via a digital thread [4].\n    - Interfaced a plant simulation (PS) digital tool with a manufacturing production line in the automotive industry and utilized machine learning-powered digital twins to complete knowledge graphs and synchronize digital and physical representations of smart factories [4].\n\n- **Confidence note:** The information provided in the sources is sufficient and complete regarding the actions of General Electric and Siemens concerning digital twins."
+    }
+  ]
+}
