@@ -1,6 +1,8 @@
 from llama_index.core.node_parser import SentenceSplitter
-from llama_index.core.schema import Document, TextNode
+from llama_index.core.schema import BaseNode, Document, TextNode
+from collections.abc import Sequence
 from enum import Enum
+from typing import cast
 
 class ChunkingStrategy(str, Enum):
     RECURSIVE = "recursive"
@@ -27,6 +29,50 @@ class Chunker:
         else:
             raise ValueError(f"Unknown strategy: {self.strategy}")
         
+    @staticmethod
+    def _metadata_blind(documents: list[Document]) -> list[Document]:
+        """Copies whose metadata is hidden from the splitter's own size budget.
+
+        `SentenceSplitter` is metadata-aware: it splits at
+        `chunk_size - len(tokenizer(metadata_str))`, where `metadata_str` is the longer
+        of the EMBED and LLM renderings, so that a chunk plus its metadata header still
+        fits a context window. Nothing in this pipeline prepends that header --
+        `IngestionService._chunk` stores `node.text` -- so the reservation bought no
+        room and cost real text: 512 became ~431. Worse, the metadata holds a fresh
+        uuid7 twice (`doc_id`, and again inside `file_path`), two ids of equal length
+        tokenize to different lengths, and so the boundaries moved on re-upload. That
+        is why one file re-chunked to 188 where the same bytes had given 183 the same
+        day: t5.pdf's own text gives 178 to 183 chunks over 12 runs differing in
+        nothing but the id (ADR-023).
+
+        Excluding every key empties `metadata_str`, so the budget is the configured
+        `chunk_size` and the split is a function of the text and the settings alone.
+        `node.metadata` is untouched -- only the EMBED/LLM renderings are, and this
+        pipeline reads neither -- and the copies keep `id_`, which
+        `_postprocess_parsed_nodes` needs to map each node back to its page.
+        """
+        blind = []
+        for doc in documents:
+            hidden = doc.model_copy()
+            keys = list(doc.metadata.keys())
+            hidden.excluded_embed_metadata_keys = keys
+            hidden.excluded_llm_metadata_keys = keys
+            blind.append(hidden)
+        return blind
+
+    @staticmethod
+    def _unblind(nodes: Sequence[BaseNode]) -> list[TextNode]:
+        """Drop the exclusions the split borrowed, so the nodes render metadata normally.
+
+        `SentenceSplitter` is typed `-> List[BaseNode]` but builds `TextNode`s
+        (`build_nodes_from_splits`), so the cast states a fact the stub loses. It used to
+        be two unchecked returns in this file; now it is one place.
+        """
+        for node in nodes:
+            node.excluded_embed_metadata_keys = []
+            node.excluded_llm_metadata_keys = []
+        return cast(list[TextNode], list(nodes))
+
     def _recursive_chunk(self, documents: list[Document]) -> list[TextNode]:
         splitter = SentenceSplitter(
             chunk_size=self.chunk_size,
@@ -34,7 +80,7 @@ class Chunker:
             paragraph_separator="\n\n",
         )
 
-        nodes = splitter.get_nodes_from_documents(documents)
+        nodes = self._unblind(splitter.get_nodes_from_documents(self._metadata_blind(documents)))
         nodes = [node for node in nodes if node.text.strip()]
 
         for i, node in enumerate(nodes):
@@ -45,5 +91,5 @@ class Chunker:
     
     def _sentence_chunk(self, documents: list[Document]) -> list[TextNode]:
         splitter = SentenceSplitter(chunk_size=256, chunk_overlap=20)
-        return splitter.get_nodes_from_documents(documents)
+        return self._unblind(splitter.get_nodes_from_documents(self._metadata_blind(documents)))
     
