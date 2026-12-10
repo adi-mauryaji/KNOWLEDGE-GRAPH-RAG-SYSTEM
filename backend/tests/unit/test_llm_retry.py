@@ -142,3 +142,57 @@ class TestAcallWithRetry:
         with pytest.raises(Boom):
             await acall_with_retry(call, limiter=RateLimiter(0), retries=3, max_wait=0.0)
         assert len(attempts) == 1
+
+
+# The message Google raises when the DAILY cap is gone, not the per-minute one. Verbatim from
+# the run that hit it: a 30-question answer-level arm, after ~500 calls in a day.
+GOOGLE_DAILY = (
+    "429 You exceeded your current quota. "
+    "* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests"
+    ", limit: 500, model: gemini-3.5-flash-lite, quota_id: "
+    "GenerateRequestsPerDayPerProjectPerModel-FreeTier. retry_delay { seconds: 69695 }"
+)
+
+
+class TestADelayBeyondTheCeiling:
+    """A daily cap is not a pace, and retrying it three times only wastes the attempts.
+
+    Measured 2026-12-10: the free tier allows 500 generate requests a DAY, and the day's
+    answer-level arms spent them. The provider asked for 69695 s - 19 hours - which no run
+    can wait for, and the old loop retried three times at the 70 s ceiling before failing.
+    """
+
+    def test_requested_delay_is_reported_unclamped(self):
+        from core.llm_retry import requested_delay
+
+        assert requested_delay(ResourceExhausted(GOOGLE_DAILY)) == 69695.0
+        assert requested_delay(ResourceExhausted(GOOGLE_429)) == 15.480183861
+        assert requested_delay(RateLimitError("429 with no number in it")) is None
+
+    def test_retry_after_still_clamps_it_for_the_sleep(self):
+        assert retry_after(ResourceExhausted(GOOGLE_DAILY), attempt=1, max_wait=70.0) == 70.0
+
+    @pytest.mark.asyncio
+    async def test_a_daily_cap_fails_at_once_instead_of_spending_the_attempts(self):
+        attempts = []
+
+        async def call():
+            attempts.append(1)
+            raise ResourceExhausted(GOOGLE_DAILY)
+
+        with pytest.raises(ResourceExhausted):
+            await acall_with_retry(call, limiter=RateLimiter(0), retries=3, max_wait=70.0)
+        assert len(attempts) == 1, "19 hours is not a pace problem; do not retry it"
+
+    @pytest.mark.asyncio
+    async def test_a_delay_inside_the_ceiling_is_still_retried(self):
+        attempts = []
+
+        async def call():
+            attempts.append(1)
+            if len(attempts) == 1:
+                raise ResourceExhausted(GOOGLE_429)        # 15.5 s, under a 70 s ceiling
+            return "second"
+
+        got = await acall_with_retry(call, limiter=RateLimiter(0), retries=3, max_wait=0.0)
+        assert got == "second" and len(attempts) == 2

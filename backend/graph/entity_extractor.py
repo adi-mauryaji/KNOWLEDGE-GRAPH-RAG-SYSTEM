@@ -3,7 +3,7 @@ import re
 import time
 from openai import OpenAI, RateLimitError
 from models.graph import Entity, Relationship, ExtractionResult
-from core.llm_retry import retry_after
+from core.llm_retry import UNWAITABLE_DELAY, requested_delay, retry_after
 from core.rate_limiter import RateLimiter
 from utils.config import get_settings
 from utils.logger import get_logger
@@ -108,6 +108,11 @@ class EntityExtractor:
                 return self._call_llm(text)
             except RateLimitError as e:
                 if attempt == attempts:
+                    raise
+                asked = requested_delay(e)
+                if asked is not None and asked > UNWAITABLE_DELAY:
+                    logger.error(f"{self.model} refused for {asked:.0f}s: a cap, not a pace; "
+                                 f"not retrying")
                     raise
                 delay = self._retry_after(e, attempt)
                 self.limiter.penalise(delay)

@@ -99,6 +99,16 @@ QUOTA_MESSAGE = (
 )
 
 
+DAILY_MESSAGE = (
+    "Error code: 429 - {'error': {'code': 429, 'message': 'You exceeded your current quota.', "
+    "'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': "
+    "'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': "
+    "'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': "
+    "'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaValue': '500'}]}, "
+    "{'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '69695s'}]}}"
+)
+
+
 def rate_limit_error(message: str = QUOTA_MESSAGE, headers: dict | None = None) -> RateLimitError:
     """A 429 shaped like the one the Gemini free tier actually returns"""
     response = MagicMock()
@@ -138,6 +148,23 @@ class TestExtractionRateLimit:
         assert mock_client.chat.completions.create.call_count == 3   # 1 try + 2 retries
         assert result.entities == []
         assert result.error is not None and "429" in result.error
+
+    @patch('graph.entity_extractor.OpenAI')
+    def test_a_daily_cap_is_not_retried_once_per_chunk(self, mock_openai):
+        """19 hours is not a pace problem, and 4024 chunks must not each wait out the cap.
+
+        The free tier allows 500 generate requests a DAY as well as 15 a minute; when the
+        day's are gone the server asks for the hours left in it (69695 s, seen 2026-12-10).
+        """
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.side_effect = rate_limit_error(DAILY_MESSAGE)
+        mock_openai.return_value = mock_client
+
+        extractor = EntityExtractor(rpm=0, retries=3, retry_max_wait=70.0)
+        result = extractor.extract("BERT was created by Google.", "chunk-1")
+
+        assert mock_client.chat.completions.create.call_count == 1
+        assert result.entities == [] and result.error is not None
 
     @patch('graph.entity_extractor.OpenAI')
     def test_wait_comes_from_the_delay_google_asks_for(self, mock_openai):

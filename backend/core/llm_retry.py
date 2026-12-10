@@ -36,6 +36,11 @@ RETRY_DELAY_PATTERNS = (
 # importing both here to catch them would make this module depend on every provider.
 _RATE_LIMIT_CLASSES = frozenset({"RateLimitError", "ResourceExhausted", "TooManyRequests"})
 
+# Above this, a refusal is a quota cap and not a pace, so waiting it out is not a strategy:
+# a per-minute limit asks for seconds, a per-day one for the hours left in the day. Measured
+# 2026-12-10, when the free tier's 500 requests a day ran out and Google asked for 69695 s.
+UNWAITABLE_DELAY = 600.0
+
 
 def is_rate_limit(error: BaseException) -> bool:
     """True only for a refusal that waiting can fix.
@@ -49,11 +54,14 @@ def is_rate_limit(error: BaseException) -> bool:
     return 429 in (getattr(error, "status_code", None), getattr(error, "code", None))
 
 
-def retry_after(error: BaseException, attempt: int, max_wait: float) -> float:
-    """Seconds to wait: the longest the server asked for, else exponential backoff; capped.
+def requested_delay(error: BaseException) -> float | None:
+    """What the server actually asked for, unclamped, or None if it named no delay.
 
-    The longest, because Google states the same delay twice and rounds one of them down -
-    obeying the shorter would walk straight back into the ceiling.
+    Unclamped because the caller needs the raw figure to tell a pace from a cap: clamping it
+    first turns "come back in 19 hours" into "come back in 70 seconds", which is the mistake
+    that spent three attempts on a daily quota. The longest of the candidates, because Google
+    states the same delay twice and rounds one of them down - obeying the shorter would walk
+    straight back into the ceiling.
     """
     candidates: list[float] = []
     headers = getattr(getattr(error, "response", None), "headers", None)
@@ -69,7 +77,13 @@ def retry_after(error: BaseException, attempt: int, max_wait: float) -> float:
         found = pattern.search(text)
         if found:
             candidates.append(float(found.group(1)))
-    wait = max(candidates) if candidates else 2.0 * 2 ** attempt
+    return max(candidates) if candidates else None
+
+
+def retry_after(error: BaseException, attempt: int, max_wait: float) -> float:
+    """Seconds to wait: what the server asked for, else exponential backoff; capped."""
+    asked = requested_delay(error)
+    wait = asked if asked is not None else 2.0 * 2 ** attempt
     return min(max(wait, 0.0), max_wait)
 
 
@@ -87,6 +101,11 @@ async def acall_with_retry(call: Callable[[], Awaitable[T]], *, limiter: RateLim
             return await call()
         except Exception as error:
             if attempt == attempts or not is_rate_limit(error):
+                raise
+            asked = requested_delay(error)
+            if asked is not None and asked > UNWAITABLE_DELAY:
+                logger.error(f"{label} refused for {asked:.0f}s: a cap, not a pace; "
+                             f"not retrying")
                 raise
             delay = retry_after(error, attempt, max_wait)
             limiter.penalise(delay)
