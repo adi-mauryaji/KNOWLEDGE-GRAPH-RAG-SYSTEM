@@ -107,6 +107,11 @@ class Settings(BaseSettings):
     # 1000 cut gemini-3.8-flash output off mid-JSON (2026-11-05 run)
     EXTRACTION_MAX_TOKENS: int = 4000
     # Parallel extraction calls per document; lower it when free-tier rate limits bite
+    # One log line per query stage (dense, keyword, graph, citation, rerank, llm, cite-check)
+    # with its duration, grouped by a trace id: ADR-003's tracing, on stdlib logging. The
+    # end-to-end figure was the only latency anyone had, and 6.4 s a question does not say
+    # which stage spent it. ~7 lines a query, so it stays on while the project is being tuned.
+    TRACING: bool = True
     EXTRACTION_CONCURRENCY: int = 5
     # Requests per minute the extractor allows itself, 0 = no client-side limit.
     # The Gemini free tier gives 15/min for gemini-3.5-flash-lite; above it the API

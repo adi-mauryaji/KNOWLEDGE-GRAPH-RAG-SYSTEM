@@ -1,10 +1,10 @@
 """Composition root (ADR-003): picks the adapters for the configured settings and
 builds every service once per process. Services never construct adapters."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from core.ports import Reranker
+from core.ports import Reranker, Telemetry
 from db.document_repository import PostgresDocumentRepository
 from db.session import create_engine, create_session_factory
 from embeddings.embedder_factory import get_embedder
@@ -15,6 +15,7 @@ from graph.neo4j_graph_store import Neo4jGraphStore
 from ingestion.chunker import Chunker, ChunkingStrategy
 from ingestion.pdf_loader import PDFLoader
 from llm.llm_factory import get_llm
+from core.telemetry import LogTelemetry, NullTelemetry
 from retrieval.citation_retriever import CitationRetriever
 from retrieval.hybrid_retriever import HybridRetriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
@@ -36,6 +37,9 @@ class RetrievalStack:
     reranker: Reranker
     retriever: HybridRetriever
     citations: CitationRetriever | None = None
+    # The same instance the retriever traces into, so a question's stages and the service's
+    # own spans land in one trace.
+    telemetry: Telemetry = field(default_factory=NullTelemetry)
 
 
 @dataclass(frozen=True)
@@ -64,6 +68,7 @@ def build_retrieval_stack(settings: Settings) -> RetrievalStack:
     vector_index = VectorRetriever(get_qdrant_client(), get_embedder(), settings.COLLECTION_NAME)
     graph_store = Neo4jGraphStore()
     reranker = build_reranker(settings)
+    telemetry = LogTelemetry() if settings.TRACING else NullTelemetry()
     citations = CitationRetriever(
         vector_index, graph_store,
         seed_documents=settings.CITATION_SEED_DOCUMENTS,
@@ -75,9 +80,11 @@ def build_retrieval_stack(settings: Settings) -> RetrievalStack:
     ) if settings.CITATION_EXPANSION else None
     retriever = HybridRetriever(vector_index, graph_store, reranker,
                                 min_score=settings.MIN_RELEVANCE_SCORE, rrf_k=settings.RRF_K,
-                                weights=settings.rrf_weights, citation_retriever=citations)
+                                weights=settings.rrf_weights, citation_retriever=citations,
+                                telemetry=telemetry)
     return RetrievalStack(vector_index=vector_index, graph_store=graph_store,
-                          reranker=reranker, retriever=retriever, citations=citations)
+                          reranker=reranker, retriever=retriever, citations=citations,
+                          telemetry=telemetry)
 
 
 def build_services(settings: Settings) -> Services:
@@ -104,6 +111,6 @@ def build_services(settings: Settings) -> Services:
         skip_references=settings.EXTRACTION_SKIP_REFERENCES,
         reference_markers=settings.EXTRACTION_REFERENCE_MARKERS,
     )
-    chat = ChatService(stack.retriever, get_llm())
+    chat = ChatService(stack.retriever, get_llm(), telemetry=stack.telemetry)
     return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app,
                     graph_store=stack.graph_store)

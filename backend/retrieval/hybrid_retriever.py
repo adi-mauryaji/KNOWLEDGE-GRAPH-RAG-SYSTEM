@@ -1,18 +1,11 @@
 import asyncio
-from dataclasses import dataclass, field
 
-from core.ports import GraphSearch, Reranker, VectorIndex
+from core.ports import GraphSearch, Reranker, Retrieval, Telemetry, VectorIndex
+from core.telemetry import NullTelemetry
 from models.document import RetrievedChunk
 from retrieval.citation_retriever import CITATION, CitationRetriever
 from retrieval.context_builder import ContextBuilder
 from retrieval.fusion import reciprocal_rank_fusion
-
-
-@dataclass
-class Retrieval:
-    context: str
-    chunks: list[RetrievedChunk]
-    breakdown: dict[str, int] = field(default_factory=dict)  # retriever -> chunks it found among `chunks`
 
 
 class HybridRetriever:
@@ -23,7 +16,8 @@ class HybridRetriever:
     def __init__(self, vector_index: VectorIndex, graph_search: GraphSearch, reranker: Reranker,
                  context_builder: ContextBuilder | None = None, min_score: float = 0.5, rrf_k: int = 60,
                  weights: dict[str, float] | None = None,
-                 citation_retriever: CitationRetriever | None = None):
+                 citation_retriever: CitationRetriever | None = None,
+                 telemetry: Telemetry | None = None):
         self.vector_index = vector_index
         self.graph_search = graph_search
         self.reranker = reranker
@@ -32,6 +26,7 @@ class HybridRetriever:
         self.rrf_k = rrf_k
         self.weights = weights  # retriever name -> RRF weight; None = 1.0 each (plain RRF)
         self.citation_retriever = citation_retriever  # None: no citation expansion
+        self.telemetry = telemetry or NullTelemetry()
 
     @staticmethod
     def pool_size(top_k: int) -> int:
@@ -42,21 +37,43 @@ class HybridRetriever:
                        use_graph: bool = True) -> Retrieval:
         pool = self.pool_size(top_k)
 
+        # Each stage is its own coroutine so `gather` gives it a task, and a task gets its own
+        # copy of the context: concurrent stages time themselves without sharing a span.
+        async def dense_hits() -> list[RetrievedChunk]:
+            with self.telemetry.span("dense", pool=pool) as span:
+                hits = await asyncio.to_thread(self.vector_index.search, query, pool, doc_ids,
+                                               tenant_id, self.min_score)
+                span.set(found=len(hits))
+                return hits
+
+        async def keyword_hits() -> list[RetrievedChunk]:
+            with self.telemetry.span("keyword", pool=pool) as span:
+                hits = await asyncio.to_thread(self.vector_index.keyword_search, query, pool,
+                                               doc_ids, tenant_id)
+                span.set(found=len(hits))
+                return hits
+
         async def graph_hits() -> list[tuple[str, float]]:
             if not use_graph:
                 return []
-            return await asyncio.to_thread(self.graph_search.search, query, pool, doc_ids, tenant_id)
+            with self.telemetry.span("graph", pool=pool) as span:
+                hits = await asyncio.to_thread(self.graph_search.search, query, pool, doc_ids,
+                                               tenant_id)
+                span.set(found=len(hits))
+                return hits
 
-        dense, keyword, graph = await asyncio.gather(
-            asyncio.to_thread(self.vector_index.search, query, pool, doc_ids, tenant_id, self.min_score),
-            asyncio.to_thread(self.vector_index.keyword_search, query, pool, doc_ids, tenant_id),
-            graph_hits(),
-        )
-        citation: list[RetrievedChunk] = []
-        if self.citation_retriever is not None:
-            citation = await asyncio.to_thread(self.citation_retriever.expand, query, dense,
-                                               pool, tenant_id, doc_ids)
-        return await self.fuse(query, dense, keyword, graph, top_k, citation)
+        with self.telemetry.span("retrieve", top_k=top_k, graph=use_graph) as whole:
+            dense, keyword, graph = await asyncio.gather(
+                dense_hits(), keyword_hits(), graph_hits())
+            citation: list[RetrievedChunk] = []
+            if self.citation_retriever is not None:
+                with self.telemetry.span("citation", pool=pool) as span:
+                    citation = await asyncio.to_thread(self.citation_retriever.expand, query,
+                                                       dense, pool, tenant_id, doc_ids)
+                    span.set(found=len(citation))
+            result = await self.fuse(query, dense, keyword, graph, top_k, citation)
+            whole.set(**result.breakdown)
+            return result
 
     async def fuse(self, query: str, dense: list[RetrievedChunk], keyword: list[RetrievedChunk],
                    graph: list[tuple[str, float]], top_k: int,
@@ -86,7 +103,9 @@ class HybridRetriever:
             source = next(iter(sources)) if len(sources) == 1 else "hybrid"
             candidates.append(chunk.model_copy(update={"score": score, "source": source}))
 
-        top = self.reranker.rerank(candidates, query)[:top_k]
+        with self.telemetry.span("rerank", candidates=len(candidates)) as span:
+            top = self.reranker.rerank(candidates, query)[:top_k]
+            span.set(kept=len(top))
         # citation only appears when the expansion is configured: an always-zero key would
         # read as "the hop found nothing" on every deployment that has not turned it on
         names = ["vector", "keyword", "graph"]

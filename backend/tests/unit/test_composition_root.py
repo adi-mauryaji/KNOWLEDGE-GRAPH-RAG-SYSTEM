@@ -11,6 +11,7 @@ from embeddings import embedder_factory
 from api.routes.documents import get_ingestion_service
 from api.routes.chat import get_chat_service
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
+from retrieval.hybrid_retriever import HybridRetriever
 from retrieval.reranker import PassThroughReranker
 from utils.config import Settings
 
@@ -62,12 +63,18 @@ def test_build_services_wires_one_set_of_adapters():
          patch.object(bootstrap, "EntityExtractor"):
         services = bootstrap.build_services(settings)
 
+    # ChatService holds the `Retriever` PORT, so the concrete retriever is named here before
+    # the wiring is read off it - this test's whole job is what the root built, not the seam.
+    retriever = services.chat.retriever
+    assert isinstance(retriever, HybridRetriever)
     vector_index = services.ingestion.vector_index
-    assert vector_index is services.chat.retriever.vector_index
+    assert vector_index is retriever.vector_index
     assert vector_index.client is qdrant.return_value
     assert vector_index.embedder is embedder.return_value
     assert vector_index.collection == "col"
     assert services.chat.llm is llm.return_value
+    # one telemetry, so a question's retrieval stages and its LLM call share a trace
+    assert services.chat.telemetry is retriever.telemetry
     assert services.ingestion.skip_extraction is True
     assert services.ingestion.blob_store.root == Path("up").resolve()
     assert isinstance(services.ingestion.repository, PostgresDocumentRepository)
@@ -77,18 +84,18 @@ def test_build_services_wires_one_set_of_adapters():
     assert INGEST_TASK in services.queue_app.tasks
     assert services.ingestion.extraction_concurrency == settings.EXTRACTION_CONCURRENCY
     # one graph store serves ingestion (writes), chat (search) and the graph view
-    assert services.graph_store is services.ingestion.graph_writer is services.chat.retriever.graph_search
-    assert (services.chat.retriever.min_score, services.chat.retriever.rrf_k) == (
+    assert services.graph_store is services.ingestion.graph_writer is retriever.graph_search
+    assert (retriever.min_score, retriever.rrf_k) == (
         settings.MIN_RELEVANCE_SCORE, settings.RRF_K)
     # weights are real now (issue 9); both derived lists are down-weighted by measurement -
     # the graph by ADR-013, the citation list because at 1.0 it cost recall@1 and MRR for the
     # same one connection it buys at 0.25
-    assert services.chat.retriever.weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.1,
+    assert retriever.weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.1,
                                                "citation": 0.25}
     weighted = settings.model_copy(update={"RRF_WEIGHT_GRAPH": 0.3, "RRF_WEIGHT_CITATION": 0.5})
     assert weighted.rrf_weights == {"vector": 1.0, "keyword": 1.0, "graph": 0.3, "citation": 0.5}
     # the citation expansion shares the one vector index and the one graph store
-    citations = services.chat.retriever.citation_retriever
+    citations = retriever.citation_retriever
     assert citations is not None
     assert citations.vector_index is vector_index and citations.citations is services.graph_store
     assert (citations.seed_documents, citations.expand_documents) == (

@@ -6,7 +6,8 @@ A new provider is a new adapter that satisfies one of these protocols.
 """
 from __future__ import annotations
 
-from contextlib import AbstractAsyncContextManager
+from contextlib import AbstractAsyncContextManager, AbstractContextManager
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -164,3 +165,41 @@ class CitationExpansion(Protocol):
 
 class Reranker(Protocol):
     def rerank(self, chunks: list[RetrievedChunk], query: str) -> list[RetrievedChunk]: ...
+
+
+@dataclass
+class Retrieval:
+    """What a retriever hands back, and the Retriever port's half of the contract.
+
+    It lives here rather than in `retrieval/` because a port may not name a type from an
+    adapter: `services/` would then depend on the adapter it was written to avoid. The
+    adapter imports it from here, so `from retrieval.hybrid_retriever import Retrieval`
+    still resolves.
+    """
+    context: str          # exactly what the LLM reads; marker `[n]` is the nth chunk below
+    chunks: list[RetrievedChunk]
+    breakdown: dict[str, int] = field(default_factory=dict)  # retriever -> chunks it contributed
+
+
+class Retriever(Protocol):
+    """The whole query pipeline behind one call (ADR-003 decision 8).
+
+    `services/chat_service.py` named the concrete `HybridRetriever` for want of this port,
+    which is why a test's fake retriever has never type-checked against it.
+    """
+
+    async def retrieve(self, query: str, top_k: int, doc_ids: list[str] | None, tenant_id: str,
+                       use_graph: bool = True) -> Retrieval: ...
+
+
+class Span(Protocol):
+    """A stage in progress. `set` is for numbers known only once the stage has run."""
+
+    def set(self, **fields: object) -> None: ...
+
+
+class Telemetry(Protocol):
+    """Stage timings (ADR-003). `core/telemetry.py` logs them; the port is the seam an
+    OpenTelemetry adapter would use later without a service changing."""
+
+    def span(self, name: str, **fields: object) -> AbstractContextManager[Span]: ...

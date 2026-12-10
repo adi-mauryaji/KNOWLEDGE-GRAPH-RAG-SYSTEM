@@ -129,6 +129,27 @@ async def test_chat_service_without_chunks_skips_the_llm():
     assert llm.calls == []
 
 
+async def test_chat_service_returns_the_chunks_in_prompt_order():
+    """Marker `[n]` means the nth chunk of the context, so the answer-level evidence check needs
+    the chunks themselves in that order, not just how many there were."""
+    chunks = [chunk("c1"), chunk("c2")]
+    retriever = FakeRetriever(chunks)
+
+    result = await ChatService(retriever, FakeLLM("ok [2].")).answer_query("q", tenant_id="t1")
+
+    assert [c.chunk_id for c in result.chunks] == ["c1", "c2"]
+
+
+async def test_chat_service_returns_the_context_the_model_saw():
+    """The answer-level judge has to grade against the exact context, so the result carries it
+    rather than the evaluation re-running retrieval and hoping it matches (ADR-011)."""
+    retriever = FakeRetriever([chunk("c1")], context="[1] what the model read")
+
+    result = await ChatService(retriever, FakeLLM("ok [1].")).answer_query("q", tenant_id="t1")
+
+    assert result.context == "[1] what the model read"
+
+
 async def test_chat_service_reports_an_invented_citation():
     """An answer citing `[9]` over two chunks used to read exactly like one citing nothing:
     `extract_citations` dropped the marker. The report is what makes the two distinguishable."""
@@ -418,3 +439,39 @@ async def test_deleted_during_processing_undoes_what_the_run_wrote(tmp_path):
     assert vector.deleted == ["d1"]
     graph.delete_document_graph.assert_called_once_with("d1")
     graph.build_from_extraction.assert_not_called()
+
+
+async def test_chat_service_traces_its_stages_under_one_question():
+    """The pipeline's stages are timed and grouped, so a 6-second question can be read.
+
+    The telemetry a service holds is the `Telemetry` port; this checks the service actually
+    opens spans, because a trace nobody emits is the easiest kind of observability to ship.
+    """
+    from core.telemetry import LogTelemetry
+
+    lines: list[str] = []
+    service = ChatService(FakeRetriever([chunk("c1")]), FakeLLM("answered [1]."),
+                          telemetry=LogTelemetry(emit=lines.append))
+
+    await service.answer_query("q", tenant_id="t1")
+
+    names = [line.split()[0] for line in lines]
+    assert names == ["llm", "cite-check", "answer"]        # inner stages close first
+    traces = {line.split("trace=")[1].split()[0] for line in lines}
+    assert len(traces) == 1
+    assert "chunks=1" in lines[-1]
+
+
+async def test_a_refused_question_is_still_traced():
+    """Nothing retrieved is a result, not a gap in the trace."""
+    from core.telemetry import LogTelemetry
+
+    lines: list[str] = []
+    service = ChatService(FakeRetriever([]), FakeLLM("never called"),
+                          telemetry=LogTelemetry(emit=lines.append))
+
+    result = await service.answer_query("q", tenant_id="t1")
+
+    assert result.answer == NO_ANSWER
+    assert len(lines) == 1 and lines[0].startswith("answer ")
+    assert "refused=True" in lines[0]
