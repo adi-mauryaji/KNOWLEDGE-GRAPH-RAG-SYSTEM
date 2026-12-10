@@ -85,7 +85,15 @@ class Settings(BaseSettings):
 
     # Chunking
 
-    CHUNK_SIZE: int = 512
+    # 390, not a round 512, and it is a measured value rather than a default (ADR-023).
+    # Until 2026-12-10 the splitter reserved room for a metadata string this pipeline never
+    # prepends, so a configured 512 really chunked at 512 - 122 = 390. Fixing that made the
+    # chunks 22.8% larger and measurably worse on both golden sets: cross-document
+    # recall@10 0.345 -> 0.274, hit@10 0.643 -> 0.500, and on the 30-question set
+    # recall@1 0.783 -> 0.483 with mrr 0.864 -> 0.683 and ~1 s more latency. So the bug had
+    # been tuning this knob, and 390 is the setting it had arrived at. Every number in
+    # ADR-019, ADR-021 and ADR-022 belongs to this value. Human's call, 2026-12-10.
+    CHUNK_SIZE: int = 390
     CHUNK_OVERLAP: int = 50
     # "semantic" is not implemented by the chunker, so it is not accepted here
     CHUNKING_STRATEGY: Literal["recursive","sentence"]="recursive"
