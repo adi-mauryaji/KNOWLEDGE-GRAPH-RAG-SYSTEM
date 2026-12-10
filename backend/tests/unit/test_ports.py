@@ -1,4 +1,5 @@
 import inspect
+import re
 from io import BytesIO
 from unittest.mock import MagicMock
 
@@ -6,7 +7,8 @@ import pytest
 from fastapi import UploadFile
 from llama_index.core import Document
 
-from core import ports
+from core import ports, telemetry
+from core.telemetry import LogTelemetry, NullTelemetry
 from embeddings.bge_embedder import BGEEmbedder
 from embeddings.gemini_embedder import GeminiEmbedder
 from embeddings.openai_embedder import OpenAIEmbedder
@@ -21,6 +23,7 @@ from models.document import DocumentMetadata, RetrievedChunk
 from models.graph import Entity, ExtractionResult, Relationship
 from retrieval.hybrid_retriever import HybridRetriever, Retrieval
 from retrieval.citation_retriever import CitationRetriever
+from retrieval.context_builder import ContextBuilder
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.reranker import PassThroughReranker
 from db.document_repository import PostgresDocumentRepository
@@ -44,7 +47,28 @@ ADAPTERS = [
     (ports.CitationSearch, Neo4jGraphStore),
     (ports.CitationExpansion, CitationRetriever),
     (ports.Reranker, PassThroughReranker), (ports.Reranker, CrossEncoderReranker),
+    (ports.Retriever, HybridRetriever),
+    (ports.Telemetry, NullTelemetry), (ports.Telemetry, LogTelemetry),
+    (ports.Span, telemetry.Span),
+    # The fakes are adapters too: a fake that drifts from its port makes every test that
+    # uses it lie, and the type checker never sees it happen.
+    (ports.VectorIndex, FakeVectorIndex), (ports.GraphSearch, FakeGraphSearch),
 ]
+
+
+def test_every_port_has_at_least_one_adapter_under_contract():
+    """ADR-003 item 10 is only true while this holds, so the gap cannot reopen quietly.
+
+    It did reopen: `Retriever`, `Telemetry` and `Span` were added on 2026-12-10 and no
+    contract ran against them for a day. A port with no adapter in ADAPTERS is a port whose
+    implementations are checked by nothing but the type checker, and pyright does not see a
+    fake that drifts after the fact.
+    """
+    protocols = {name for name, obj in vars(ports).items()
+                 if isinstance(obj, type) and getattr(obj, "_is_protocol", False)
+                 and obj.__module__ == ports.__name__}
+    covered = {port.__name__ for port, _ in ADAPTERS}
+    assert protocols - covered == set(), f"ports with no contract: {sorted(protocols - covered)}"
 
 
 @pytest.mark.parametrize("port, adapter", ADAPTERS, ids=lambda cls: cls.__name__)
@@ -475,6 +499,37 @@ async def test_a_refused_question_is_still_traced():
     assert result.answer == NO_ANSWER
     assert len(lines) == 1 and lines[0].startswith("answer ")
     assert "refused=True" in lines[0]
+
+
+# A Retriever's shape is checked above; this is the one BEHAVIOUR every implementation owes
+# its callers, because `services/citation_check.py` and `evaluation/answer_metrics.py` both
+# index into the context by marker. A retriever free to truncate must keep the two in step.
+RETRIEVERS = [
+    ("untruncated", 4000, ["c1", "c2", "c3"]),
+    ("truncated", 60, ["c1", "c2"]),          # 60 tokens fits two 120-character chunks, not three
+]
+
+
+@pytest.mark.parametrize("name, budget, expected", RETRIEVERS, ids=lambda v: str(v))
+async def test_retriever_contract_every_marker_in_the_context_names_a_prompt_chunk(
+        name, budget, expected):
+    """`[n]` must be the nth of `prompt_chunks`, truncating or not: the contract citation
+    checking rests on. ADR-027 found this broken - markers were resolved against the ranked
+    top_k while the context could hold fewer."""
+    long_text = "word " * 24                                  # 120 characters = 30 tokens
+    vector = FakeVectorIndex(hits=[chunk(c, 0.9, text=long_text) for c in ("c1", "c2", "c3")])
+    retriever = HybridRetriever(vector, FakeGraphSearch(), PassThroughReranker(),
+                                context_builder=ContextBuilder(budget), min_score=0.4)
+
+    result = await retriever.retrieve("q", top_k=3, doc_ids=None, tenant_id="t1",
+                                      use_graph=False)
+
+    markers = [int(m) for m in re.findall(r"^\[(\d+)\] Source:", result.context, re.M)]
+    assert markers == list(range(1, len(result.prompt_chunks) + 1)), "contiguous from 1"
+    assert [c.chunk_id for c in result.prompt_chunks] == expected
+    for marker, shown in zip(markers, result.prompt_chunks):
+        body = result.context.split(f"[{marker}] Source:")[1]
+        assert shown.text[:40] in body, f"[{marker}] does not hold the chunk it names"
 
 
 async def test_a_marker_for_a_chunk_the_budget_dropped_is_invented_not_valid():
