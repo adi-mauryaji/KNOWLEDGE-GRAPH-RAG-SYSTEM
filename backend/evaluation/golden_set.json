@@ -1,6 +1,6 @@
 {
   "name": "Digital Twin papers (1911.01276v5, 1910.01719v1, 20120008178) · draft v2",
-  "notes": "Draft for the human to review question by question; still Claude-written, so it carries no authority yet. v1 (2026-12-04) was 17 questions over 1911.01276v5.pdf alone. v2 (2026-12-05) adds q18-q30 over the other two documents, including three cross-document questions (q28-q30) whose two expected passages sit in different papers - those are the only questions in this set a graph retriever could win, and the reason they exist. Phrases are copied verbatim from chunk text; matching folds ligatures, curly quotes, en-dashes and line-end hyphens, so plain ASCII is fine. q16 is the only question naming a doc_id, so it is the only one to edit after a re-upload (repointed 2026-12-05 after the corpus was re-ingested).",
+  "notes": "Draft for the human to review question by question; still Claude-written, so it carries no authority yet. v1 (2026-12-04) was 17 questions over 1911.01276v5.pdf alone. v2 (2026-12-05) adds q18-q30 over the other two documents, including three cross-document questions (q28-q30) whose two expected passages sit in different papers - those are the only questions in this set a graph retriever could win, and the reason they exist. Phrases are copied verbatim from chunk text; matching folds ligatures, curly quotes, en-dashes and line-end hyphens, so plain ASCII is fine. q16 is the only question naming a doc_id, so it is the only one to edit after a re-upload (repointed 2026-12-10 after the ADR-023 re-ingest; before that 2026-12-05).",
   "tenant_id": null,
   "questions": [
     {
@@ -238,11 +238,11 @@
         "scoped"
       ],
       "doc_ids": [
-        "01a24643-2d41-7ec8-a70b-5fe40f76506c"
+        "01a25eab-2838-723b-8707-577441d02b83"
       ],
       "relevant": [
         {
-          "doc_id": "01a24643-2d41-7ec8-a70b-5fe40f76506c",
+          "doc_id": "01a25eab-2838-723b-8707-577441d02b83",
           "page": 12,
           "must_contain": [
             "three broad areas, manufacturing, healthcare and smart cities"

@@ -38,12 +38,15 @@ class Chunker:
         of the EMBED and LLM renderings, so that a chunk plus its metadata header still
         fits a context window. Nothing in this pipeline prepends that header --
         `IngestionService._chunk` stores `node.text` -- so the reservation bought no
-        room and cost real text: 512 became ~431. Worse, the metadata holds a fresh
+        room and cost real text: in production, where `LocalBlobStore` resolves the blob to
+        an ABSOLUTE path, the metadata measured 122 tokens and 512 meant **390**. Measured
+        again after the fix: the 44-document corpus re-chunked 3984 -> 3074, -22.8%, and
+        3984 x 390/512 predicts 3035. Worse, the metadata holds a fresh
         uuid7 twice (`doc_id`, and again inside `file_path`), two ids of equal length
         tokenize to different lengths, and so the boundaries moved on re-upload. That
         is why one file re-chunked to 188 where the same bytes had given 183 the same
         day: t5.pdf's own text gives 178 to 183 chunks over 12 runs differing in
-        nothing but the id (ADR-023).
+        nothing but the id, and `1910.01719v1.pdf` itself re-ingested 188 -> 144 (ADR-023).
 
         Excluding every key empties `metadata_str`, so the budget is the configured
         `chunk_size` and the split is a function of the text and the settings alone.
