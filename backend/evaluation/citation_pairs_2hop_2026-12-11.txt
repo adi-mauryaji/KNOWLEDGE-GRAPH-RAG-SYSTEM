@@ -1,5 +1,7 @@
 44 documents · 53 unordered pairs reachable at two hops and NOT at one
 
+bridged by an ingested document: 53 of 53 (bridges per pair: min 1, median 4, max 7). A pair whose bridge dense can seed on does NOT test the second hop - screen with evaluation.hop_probe (ADR-033).
+
 albert.pdf <-> dpr.pdf
 albert.pdf <-> fid.pdf
 albert.pdf <-> rag-lewis.pdf

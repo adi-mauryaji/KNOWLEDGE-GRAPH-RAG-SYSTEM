@@ -10,6 +10,13 @@ It asks the shipped port rather than Cypher of its own (`CitationSearch.related_
 at `max_hops` 1 and 2, difference taken), so the pairs are exactly what the retriever would
 reach and not what a hand-written query thinks it would. Unordered pairs: `a <-> b` once.
 
+**A pair here is NOT by itself a 2-hop question (ADR-033), and the tool says so because I
+read it the other way first.** The expansion is seeded on dense's best DOCUMENTS, so the second
+hop is redundant whenever a seed is already one hop from the far document. Measured on this
+graph: **all 53 pairs are bridged by an ingested document**, a median of 4 of them, so for every
+pair there is a seed set that makes the second hop earn nothing - and `CITATION_SEED_DOCUMENTS`
+is 3. Screen a candidate with `evaluation.hop_probe` before it costs a single call.
+
 Counting note, because the figures differ from ADR-025's: that entry counted **91 / +81 / +52**
 document hops with a direct Cypher count, which is directed and includes both orders. This is
 **unordered pairs reachable at two hops but not one**, through the port's own limits, and on
@@ -59,6 +66,37 @@ def only_at_two_hops(store: Neo4jGraphStore, doc_ids: list[str],
     return {frozenset((d, other)) for d in doc_ids for other in two[d] - one[d]}
 
 
+def bridges(pair: frozenset[str], one_hop: dict[str, set[str]]) -> set[str]:
+    """Ingested documents C with a <-> C and C <-> b, both at one hop.
+
+    These are what makes a two-hop-only pair useless as a question on its own: the citation
+    expansion seeds on documents, so a seed that is one of these reaches the far document in
+    ONE hop and the second hop adds nothing (ADR-033).
+    """
+    a, b = sorted(pair)
+    return {c for c, reach in one_hop.items() if a in reach and b in reach} - {a, b}
+
+
+def one_hop_reach(store: Neo4jGraphStore, doc_ids: list[str],
+                  tenant_id: str) -> dict[str, set[str]]:
+    return {d: {r[0] for r in store.related_documents([d], tenant_id, limit=REACH_LIMIT,
+                                                      max_hops=1)}
+            for d in doc_ids}
+
+
+def bridge_summary(pairs: set[frozenset[str]], one_hop: dict[str, set[str]]) -> str:
+    """One line, because the count alone is what misled me: 53 pairs sounds like 53 questions."""
+    counts = sorted(len(bridges(pair, one_hop)) for pair in pairs)
+    if not counts:
+        return "no pairs, so no bridges"
+    bridged = sum(1 for c in counts if c)
+    median = counts[len(counts) // 2]
+    return (f"bridged by an ingested document: {bridged} of {len(counts)} "
+            f"(bridges per pair: min {counts[0]}, median {median}, max {counts[-1]}). "
+            f"A pair whose bridge dense can seed on does NOT test the second hop - "
+            f"screen with evaluation.hop_probe (ADR-033).")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=None)
@@ -66,11 +104,15 @@ def main() -> int:
 
     settings = get_settings()
     names = asyncio.run(filenames(settings))
-    pairs = only_at_two_hops(Neo4jGraphStore(), sorted(names), settings.DEFAULT_TENANT_ID)
+    store = Neo4jGraphStore()
+    pairs = only_at_two_hops(store, sorted(names), settings.DEFAULT_TENANT_ID)
 
     named = sorted(tuple(sorted(names.get(d, d) for d in pair)) for pair in pairs)
     lines = [f"{len(names)} documents · {len(named)} unordered pairs reachable at two hops "
              f"and NOT at one", ""]
+    lines.append(bridge_summary(pairs, one_hop_reach(store, sorted(names),
+                                                     settings.DEFAULT_TENANT_ID)))
+    lines.append("")
     lines += [f"{a} <-> {b}" for a, b in named]
     text = "\n".join(lines) + "\n"
     print(text, end="")
