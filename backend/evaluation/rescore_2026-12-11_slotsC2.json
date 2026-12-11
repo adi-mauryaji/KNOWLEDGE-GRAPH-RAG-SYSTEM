@@ -1,0 +1,143 @@
+{
+ "source_run": "answer_2026-12-10_slotsC2_corpus.json",
+ "rows": [
+  {
+   "question_id": "x01-deference-to-an-agency-reading",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x02-what-courts-do-instead-of-chevron",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x03-deference-to-a-regulation-reading",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x04-eavesdropping-without-a-trespass",
+   "expectations": 2,
+   "in_context": 0,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x05-information-handed-to-a-company",
+   "expectations": 3,
+   "in_context": 1,
+   "cited": 0,
+   "cited_documents": 1,
+   "misattributed": 1,
+   "right_document_wrong_passage": [
+    "us-v-miller-1976.pdf \u00b7 \"no fourth amendment interest in the bank records\""
+   ]
+  },
+  {
+   "question_id": "x06-model-size-against-training-tokens",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x07-tokens-for-a-70b-model",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x08-training-past-compute-optimal",
+   "expectations": 2,
+   "in_context": 2,
+   "cited": 1,
+   "cited_documents": 2,
+   "misattributed": 1,
+   "right_document_wrong_passage": [
+    "chinchilla.pdf \u00b7 \"scaled in equal proportions\""
+   ]
+  },
+  {
+   "question_id": "x09-is-next-sentence-prediction-necessary",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 0,
+   "cited_documents": 1,
+   "misattributed": 1,
+   "right_document_wrong_passage": [
+    "bert.pdf \u00b7 \"task #2: next sentence prediction (nsp)\""
+   ]
+  },
+  {
+   "question_id": "x10-what-replaced-next-sentence-prediction",
+   "expectations": 2,
+   "in_context": 0,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x11-does-a-knowledge-graph-help-rag",
+   "expectations": 3,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x12-graphrag-result-not-reproduced",
+   "expectations": 2,
+   "in_context": 2,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x13-where-graph-methods-win",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "x14-control-no-cross-cluster-link",
+   "expectations": 1,
+   "in_context": 0,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  }
+ ],
+ "drift": [],
+ "knobs": {
+  "top_k": 30,
+  "max_context_tokens": 16000,
+  "llm_calls": 0
+ }
+}

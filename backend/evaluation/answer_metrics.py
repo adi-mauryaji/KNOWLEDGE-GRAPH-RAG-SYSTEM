@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass, field
 
 from core.ports import LLMGateway
+from core.text_match import normalise
 from core.llm_retry import acall_with_retry
 from core.rate_limiter import RateLimiter
 from evaluation.golden_set import GoldenQuestion
@@ -36,31 +37,64 @@ class EvidenceUse:
     total: int = 0                                  # expectations the question has
     retrieved: int = 0                              # satisfied by some chunk in the context
     cited: int = 0                                  # of those, cited by a marker in the answer
+    # Of the retrieved ones, those whose DOCUMENT the answer credited - by the expected
+    # passage's own marker or by another marker naming the same document. A weaker question
+    # than `cited`, reported beside it and never instead of it: `cited` says the answer
+    # credited the passage the golden set chose, this says it credited the right source.
+    # The gap between them is the metric's own artefact, which ADR-027 found at `x08`.
+    cited_documents: int = 0
     uncited: list[str] = field(default_factory=list)  # retrieved but never cited
+    # The subset of `uncited` whose document the answer DID credit, named rather than counted:
+    # these are the passages where the strict and the weaker standard disagree, and reading
+    # them is how one tells a metric artefact from a real miss.
+    misattributed_passages: list[str] = field(default_factory=list)
 
     @property
     def ignored(self) -> int:
         """Passages the model was handed and did not use. The interesting number."""
         return self.retrieved - self.cited
 
+    @property
+    def misattributed(self) -> int:
+        """Right source, wrong passage: cited the document and not the chosen passage.
+
+        This is the share of `ignored` that is attribution and not comprehension. A run where
+        it is large is a run whose `cited` figure is measuring the golden set's choice of
+        passage as much as the model.
+        """
+        return len(self.misattributed_passages)
+
 
 def evidence_use(question: GoldenQuestion, chunks: list[RetrievedChunk],
                  report: CitationReport) -> EvidenceUse:
     """Markers are 1-based over the context's chunk order, which is how the prompt numbers them."""
     cited_markers = set(report.valid)
-    retrieved = cited = 0
+    retrieved = cited = cited_documents = 0
     uncited: list[str] = []
-    for expectation in question.relevant:
+    misattributed: list[str] = []
+    documents = question.expectation_documents
+    for expectation, document in zip(question.relevant, documents):
         positions = [i for i, c in enumerate(chunks, start=1) if expectation.matches(c)]
         if not positions:
             continue
         retrieved += 1
+        # Every marker naming the expectation's document, not only the chosen passage's.
+        # `document` is a doc_id or a normalised filename (`GoldenQuestion`), and an
+        # expectation that names neither has no source to credit, so it stays uncredited.
+        same_document = [i for i, c in enumerate(chunks, start=1)
+                         if document is not None
+                         and document in (c.doc_id, normalise(c.filename))]
         if cited_markers.intersection(positions):
             cited += 1
+            cited_documents += 1
         else:
             uncited.append(expectation.describe())
+            if cited_markers.intersection(same_document):
+                cited_documents += 1
+                misattributed.append(expectation.describe())
     return EvidenceUse(total=len(question.relevant), retrieved=retrieved, cited=cited,
-                       uncited=uncited)
+                       cited_documents=cited_documents, uncited=uncited,
+                       misattributed_passages=misattributed)
 
 
 FAITHFULNESS_SYSTEM = """You check whether an answer is supported by the context it was given.

@@ -117,6 +117,7 @@ def summarise(results: list[QuestionResult]) -> dict:
     total = sum(r.evidence.total for r in results)
     retrieved = sum(r.evidence.retrieved for r in results)
     cited = sum(r.evidence.cited for r in results)
+    cited_documents = sum(r.evidence.cited_documents for r in results)
     # A control asks something the golden set says nothing can answer, so refusing it IS the
     # right answer - and the relevancy judge, which asks whether the answer addresses the
     # question, scores that 0. Controls are reported on refusing instead. Their expectations
@@ -133,6 +134,14 @@ def summarise(results: list[QuestionResult]) -> dict:
         "cited_of_expected": (cited / total) if total else None,
         "cited_of_in_context": (cited / retrieved) if retrieved else None,
         "ignored_in_context": retrieved - cited,
+        # The same count at the weaker standard: the answer credited the expectation's
+        # DOCUMENT, by its own marker or another of that document's chunks. The gap between
+        # the two is attribution rather than comprehension, and it grows with the number of
+        # near-duplicate passages in the context - which is exactly where ADR-027's lever
+        # operated, so a wide arm must be read with both figures (ADR-030).
+        "cited_documents": cited_documents,
+        "cited_documents_of_in_context": (cited_documents / retrieved) if retrieved else None,
+        "misattributed": cited_documents - cited,
         "refused": sum(1 for r in results if r.refused),
         "citation_ok": sum(1 for r in results if r.citation_ok),
         "invented_markers": sum(len(r.out_of_range) for r in results),
@@ -148,7 +157,7 @@ def summarise(results: list[QuestionResult]) -> dict:
 
 def print_report(golden: GoldenSet, results: list[QuestionResult], summary: dict) -> None:
     print(f"\n{golden.name} · {len(results)} questions answered through the production path\n")
-    head = f"{'question':44s}{'docs':>5s}{'expect':>7s}{'in-ctx':>7s}{'cited':>6s}{'faith':>7s}{'rel':>5s}{'cites':>7s}"
+    head = f"{'question':44s}{'docs':>5s}{'expect':>7s}{'in-ctx':>7s}{'cited':>6s}{'+doc':>5s}{'faith':>7s}{'rel':>5s}{'cites':>7s}"
     print(head)
     for r in results:
         faith = "-" if r.faithfulness is None else f"{r.faithfulness:.2f}"
@@ -158,8 +167,12 @@ def print_report(golden: GoldenSet, results: list[QuestionResult], summary: dict
                           f"weak{r.weak_support}" if r.weak_support else ""]))
         if r.refused:
             flags = "refused" if not r.control else "ctl-ok"
+        # `+doc`: passages whose document the answer credited while missing the chosen
+        # passage. Anything above 0 is the metric's artefact, not the model's failure.
+        extra = f"+{r.evidence.misattributed}" if r.evidence.misattributed else "-"
         print(f"{r.question_id:44s}{r.spans_documents:5d}{r.evidence.total:7d}"
-              f"{r.evidence.retrieved:7d}{r.evidence.cited:6d}{faith:>7s}{rel:>5s}{flags:>7s}")
+              f"{r.evidence.retrieved:7d}{r.evidence.cited:6d}{extra:>5s}"
+              f"{faith:>7s}{rel:>5s}{flags:>7s}")
 
     s = summary
     def pct(v): return "-" if v is None else f"{v:.3f}"
@@ -167,6 +180,8 @@ def print_report(golden: GoldenSet, results: list[QuestionResult], summary: dict
           f"· cited {s['cited']} · IGNORED in context {s['ignored_in_context']}")
     print(f"cited / expected {pct(s['cited_of_expected'])} "
           f"· cited / in-context {pct(s['cited_of_in_context'])}")
+    print(f"right document, wrong passage {s['misattributed']} "
+          f"· cited-at-document / in-context {pct(s['cited_documents_of_in_context'])}")
     print(f"faithfulness {pct(s['faithfulness'])} (judged {s['faithfulness_judged']}) "
           f"· relevancy {pct(s['relevancy'])} (judged {s['relevancy_judged']})")
     if s["controls"]:

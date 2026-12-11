@@ -1,0 +1,281 @@
+{
+ "source_run": "answer_2026-12-10_old30.json",
+ "rows": [
+  {
+   "question_id": "q01-definition",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q02-misconceptions",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q03-manufacturing-driver",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q04-industry-40",
+   "expectations": 1,
+   "in_context": 0,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q05-healthcare-realtime",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q06-compute-and-infrastructure",
+   "expectations": 2,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q07-privacy-federated-learning",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q08-legacy-machines",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q09-imputation",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q10-data-quality",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q11-ai-origin",
+   "expectations": 1,
+   "in_context": 0,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q12-review-size",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q13-remote-surgery",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q14-conclusion-focus",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q15-document-level",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q16-scoped-to-one-document",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q17-control-unanswerable",
+   "expectations": 1,
+   "in_context": 0,
+   "cited": 0,
+   "cited_documents": 0,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q18-risk-without-the-real-asset",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q19-enabler-categories",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q20-open-source-libraries",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q21-cybernetics-error-signal",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q22-greenfield-and-brownfield",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q23-recommendation-to-society",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q24-nasa-standards",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q25-no-test-option",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q26-afrl-testbed",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q27-data-and-text-mining",
+   "expectations": 1,
+   "in_context": 1,
+   "cited": 1,
+   "cited_documents": 1,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q28-nasa-definition-across-documents",
+   "expectations": 2,
+   "in_context": 2,
+   "cited": 2,
+   "cited_documents": 2,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q29-who-named-the-digital-twin",
+   "expectations": 2,
+   "in_context": 2,
+   "cited": 2,
+   "cited_documents": 2,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  },
+  {
+   "question_id": "q30-industry-digital-twins-across-documents",
+   "expectations": 2,
+   "in_context": 2,
+   "cited": 2,
+   "cited_documents": 2,
+   "misattributed": 0,
+   "right_document_wrong_passage": []
+  }
+ ],
+ "drift": [],
+ "knobs": {
+  "top_k": 10,
+  "max_context_tokens": 4000,
+  "llm_calls": 0
+ }
+}

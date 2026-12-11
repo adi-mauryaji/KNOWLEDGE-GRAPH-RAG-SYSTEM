@@ -35,6 +35,60 @@ class TestEvidenceUse:
         assert (use.total, use.retrieved, use.cited) == (2, 2, 2)
         assert use.uncited == []
 
+    def test_crediting_another_chunk_of_the_right_document_is_cited_at_document_level(self):
+        """ADR-027's `x08`: the answer is right, and the marker it carries is a near-duplicate.
+
+        The golden set names ONE passage as the evidence for a claim. When the context holds
+        several passages of the same document that say the same thing, the model may credit a
+        different one, and the strict rule reports that as ignored - which reads as a model
+        failure when it is a metric artefact. So the document-level figure is reported BESIDE
+        the strict one, never instead of it: it answers a weaker question (did the answer
+        credit the right SOURCE?), and both are needed to tell those two cases apart.
+        """
+        chunks = [chunk("c1", text="the same finding, worded differently"),
+                  chunk("c2", text="alpha here"), chunk("c3", text="beta here")]
+        answer = "The finding holds [1] and beta matters [3]."
+
+        use = evidence_use(question(), chunks, report_for(answer, chunks))
+
+        assert (use.total, use.retrieved, use.cited) == (2, 2, 1), "alpha's own marker is absent"
+        assert use.cited_documents == 2, "both passages' document WAS credited"
+        assert use.uncited == ['f.pdf · "alpha"']
+        # Named, not just counted: this list is how a reader tells an artefact from a miss,
+        # and it holds only the passages where the two standards DISAGREE.
+        assert use.misattributed_passages == ['f.pdf · "alpha"']
+        assert use.misattributed == 1
+
+    def test_a_marker_naming_a_different_document_is_not_credit_at_either_level(self):
+        """The loosening has to stop somewhere, or it becomes "the answer cited something"."""
+        q = question(relevant=[{"filename": "wanted.pdf", "must_contain": ["alpha"]}])
+        chunks = [chunk("c1", text="alpha here").model_copy(update={"filename": "wanted.pdf"}),
+                  chunk("c2", text="unrelated").model_copy(update={"filename": "other.pdf"})]
+        answer = "Something else entirely [2]."
+
+        use = evidence_use(q, chunks, report_for(answer, chunks))
+
+        assert (use.retrieved, use.cited, use.cited_documents) == (1, 0, 0)
+
+    def test_document_identity_uses_doc_id_when_the_expectation_names_one(self):
+        """`q16` names a raw doc_id, and doc_id beats filename because it is exact."""
+        q = question(relevant=[{"doc_id": "d1", "must_contain": ["alpha"]}])
+        chunks = [chunk("c1", text="alpha here"), chunk("c2", text="same thing, reworded")]
+        answer = "Reworded [2]."
+
+        use = evidence_use(q, chunks, report_for(answer, chunks))
+
+        assert (use.retrieved, use.cited, use.cited_documents) == (1, 0, 1)
+
+    def test_an_expectation_naming_no_document_cannot_be_credited_at_document_level(self):
+        """`q17-control-unanswerable` names no file: there is no source to credit."""
+        q = question(relevant=[{"must_contain": ["alpha"]}])
+        chunks = [chunk("c1", text="alpha here"), chunk("c2", text="other")]
+
+        use = evidence_use(q, chunks, report_for("Other [2].", chunks))
+
+        assert (use.retrieved, use.cited, use.cited_documents) == (1, 0, 0)
+
     def test_an_expectation_in_the_context_but_not_cited_is_named(self):
         """The case worth separating: retrieval did its job and the model ignored the passage."""
         chunks = [chunk("c1", text="alpha here"), chunk("c2", text="beta here")]
