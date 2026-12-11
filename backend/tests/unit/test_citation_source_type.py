@@ -46,3 +46,22 @@ def test_a_retrieved_chunk_survives_a_json_round_trip_whatever_found_it():
     """A recorded run re-read from JSON must validate; it could not before, so any replay or
     cached response of a citation-sourced chunk would have failed at the boundary."""
     assert RetrievedChunk.model_validate(citation_only().model_dump()).source == "citation"
+
+
+def test_every_source_label_the_fusion_can_produce_is_one_the_models_admit():
+    """The guard that would have caught this when ADR-018 shipped, and will catch the next one.
+
+    `HybridRetriever.fuse` labels its input lists and then writes the winning label onto the
+    chunk with `model_copy(update=...)`, which does NOT validate - so the only thing standing
+    between a new retriever and a 500 at the API boundary is this equality. Both models are
+    checked, because `Citation.source_type` is where the constructor actually raised.
+    """
+    from typing import get_args
+
+    from evaluation.strategies import GRAPH, KEYWORD, VECTOR
+    from retrieval.citation_retriever import CITATION
+
+    produced = {VECTOR, KEYWORD, GRAPH, CITATION, "hybrid"}  # "hybrid" = found by two or more
+
+    assert produced == set(get_args(RetrievedChunk.model_fields["source"].annotation))
+    assert produced == set(get_args(Citation.model_fields["source_type"].annotation))
