@@ -90,6 +90,15 @@ def report(filename: str, phrase: str, hits: list[dict]) -> int:
     if len(hits) > 1:
         print(f"{len(hits)} chunks match, so a `cited` figure will depend on WHICH one the answer "
               f"credits (ADR-030/031). Fine if they say the same thing - read them and decide.")
+    # A court opinion repeats its holding three times over: the reporter's syllabus on the
+    # first pages, the Opinion of the Court, and often a dissent restating it to disagree.
+    # ADR-031's `x05` named the syllabus; a dissent would be worse, since it states the
+    # opposite of what the case held. Mechanical hint only - the page number is all this knows.
+    early = [h for h in hits if h["page"] <= 2]
+    if early and len(hits) > 1:
+        print(f"{len(early)} hit(s) on page 1-2. In a court opinion that is usually the "
+              f"reporter's SYLLABUS, not the Court's reasoning (ADR-031's `x05`), and a later "
+              f"hit may be a DISSENT stating the opposite. Name the passage you mean.")
     late = [h for h in hits if h["share"] >= TAIL]
     if late:
         print(f"{len(late)} of them hold the phrase in the last {100 - int(TAIL * 100)}% of the "

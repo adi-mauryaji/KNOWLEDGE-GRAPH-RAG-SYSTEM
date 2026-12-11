@@ -38,6 +38,23 @@ def test_several_matches_warn_that_cited_depends_on_which_one(capsys):
     assert "NEAR THE END" in out, "the 98% hit is flagged"
 
 
+def test_early_page_hits_in_a_court_opinion_are_called_out_as_the_syllabus(capsys):
+    """Measured while writing 2-hop questions: in this corpus every holding phrase of a
+    judicial opinion appears in the syllabus, the opinion, and sometimes a dissent restating
+    it to disagree. Page 1 is the mechanical part of that, and all this hint knows."""
+    report("smith-v-maryland-1979.pdf", "pen register was not a",
+           [hit(0.46, page=1), hit(0.64, page=11)])
+
+    out = capsys.readouterr().out
+    assert "usually the reporter's SYLLABUS" in out and "DISSENT" in out
+
+
+def test_a_single_early_hit_is_not_called_a_syllabus(capsys):
+    """With one match there is nothing to choose between, and the note would be noise."""
+    report("paper.pdf", "a phrase", [hit(0.46, page=1)])
+    assert "SYLLABUS" not in capsys.readouterr().out
+
+
 def test_the_output_says_position_alone_does_not_settle_it(capsys):
     """The tool must not imply its own flag would have caught the defect it was built for:
     `x09`'s heading sits 66% in, below any threshold worth setting."""
