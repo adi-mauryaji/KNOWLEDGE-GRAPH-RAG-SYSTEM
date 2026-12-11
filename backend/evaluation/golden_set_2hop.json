@@ -1,0 +1,33 @@
+{
+  "name": "two-hop citation v0 (candidate)",
+  "notes": "CANDIDATE questions for ADR-025's open question: does a second citation hop earn its place? Kept SEPARATE from golden_set.json and golden_set_corpus.json on purpose (ADR-032) - those two carry every figure in ADR-026..031, and adding questions to either would change the denominator of all of them. Every pair here comes from evaluation/citation_pairs.py: reachable through the shipped citation port at two hops and NOT at one. A question in this file is NOT yet known to be a fair test of the second hop; `python -m evaluation.run --golden evaluation/golden_set_2hop.json --no-citations` against the same run with `--citation-hops 2` is the screen, and it costs no LLM call. A question earns its place here only if the far document's passage is MISSED without citation expansion and FOUND with it; one that both arms find is answerable in one hop and belongs in the corpus set instead. Every expectation pins `page` as well as `must_contain`, which ADR-032's syllabus and dissent traps both need: the phrase alone matches the reporter's summary and the dissent too, and the page tells them apart without any new field. SCREENED 2026-12-11, and the screen FAILED h01: the one-hop and two-hop arms return the identical 13 chunks from the identical 4 documents. The pair is two-hop-only, the question is not - dense seeds the expansion on us-v-jones, katz and olmstead, and katz cites smith directly, so the far document is already one hop from a seed. Keeping h01 here as the recorded counter-example rather than deleting it (ADR-033): a two-hop-only PAIR does not make a two-hop-only QUESTION, and this is what that looks like.",
+  "questions": [
+    {
+      "id": "h01-olmstead-to-smith",
+      "question": "Olmstead held that wiretapping was not a search, because the officers never physically entered the defendant's premises. By 1979 the Court reached the same conclusion about a different kind of telephone evidence without relying on trespass at all. What reasoning did it give?",
+      "tags": [
+        "two-hop",
+        "law",
+        "doctrinal-change",
+        "screen-failed"
+      ],
+      "notes": "Pair verified by citation_pairs.py: absent at one hop, reachable at two, weight 1.000. Six ingested documents bridge it, katz-v-us-1967.pdf among them, and Katz is the decision that actually replaced Olmstead's trespass test - so the chain the graph walks is the chain the doctrine took. Phrases chosen under ADR-032: 'no trespass' (olmstead p.1, 84% into its chunk) was REJECTED as the reporter's Syllabus, and 'legitimate expectation of privacy in the numbers' (smith p.13) was REJECTED as Stewart's DISSENT, where the phrase appears because he argues the petitioner DID have one. SCREEN RESULT (--no-citations vs --citation-hops 2, both no LLM call): without citations smith-v-maryland is never retrieved by any strategy within the top 10; with citations it is reached - but at ONE hop just as well as at two, because the dense seeds are us-v-jones, katz and olmstead and katz cites smith. The second hop changes nothing for this question. Worse, the single smith chunk the expansion returns is PAGE 1, the reporter's Syllabus, not the Opinion on page 11 that the expectation names - so ADR-032's syllabus trap is not only a hazard when WRITING expectations, it is what scoped retrieval into a court case actually lands on, because the syllabus is the holding restated and a question phrased as a holding matches it best. Neither expected passage reaches the top 120 even at pool 200; olmstead page 27 is found by dense and BM25 within 120, smith page 11 by nothing at all.",
+      "relevant": [
+        {
+          "filename": "olmstead-v-us-1928.pdf",
+          "page": 27,
+          "must_contain": [
+            "there was no searching"
+          ]
+        },
+        {
+          "filename": "smith-v-maryland-1979.pdf",
+          "page": 11,
+          "must_contain": [
+            "petitioner in all probability entertained no actual expectation"
+          ]
+        }
+      ]
+    }
+  ]
+}
