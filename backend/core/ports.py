@@ -186,6 +186,11 @@ class Retrieval:
     # apart from `chunks` because the evaluation harness scores `chunks` as retrieval's output,
     # and shrinking that would silently restate every recall@k this project has recorded.
     context_chunks: list[RetrievedChunk] | None = None
+    # Retrievers that were asked and failed, so this answer was assembled without them. A
+    # failed retriever contributes 0 chunks to `breakdown`, which reads exactly like one that
+    # found nothing - that is how an unreachable Neo4j survives for weeks. Named here so the
+    # caller can tell a degraded answer from a thin one.
+    degraded: list[str] = field(default_factory=list)
 
     @property
     def prompt_chunks(self) -> list[RetrievedChunk]:

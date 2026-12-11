@@ -81,11 +81,21 @@ async def test_the_retriever_is_handed_back_with_its_own_ceiling():
 
 
 async def test_the_ceiling_is_restored_even_when_a_question_raises():
+    """The failure has to be a TOTAL outage since graceful degradation shipped: one dead
+    retriever is now survived rather than raised, so only every retriever failing still
+    propagates. What this test is for - the `finally` restores the ceiling - is unchanged."""
     class Exploding(FakeVectorIndex):
         def search(self, query, top_k, doc_ids, tenant_id, min_score=0.5):
             raise RuntimeError("qdrant down")
 
-    r = HybridRetriever(Exploding(), FakeGraphSearch(), PassThroughReranker(),
+        def keyword_search(self, query, top_k, doc_ids, tenant_id):
+            raise RuntimeError("qdrant down")
+
+    class ExplodingGraph(FakeGraphSearch):
+        def search(self, query, top_k, doc_ids, tenant_id):
+            raise RuntimeError("neo4j down")
+
+    r = HybridRetriever(Exploding(), ExplodingGraph(), PassThroughReranker(),
                         context_builder=ContextBuilder(4000))
     with pytest.raises(RuntimeError):
         await measure(r, golden(), top_k=3, budgets=[1000], tenant_id="t1")

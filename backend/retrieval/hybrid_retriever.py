@@ -6,6 +6,9 @@ from models.document import RetrievedChunk
 from retrieval.citation_retriever import CITATION, CitationRetriever
 from retrieval.context_builder import ContextBuilder
 from retrieval.fusion import reciprocal_rank_fusion
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class HybridRetriever:
@@ -63,21 +66,52 @@ class HybridRetriever:
                 return hits
 
         with self.telemetry.span("retrieve", top_k=top_k, graph=use_graph) as whole:
-            dense, keyword, graph = await asyncio.gather(
-                dense_hits(), keyword_hits(), graph_hits())
+            # One unreachable service must not fail a query the others can answer, and must
+            # not pass unnoticed either. `graph_hits` returns [] without a call when
+            # `use_graph` is off, so anything in `failures` is a real outage.
+            attempted = 2 + (1 if use_graph else 0)
+            outcomes = await asyncio.gather(dense_hits(), keyword_hits(), graph_hits(),
+                                            return_exceptions=True)
+            degraded: list[str] = []
+            failures: list[BaseException] = []
+            lists: list = []
+            for name, outcome in zip(("vector", "keyword", "graph"), outcomes):
+                if isinstance(outcome, BaseException):
+                    logger.warning(f"{name} retrieval failed, degrading without it: {outcome}")
+                    degraded.append(name)
+                    failures.append(outcome)
+                    lists.append([])
+                else:
+                    lists.append(outcome)
+            if len(failures) == attempted:
+                # Every retriever asked is down. Returning no chunks would be answered with
+                # ChatService's fixed NO_ANSWER - a confident "nothing found" over a dead
+                # stack - so the caller has to see the outage instead.
+                logger.error("every retriever failed; not reporting an empty corpus")
+                raise failures[0]
+            dense, keyword, graph = lists
+
             citation: list[RetrievedChunk] = []
             if self.citation_retriever is not None:
                 with self.telemetry.span("citation", pool=pool) as span:
-                    citation = await asyncio.to_thread(self.citation_retriever.expand, query,
-                                                       dense, pool, tenant_id, doc_ids)
+                    try:
+                        citation = await asyncio.to_thread(self.citation_retriever.expand,
+                                                           query, dense, pool, tenant_id,
+                                                           doc_ids)
+                    except Exception as e:  # the expansion reads Neo4j, same exposure
+                        logger.warning(f"citation expansion failed, degrading without it: {e}")
+                        degraded.append(CITATION)
                     span.set(found=len(citation))
-            result = await self.fuse(query, dense, keyword, graph, top_k, citation)
+            result = await self.fuse(query, dense, keyword, graph, top_k, citation, degraded)
             whole.set(**result.breakdown)
+            if result.degraded:
+                whole.set(degraded=",".join(result.degraded))
             return result
 
     async def fuse(self, query: str, dense: list[RetrievedChunk], keyword: list[RetrievedChunk],
                    graph: list[tuple[str, float]], top_k: int,
-                   citation: list[RetrievedChunk] | None = None) -> Retrieval:
+                   citation: list[RetrievedChunk] | None = None,
+                   degraded: list[str] | None = None) -> Retrieval:
         """Fusion onwards, on lists already retrieved: the eval harness scores RRF k and the
         reranker by calling this with one query pass (evaluation/strategies.py)."""
         citation = citation or []
@@ -91,7 +125,15 @@ class HybridRetriever:
         known = {c.chunk_id: c for c in dense + keyword + citation}
         missing = [chunk_id for chunk_id, _, _ in fused if chunk_id not in known]
         if missing:  # graph-only hits: fetch their text
-            known.update({c.chunk_id: c for c in await asyncio.to_thread(self.vector_index.fetch_by_ids, missing)})
+            try:
+                known.update({c.chunk_id: c for c in
+                              await asyncio.to_thread(self.vector_index.fetch_by_ids, missing)})
+            except Exception as e:
+                # Hydration reads Qdrant, so "dense down, graph up" lands here - and without
+                # this the degradation above would still fail the query it just rescued. An
+                # unhydrated chunk has no text and is dropped below either way.
+                logger.warning(f"hydrating {len(missing)} graph-only chunk(s) failed: {e}")
+                degraded = [*(degraded or []), "hydration"]
 
         found_by: dict[str, set[str]] = {}
         candidates = []
@@ -120,4 +162,4 @@ class HybridRetriever:
                                      est_tokens=built.estimated_tokens):
                 pass
         return Retrieval(context=built.text, chunks=top, breakdown=breakdown,
-                         context_chunks=built.chunks)
+                         context_chunks=built.chunks, degraded=list(degraded or []))
