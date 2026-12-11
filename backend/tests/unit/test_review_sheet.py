@@ -13,7 +13,7 @@ from evaluation.review_sheet import QuestionView, expectation_line, shipped_row
 def view(**kw) -> QuestionView:
     base = dict(id="x01", question="q?", tags=[], notes="", expectations=[],
                 found_indices=set(), max_k=10, in_context=None, cited=None, uncited=[],
-                refused=None, control=False, answer="")
+                refused=None, control=False, answer="", fragile={})
     return QuestionView(**{**base, **kw})
 
 
@@ -43,6 +43,28 @@ def test_every_expectation_shape_in_both_golden_sets_renders():
     # q17: the control question names no document, because its phrase is in none
     control = {"must_contain": ["denoising diffusion probabilistic model"]}
     assert "any document" in expectation_line(0, control, v)
+
+
+def test_a_fragile_expectation_is_flagged_with_the_runs_that_disagreed():
+    """ADR-030's output is only useful if it lands where the reviewer is already reading.
+
+    The flag is keyed on `Expectation.describe()`, the same string the rescore files store, so
+    this also pins that the sheet calls the real implementation instead of reproducing it.
+    """
+    exp = {"filename": "chinchilla.pdf", "must_contain": ["scaled in equal proportions"]}
+    described = 'chinchilla.pdf · "scaled in equal proportions"'
+    v = view(found_indices={0}, max_k=30,
+             fragile={described: ["corpus", "slotsA", "slotsB"]})
+
+    line = expectation_line(0, exp, v)
+
+    assert "FRAGILE (ADR-030)" in line
+    assert "in 3 run(s) (corpus, slotsA, slotsB)" in line
+
+
+def test_an_expectation_no_run_disagreed_about_carries_no_flag():
+    exp = {"filename": "chinchilla.pdf", "must_contain": ["scaled in equal proportions"]}
+    assert "FRAGILE" not in expectation_line(0, exp, view(found_indices={0}))
 
 
 def test_an_expectation_retrieval_missed_is_marked_not_reached():

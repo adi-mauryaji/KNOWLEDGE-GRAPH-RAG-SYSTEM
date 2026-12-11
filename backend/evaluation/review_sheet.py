@@ -20,8 +20,10 @@ from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from evaluation.golden_set import Expectation
 
 HERE = Path(__file__).parent
 
@@ -33,6 +35,12 @@ SETS = [
         "golden": "golden_set_corpus.json",
         "retrieval": "eval_2026-12-10_slots_corpus.json",
         "answer": "answer_2026-12-10_corpus.json",
+        # ADR-030: every run of this set where an expectation's DOCUMENT was credited while its
+        # chosen passage was not. Those are the expectations whose phrasing is fragile, and
+        # they are the first thing worth re-reading - the metric cannot tell them from a miss.
+        "rescores": ["rescore_2026-12-11_corpus.json", "rescore_2026-12-11_slotsA.json",
+                     "rescore_2026-12-11_slotsA2.json", "rescore_2026-12-11_slotsB.json",
+                     "rescore_2026-12-11_slotsC.json", "rescore_2026-12-11_slotsC2.json"],
         "why": ("Written from measured one-hop citation pairs (ADR-015). These are the questions "
                 "that need two documents, and the set every quality claim since 2026-12-08 rests on."),
     },
@@ -41,6 +49,7 @@ SETS = [
         "golden": "golden_set.json",
         "retrieval": "eval_2026-12-10_chunk390_old30.json",
         "answer": "answer_2026-12-10_old30.json",
+        "rescores": ["rescore_2026-12-11_old30.json"],
         "why": ("Claude-written over the three Digital Twin papers (ADR-012). `q16` names a `doc_id` "
                 "that changes on any re-upload, and `q17-control-unanswerable` MUST keep scoring nothing."),
     },
@@ -65,6 +74,8 @@ class QuestionView:
     refused: bool | None
     control: bool
     answer: str
+    # Per fragile expectation, the runs in which the answer credited its document but not it.
+    fragile: dict[str, list[str]] = field(default_factory=dict)
 
 
 def load(name: str) -> dict:
@@ -91,6 +102,15 @@ def build(spec: dict) -> tuple[list[QuestionView], dict]:
     max_k = max(int(k) for k in row["averages"])
     answers = {q["question_id"]: q for q in answer["questions"]}
 
+    # expectation description -> the runs that credited its document and not it (ADR-030)
+    fragile: dict[str, dict[str, list[str]]] = {}
+    for name in spec.get("rescores", []):
+        rescored = load(name)
+        label = name.replace("rescore_2026-12-11_", "").replace(".json", "")
+        for r in rescored["rows"]:
+            for passage in r["right_document_wrong_passage"]:
+                fragile.setdefault(r["question_id"], {}).setdefault(passage, []).append(label)
+
     views = []
     for q in golden["questions"]:
         a = answers.get(q["id"], {})
@@ -103,6 +123,7 @@ def build(spec: dict) -> tuple[list[QuestionView], dict]:
             uncited=evidence.get("uncited", []),
             refused=a.get("refused"), control=bool(a.get("control")),
             answer=(a.get("answer") or "").strip(),
+            fragile=fragile.get(q["id"], {}),
         ))
     return views, {"retrieval": retrieval, "answer": answer, "row": row["strategy"]}
 
@@ -117,7 +138,16 @@ def expectation_line(index: int, exp: dict, view: QuestionView) -> str:
         where += f" p.{exp['page']}"
     phrases = " / ".join(f'"{p}"' for p in exp.get("must_contain", []))
     reached = "reached" if index in view.found_indices else "**NOT reached**"
-    return f"  {index + 1}. `{where}` · {phrases} — retrieval: {reached} within top {view.max_k}"
+    line = f"  {index + 1}. `{where}` · {phrases} — retrieval: {reached} within top {view.max_k}"
+    # The rescore files key on `Expectation.describe()`, so call the real thing rather than
+    # reproduce it here: two spellings of the same passage would silently drop every flag.
+    runs = view.fragile.get(Expectation.model_validate(exp).describe())
+    if runs:
+        line += (f"\n     **FRAGILE (ADR-030):** in {len(runs)} run(s) ({', '.join(runs)}) the answer "
+                 f"credited this document through a DIFFERENT passage and was scored a miss. Either "
+                 f"several passages here say the same thing, or this phrase is not the one the "
+                 f"document actually answers with.")
+    return line
 
 
 def render(spec: dict, views: list[QuestionView], meta: dict) -> str:
@@ -132,6 +162,21 @@ def render(spec: dict, views: list[QuestionView], meta: dict) -> str:
               "cited": sum(v.cited or 0 for v in views)}
     out += [f"**{totals['questions']} questions · {totals['expectations']} expectations · "
             f"{totals['reached']} reached by retrieval · {totals['cited']} cited in the answer.**", ""]
+
+    # Start here: the expectations the metric cannot distinguish from a miss, worst first.
+    flagged = [(q.id, passage, len(runs))
+               for q in views for passage, runs in q.fragile.items()]
+    if flagged:
+        out += [f"**Start with these {len(flagged)} expectation(s) (ADR-030).** In every run listed, "
+                f"the answer credited the passage's document through a DIFFERENT passage, so the "
+                f"strict metric scored a correct attribution as a miss. The more runs, the likelier "
+                f"the expectation's phrase is the problem rather than the model:", ""]
+        for qid, passage, n in sorted(flagged, key=lambda f: -f[2]):
+            out += [f"- **{n} of the re-scored runs** — `{qid}` · {passage}"]
+        out += [""]
+    else:
+        out += ["**No expectation in this set is fragile (ADR-030): in every re-scored run, each "
+                "credited document was credited through the passage the set chose.**", ""]
 
     for v in views:
         tags = " ".join(f"`{t}`" for t in v.tags)
@@ -182,7 +227,9 @@ def main() -> int:
              "3. A question answerable from ONE document while the set counts it as "
              "cross-document (or the reverse).",
              "4. An expectation whose phrase appears in many near-duplicate passages, so "
-             "crediting one particular chunk is arbitrary (this is ADR-027's `x08`).",
+             "crediting one particular chunk is arbitrary. **These are flagged for you**: "
+             "each set below opens with the expectations ADR-030 measured as fragile, and "
+             "each one is marked again where it appears.",
              "",
              "Generated by `python -m evaluation.review_sheet` from recorded runs only — no LLM "
              "call, no quota.",
