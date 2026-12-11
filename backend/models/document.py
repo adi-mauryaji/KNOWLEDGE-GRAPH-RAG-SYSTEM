@@ -54,7 +54,10 @@ class RetrievedChunk(BaseModel):
     page_number: int = 0
     score: float
     final_score: float = 0.0
-    source: Literal["vector", "keyword", "graph", "hybrid"] = "vector"
+    source: Literal["vector", "keyword", "graph", "citation", "hybrid"] = "vector"
+    # "citation": found by the citation expansion alone (ADR-018). It was missing until 2026-12-11, and
+    # `model_copy(update=...)` does not validate, so the pipeline produced a value the
+    # model rejected and only `Citation`'s own constructor raised.
 
     def to_context_line(self, index: int) -> str:
         """YE HOGA CONTEXT LINE KA FUNCTION JISME HUMEIN CONTEXT LINE KA DATA STORE KARNA HAI"""

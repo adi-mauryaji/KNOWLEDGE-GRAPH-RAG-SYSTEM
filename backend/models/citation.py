@@ -9,7 +9,10 @@ class Citation(BaseModel):
     page_number: int
     text_snippet: str
     score: float
-    source_type: Literal["vector", "keyword", "graph", "hybrid"] = "vector"
+    source_type: Literal["vector", "keyword", "graph", "citation", "hybrid"] = "vector"
+    # "citation": the citation expansion (ADR-018). It was missing until 2026-12-11, and
+    # `model_copy(update=...)` does not validate, so the pipeline produced a value the
+    # model rejected and only `Citation`'s own constructor raised.
 
     def to_markdown(self) -> str:
         return(
