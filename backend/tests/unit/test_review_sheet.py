@@ -13,7 +13,7 @@ from evaluation.review_sheet import QuestionView, expectation_line, shipped_row
 def view(**kw) -> QuestionView:
     base = dict(id="x01", question="q?", tags=[], notes="", expectations=[],
                 found_indices=set(), max_k=10, in_context=None, cited=None, uncited=[],
-                refused=None, control=False, answer="", fragile={})
+                refused=None, control=False, answer="", fragile={}, evidence={})
     return QuestionView(**{**base, **kw})
 
 
@@ -60,6 +60,20 @@ def test_a_fragile_expectation_is_flagged_with_the_runs_that_disagreed():
 
     assert "FRAGILE (ADR-030)" in line
     assert "in 3 run(s) (corpus, slotsA, slotsB)" in line
+
+
+def test_the_two_passages_are_shown_side_by_side_when_a_run_recorded_them():
+    """A count says the standards disagree; only the text says which one is wrong."""
+    exp = {"filename": "bert.pdf", "must_contain": ["task #2"]}
+    described = 'bert.pdf · "task #2"'
+    v = view(found_indices={0}, fragile={described: ["corpus"]},
+             evidence={described: {"chosen_marker": 7, "chosen_text": "mostly about masked LM",
+                                   "credited_marker": 1, "credited_text": "explains NSP itself"}})
+
+    line = expectation_line(0, exp, v)
+
+    assert "THIS EXPECTATION names, at marker [7]" in line and "masked LM" in line
+    assert "ANSWER credited, at marker [1]" in line and "explains NSP itself" in line
 
 
 def test_an_expectation_no_run_disagreed_about_carries_no_flag():

@@ -116,7 +116,9 @@ Set author's note: Measured edges: carpenter-v-us-2018 -> smith-v-maryland-1979 
 Expectations as written:
   1. `smith-v-maryland-1979.pdf` · "voluntarily turns over to third parties" — retrieval: **NOT reached** within top 30
   2. `us-v-miller-1976.pdf` · "no fourth amendment interest in the bank records" — retrieval: reached within top 30
-     **FRAGILE (ADR-030):** in 2 run(s) (slotsC, slotsC2) the answer credited this document through a DIFFERENT passage and was scored a miss. Either several passages here say the same thing, or this phrase is not the one the document actually answers with.
+     **FRAGILE (ADR-030):** in 2 run(s) (slotsC, slotsC2) the answer credited this document through a DIFFERENT passage and was scored a miss. Either several passages here say the same thing, or this phrase is not the one the document actually answers with — the two passages are below, so you can tell which.
+     - the passage THIS EXPECTATION names, at marker [30]: "UNITED STATES v. MILLER Syllabus UNITED STATES v. MILLER CERTIORARI TO THE UNITED STATES COURT OF APPEALS FOR THE FIFTH CIRCUIT No. 74-1179. Argued January 12, 1976-Decided April 21, 1976 Respondent, who had been charged with various federa"
+     - the passage the ANSWER credited, at marker [2]: "OCTOBER TERM, 1975 Opinion of the Court 425 U. S. served in California Bankers Assn., supra, at 53-54, and n. 24. Respondent urges that he has a Fourth Amendment interest in the records kept by the banks because they are merely copies of pe"
   3. `carpenter-v-us-2018.pdf` · "the third-party doctrine governs this case" — retrieval: **NOT reached** within top 30
 
 Answer level: **0 of 3 in context, 0 cited**
@@ -178,7 +180,9 @@ Set author's note: Measured edges: llama -> chinchilla (title) and llama -> kapl
 Expectations as written:
   1. `llama.pdf` · "disregards the inference budget" — retrieval: reached within top 30
   2. `chinchilla.pdf` · "scaled in equal proportions" — retrieval: reached within top 30
-     **FRAGILE (ADR-030):** in 6 run(s) (corpus, slotsA, slotsA2, slotsB, slotsC, slotsC2) the answer credited this document through a DIFFERENT passage and was scored a miss. Either several passages here say the same thing, or this phrase is not the one the document actually answers with.
+     **FRAGILE (ADR-030):** in 6 run(s) (corpus, slotsA, slotsA2, slotsB, slotsC, slotsC2) the answer credited this document through a DIFFERENT passage and was scored a miss. Either several passages here say the same thing, or this phrase is not the one the document actually answers with — the two passages are below, so you can tell which.
+     - the passage THIS EXPECTATION names, at marker [3]: "A 280 billion Gopher-like model is the optimalmodeltotraingivenacomputebudgetofapproximately 1025FLOPsandshouldbetrainedon 6.8 trillion tokens. Unless one has a compute budget of 1026FLOPs (over 250 the compute used to trainGopher), a 1 tri"
+     - the passage the ANSWER credited, at marker [1]: "Our approach leads to considerably diﬀerent results than that of Kaplan et al. (2020). We highlight our results in Figure 1 and how our approaches diﬀer in Section 2. Based on our estimated compute-optimal frontier, we predict that for the "
 
 Answer level: **2 of 2 in context, 1 cited**
   - in context and NOT cited: chinchilla.pdf · "scaled in equal proportions"
@@ -199,7 +203,9 @@ Set author's note: Measured edge: roberta -> bert (title). BERT introduces NSP a
 
 Expectations as written:
   1. `bert.pdf` · "task #2: next sentence prediction (nsp)" — retrieval: reached within top 30
-     **FRAGILE (ADR-030):** in 3 run(s) (corpus, slotsB, slotsC2) the answer credited this document through a DIFFERENT passage and was scored a miss. Either several passages here say the same thing, or this phrase is not the one the document actually answers with.
+     **FRAGILE (ADR-030):** in 3 run(s) (corpus, slotsB, slotsC2) the answer credited this document through a DIFFERENT passage and was scored a miss. Either several passages here say the same thing, or this phrase is not the one the document actually answers with — the two passages are below, so you can tell which.
+     - the passage THIS EXPECTATION names, at marker [7]: "In all of our experiments, we mask 15% of all WordPiece to- kens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than recon- structing the entire input. Alth"
+     - the passage the ANSWER credited, at marker [1]: "In order to train a model that understands sentence rela- tionships, we pre-train for a binarized next sen- tence prediction task that can be trivially gener- ated from any monolingual corpus. Speciﬁcally, when choosing the sentences AandBf"
   2. `roberta.pdf` · "removing the nsp loss matches or slightly improves downstream task performance" — retrieval: **NOT reached** within top 30
 
 Answer level: **1 of 2 in context, 0 cited**

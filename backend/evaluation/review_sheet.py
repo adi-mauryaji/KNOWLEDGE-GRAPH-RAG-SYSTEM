@@ -76,6 +76,8 @@ class QuestionView:
     answer: str
     # Per fragile expectation, the runs in which the answer credited its document but not it.
     fragile: dict[str, list[str]] = field(default_factory=dict)
+    # Per fragile expectation, the chunk the set chose against the one the answer credited.
+    evidence: dict[str, dict] = field(default_factory=dict)
 
 
 def load(name: str) -> dict:
@@ -104,12 +106,17 @@ def build(spec: dict) -> tuple[list[QuestionView], dict]:
 
     # expectation description -> the runs that credited its document and not it (ADR-030)
     fragile: dict[str, dict[str, list[str]]] = {}
+    # and, where a run recorded it, the two chunks side by side
+    chunk_pairs: dict[str, dict[str, dict]] = {}
     for name in spec.get("rescores", []):
         rescored = load(name)
         label = name.replace("rescore_2026-12-11_", "").replace(".json", "")
         for r in rescored["rows"]:
             for passage in r["right_document_wrong_passage"]:
                 fragile.setdefault(r["question_id"], {}).setdefault(passage, []).append(label)
+            for item in r.get("evidence", []):
+                chunk_pairs.setdefault(r["question_id"], {}).setdefault(
+                    item["expectation"], item)
 
     views = []
     for q in golden["questions"]:
@@ -124,6 +131,7 @@ def build(spec: dict) -> tuple[list[QuestionView], dict]:
             refused=a.get("refused"), control=bool(a.get("control")),
             answer=(a.get("answer") or "").strip(),
             fragile=fragile.get(q["id"], {}),
+            evidence=chunk_pairs.get(q["id"], {}),
         ))
     return views, {"retrieval": retrieval, "answer": answer, "row": row["strategy"]}
 
@@ -141,12 +149,20 @@ def expectation_line(index: int, exp: dict, view: QuestionView) -> str:
     line = f"  {index + 1}. `{where}` · {phrases} — retrieval: {reached} within top {view.max_k}"
     # The rescore files key on `Expectation.describe()`, so call the real thing rather than
     # reproduce it here: two spellings of the same passage would silently drop every flag.
-    runs = view.fragile.get(Expectation.model_validate(exp).describe())
+    described = Expectation.model_validate(exp).describe()
+    runs = view.fragile.get(described)
     if runs:
         line += (f"\n     **FRAGILE (ADR-030):** in {len(runs)} run(s) ({', '.join(runs)}) the answer "
                  f"credited this document through a DIFFERENT passage and was scored a miss. Either "
                  f"several passages here say the same thing, or this phrase is not the one the "
-                 f"document actually answers with.")
+                 f"document actually answers with — the two passages are below, so you can tell "
+                 f"which.")
+    seen = view.evidence.get(described)
+    if seen:
+        line += (f"\n     - the passage THIS EXPECTATION names, at marker [{seen['chosen_marker']}]: "
+                 f"\"{seen['chosen_text']}\"")
+        line += (f"\n     - the passage the ANSWER credited, at marker [{seen['credited_marker']}]: "
+                 f"\"{seen['credited_text']}\"")
     return line
 
 

@@ -8,7 +8,8 @@
    "cited": 1,
    "cited_documents": 1,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x02-what-courts-do-instead-of-chevron",
@@ -17,7 +18,8 @@
    "cited": 1,
    "cited_documents": 1,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x03-deference-to-a-regulation-reading",
@@ -26,7 +28,8 @@
    "cited": 0,
    "cited_documents": 0,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x04-eavesdropping-without-a-trespass",
@@ -35,7 +38,8 @@
    "cited": 0,
    "cited_documents": 0,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x05-information-handed-to-a-company",
@@ -44,7 +48,8 @@
    "cited": 0,
    "cited_documents": 0,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x06-model-size-against-training-tokens",
@@ -53,7 +58,8 @@
    "cited": 1,
    "cited_documents": 1,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x07-tokens-for-a-70b-model",
@@ -62,7 +68,8 @@
    "cited": 1,
    "cited_documents": 1,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x08-training-past-compute-optimal",
@@ -73,6 +80,15 @@
    "misattributed": 1,
    "right_document_wrong_passage": [
     "chinchilla.pdf \u00b7 \"scaled in equal proportions\""
+   ],
+   "evidence": [
+    {
+     "expectation": "chinchilla.pdf \u00b7 \"scaled in equal proportions\"",
+     "chosen_marker": 3,
+     "chosen_text": "A 280 billion Gopher-like model is the optimalmodeltotraingivenacomputebudgetofapproximately 1025FLOPsandshouldbetrainedon 6.8 trillion tokens. Unless one has a compute budget of 1026FLOPs (over 250 the compute used to trainGopher), a 1 tri",
+     "credited_marker": 1,
+     "credited_text": "Our approach leads to considerably di\ufb00erent results than that of Kaplan et al. (2020). We highlight our results in Figure 1 and how our approaches di\ufb00er in Section 2. Based on our estimated compute-optimal frontier, we predict that for the "
+    }
    ]
   },
   {
@@ -84,6 +100,15 @@
    "misattributed": 1,
    "right_document_wrong_passage": [
     "bert.pdf \u00b7 \"task #2: next sentence prediction (nsp)\""
+   ],
+   "evidence": [
+    {
+     "expectation": "bert.pdf \u00b7 \"task #2: next sentence prediction (nsp)\"",
+     "chosen_marker": 7,
+     "chosen_text": "In all of our experiments, we mask 15% of all WordPiece to- kens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than recon- structing the entire input. Alth",
+     "credited_marker": 1,
+     "credited_text": "In order to train a model that understands sentence rela- tionships, we pre-train for a binarized next sen- tence prediction task that can be trivially gener- ated from any monolingual corpus. Speci\ufb01cally, when choosing the sentences AandBf"
+    }
    ]
   },
   {
@@ -93,7 +118,8 @@
    "cited": 1,
    "cited_documents": 1,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x11-does-a-knowledge-graph-help-rag",
@@ -102,7 +128,8 @@
    "cited": 0,
    "cited_documents": 0,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x12-graphrag-result-not-reproduced",
@@ -111,7 +138,8 @@
    "cited": 1,
    "cited_documents": 1,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x13-where-graph-methods-win",
@@ -120,7 +148,8 @@
    "cited": 0,
    "cited_documents": 0,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   },
   {
    "question_id": "x14-control-no-cross-cluster-link",
@@ -129,7 +158,8 @@
    "cited": 0,
    "cited_documents": 0,
    "misattributed": 0,
-   "right_document_wrong_passage": []
+   "right_document_wrong_passage": [],
+   "evidence": []
   }
  ],
  "drift": [],

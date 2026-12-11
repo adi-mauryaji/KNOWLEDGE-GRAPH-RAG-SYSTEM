@@ -36,6 +36,7 @@ from evaluation.answer_metrics import evidence_use               # noqa: E402
 from evaluation.golden_set import GoldenSet                      # noqa: E402
 from retrieval.context_builder import ContextBuilder             # noqa: E402
 from retrieval.hybrid_retriever import HybridRetriever           # noqa: E402
+from core.text_match import normalise                           # noqa: E402
 from services.citation_check import CitationChecker              # noqa: E402
 from utils.config import get_settings                            # noqa: E402
 
@@ -62,8 +63,34 @@ def golden_path(run: dict, override: str | None) -> Path:
     raise SystemExit(f"cannot tell which golden set '{name}' is: pass --golden")
 
 
+def _snippet(chunk, limit: int = 240) -> str:
+    return " ".join(chunk.text.split())[:limit]
+
+
+def _evidence(question, shown, report) -> list[dict]:
+    """Per disagreement: the passage the set chose, and the sibling the answer credited."""
+    cited = set(report.valid)
+    out = []
+    for expectation, document in zip(question.relevant, question.expectation_documents):
+        positions = [i for i, c in enumerate(shown, start=1) if expectation.matches(c)]
+        if not positions or cited.intersection(positions) or document is None:
+            continue
+        siblings = [i for i, c in enumerate(shown, start=1)
+                    if i in cited and document in (c.doc_id, normalise(c.filename))]
+        if not siblings:
+            continue
+        out.append({
+            "expectation": expectation.describe(),
+            "chosen_marker": positions[0],
+            "chosen_text": _snippet(shown[positions[0] - 1]),
+            "credited_marker": siblings[0],
+            "credited_text": _snippet(shown[siblings[0] - 1]),
+        })
+    return out
+
+
 async def rescore(retriever: HybridRetriever, golden: GoldenSet, run: dict,
-                  tenant_id: str, quiet: bool) -> dict:
+                  tenant_id: str, quiet: bool, evidence: bool = False) -> dict:
     top_k = run["knobs"]["top_k"]
     budget = run["knobs"].get("max_context_tokens", LEGACY_BUDGET)
     retriever.context_builder = ContextBuilder(budget)
@@ -97,6 +124,10 @@ async def rescore(retriever: HybridRetriever, golden: GoldenSet, run: dict,
             "cited_documents": use.cited_documents,
             "misattributed": use.misattributed,
             "right_document_wrong_passage": use.misattributed_passages,
+            # For each disagreement, the two chunks side by side. A count says the standards
+            # disagree; only the text says whether the golden set picked one of several
+            # passages that state the same thing, or the model credited the wrong thing.
+            "evidence": _evidence(question, shown, report) if evidence else [],
         })
     return {"rows": rows, "drift": drift,
             "knobs": {"top_k": top_k, "max_context_tokens": budget, "llm_calls": 0}}
@@ -147,6 +178,8 @@ def main() -> int:
     ap.add_argument("--tenant", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--evidence", action="store_true",
+                    help="record the chosen and credited chunks for each disagreement")
     args = ap.parse_args()
 
     run = json.loads(Path(args.run).read_text())
@@ -154,7 +187,8 @@ def main() -> int:
     tenant_id = args.tenant or run.get("tenant_id") or get_settings().DEFAULT_TENANT_ID
 
     retriever = build_retrieval_stack(get_settings()).retriever
-    result = asyncio.run(rescore(retriever, golden, run, tenant_id, args.quiet))
+    result = asyncio.run(rescore(retriever, golden, run, tenant_id, args.quiet,
+                                 args.evidence))
     code = report(result, Path(args.run).name)
     if args.out and code == 0:
         Path(args.out).write_text(json.dumps({"source_run": Path(args.run).name, **result},
