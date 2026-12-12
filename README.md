@@ -65,6 +65,7 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 | Embeddings | BGE (sentence-transformers), OpenAI or Gemini |
 | Tests | pytest |
 | Containers | Docker Compose (five services) |
+| CI | GitHub Actions |
 
 ## Prerequisites
 
@@ -347,6 +348,20 @@ python -m pytest tests/unit -q
 
 The tests don't need API keys. When the `kg-rag-postgres` container is running, the repository tests also run against Postgres, in a separate `kgrag_test` database. Otherwise those tests are skipped.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push: the whole suite against Postgres, Qdrant and
+Neo4j service containers on the versions `docker-compose.yml` pins, the Alembic migrations
+applied to an empty database, and pyright. It needs no secrets, because nothing in the suite
+calls an LLM. Two parts of it are deliberate:
+
+- **An unexpected skip fails the build.** Every database fixture skips when it cannot
+  connect, so an unreachable Qdrant would otherwise leave the run green while proving
+  nothing. The only skips allowed are the three `test_pdf_loader.py` tests above.
+- **pyright is a ratchet.** The tree reports 29 errors today and the build fails if that
+  number grows, so a new type error cannot arrive unnoticed while the old ones are worked
+  through.
+
 ## Retrieval quality
 
 `backend/evaluation/` scores dense, BM25, graph and fused retrieval on a golden set of questions,
@@ -398,6 +413,7 @@ what the numbers mean.
 │   └── utils/api_client.py # Calls to the backend
 ├── docker/                 # Dockerfiles, the readiness wait and the entrypoint
 ├── docker-compose.yml      # The five services, one command
+├── .github/workflows/      # CI: the suite against real databases, on every push
 └── .env.example            # Configuration template
 ```
 

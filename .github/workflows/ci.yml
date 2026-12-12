@@ -1,0 +1,148 @@
+# What a checkpoint on this project means, run on every push: the whole suite against
+# real databases, the migrations applied from nothing, and no new type errors.
+#
+# The databases are service containers on the same versions docker-compose.yml pins, so
+# the 21 tests marked `integration` run instead of skipping - they are the ones that
+# hold the tenant-isolation and graph-shape claims up, and a run that skips them proves
+# nothing. The suite needs no API key: every LLM call in it is a fake.
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  tests:
+    name: tests and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: kgrag
+          POSTGRES_DB: kgrag
+          # Throwaway: this container lives for one job and is reachable only from it.
+          POSTGRES_PASSWORD: ci-not-a-secret
+        ports:
+          - 5433:5432   # 5433 is the POSTGRES_PORT default in utils/config.py
+        options: >-
+          --health-cmd "pg_isready -U kgrag -d kgrag"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+      qdrant:
+        # No health options: the image ships no shell and no curl, so readiness is
+        # checked from the runner by docker/wait_for_services.py instead.
+        image: qdrant/qdrant:v1.20.3
+        ports:
+          - 6333:6333
+          - 6334:6334
+
+      neo4j:
+        image: neo4j:2026.10.2-community
+        env:
+          NEO4J_AUTH: neo4j/ci-not-a-secret
+        ports:
+          - 7474:7474
+          - 7687:7687
+
+    env:
+      # There is no .env in a clean checkout (it is gitignored), so the suite runs on
+      # the defaults in utils/config.py plus these two.
+      NEO4J_PASSWORD: ci-not-a-secret
+      POSTGRES_PASSWORD: ci-not-a-secret
+      PYRIGHT_VERSION: 1.1.414
+      # Errors pyright reports on this tree today. The check is a ratchet: it fails
+      # when the count grows, so a new error cannot arrive unnoticed, and the number
+      # comes down as the old ones are fixed.
+      PYRIGHT_BASELINE: 29
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Create the virtualenv
+        # .venv312 by name: pyrightconfig.json looks for it there, same as the laptop.
+        run: python -m venv .venv312
+
+      - name: Install dependencies
+        run: |
+          .venv312/bin/python -m pip install --upgrade pip
+          # torch from PyTorch's CPU index; the default PyPI wheel drags the CUDA
+          # runtime (about 2.5 GB) onto a runner that has no GPU.
+          .venv312/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1+cpu
+          .venv312/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+
+      - name: Wait for Qdrant, Neo4j and Postgres
+        working-directory: backend
+        env:
+          PYTHONPATH: .
+        run: ../.venv312/bin/python ../docker/wait_for_services.py --timeout 180
+
+      - name: Migrate from nothing to both heads
+        working-directory: backend
+        run: ../.venv312/bin/alembic upgrade heads
+
+      - name: Tests, with an unexpected skip counted as a failure
+        working-directory: backend
+        # A skipped integration test reads like a pass: every database fixture skips
+        # when it cannot connect, so an unreachable Qdrant would leave the run green
+        # and prove nothing. The only skips a clean checkout is allowed are the three
+        # in test_pdf_loader.py, which need two of the gitignored corpus PDFs
+        # (evaluation/corpus/fetch.py downloads them, and CI does not).
+        run: |
+          set -o pipefail
+          ../.venv312/bin/python -m pytest tests/unit -q -rs 2>&1 | tee /tmp/pytest.txt
+          if grep "^SKIPPED" /tmp/pytest.txt | grep -v "not fetched"; then
+            echo "::error::a test skipped for a reason other than an unfetched corpus PDF, which here means a database was unreachable"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Types (pyright, must not grow past the baseline)
+        run: |
+          npm install -g "pyright@${PYRIGHT_VERSION}"
+          pyright --outputjson > /tmp/pyright.json || true
+          count=$(.venv312/bin/python -c "import json; print(json.load(open('/tmp/pyright.json'))['summary']['errorCount'])")
+          echo "pyright errors: $count (baseline ${PYRIGHT_BASELINE})"
+          if [ "$count" -gt "${PYRIGHT_BASELINE}" ]; then
+            echo "::error::pyright reports $count errors, ${PYRIGHT_BASELINE} is the baseline"
+            .venv312/bin/python -c "import json; [print(d['file'], d['range']['start']['line']+1, d['message'].splitlines()[0]) for d in json.load(open('/tmp/pyright.json'))['generalDiagnostics'] if d['severity']=='error']"
+            exit 1
+          fi
+
+  compose:
+    name: compose file
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose config
+        # The passwords are only here because docker-compose.yml refuses to resolve
+        # without them; nothing is started.
+        env:
+          NEO4J_PASSWORD: ci-not-a-secret
+          POSTGRES_PASSWORD: ci-not-a-secret
+        # --quiet because the resolved file carries the two passwords above.
+        run: docker compose config --quiet
