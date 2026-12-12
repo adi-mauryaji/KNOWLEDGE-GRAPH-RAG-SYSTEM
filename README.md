@@ -41,7 +41,7 @@ The upload returns at once with a document ID. A background worker then processe
 
 1. The text is extracted, cleaned and split into chunks. The document and its chunks are saved in Postgres.
 2. Each chunk is embedded and stored in Qdrant.
-3. An LLM extracts entities and relationships from each chunk, and these are stored in Neo4j.
+3. Entities are extracted from each chunk and stored in Neo4j. By default this runs **locally on the CPU** with [GLiNER](https://github.com/urchade/GLiNER) (`EXTRACTION_PROVIDER=gliner`): no API, no quota, no cost, and the same answer for the same text every time — but entities only, since GLiNER has no relation head. `EXTRACTION_PROVIDER=llm` asks an LLM instead, which also returns relationships, at one API call per chunk.
 
 Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and its error, if any. A failed job is retried twice, 30 and 60 seconds later, and the retry skips the steps that already finished. The worker's jobs are kept in Postgres too, using [Procrastinate](https://procrastinate.readthedocs.io/), so a job interrupted by a crash or restart is picked up again within about a minute.
 
@@ -64,6 +64,7 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 | Graph database | Neo4j 2026.10 Community |
 | LLM | Gemini or OpenAI |
 | Embeddings | BGE (sentence-transformers), OpenAI or Gemini |
+| Entity extraction | GLiNER on the CPU (default), or an LLM |
 | Tests | pytest |
 | Containers | Docker Compose (five services) |
 | CI | GitHub Actions |
@@ -274,9 +275,25 @@ and therefore not in the image.
 
 ## Using the app
 
-1. **Upload:** add a PDF. It's processed in the background; click **Refresh** to see its status in the list. Large PDFs take longer because each chunk needs its own LLM call.
+1. **Upload:** add a PDF. It's processed in the background; click **Refresh** to see its status in the list. Large PDFs take longer because every chunk is embedded and then read for entities, one at a time — about a second a chunk on a laptop CPU with the default local extractor.
 2. **Chat:** ask a question about your documents and check the citations under the answer.
 3. **Graph:** generate an interactive view of the extracted entities and relationships.
+
+### Filling the graph for documents you already uploaded
+
+If documents were ingested with `SKIP_EXTRACTION=true`, or before the local extractor existed,
+their chunks are in Postgres and Qdrant but the graph is empty. Run the missing step on its own
+instead of re-uploading (which would re-embed everything and give every document a new ID):
+
+```bash
+cd backend
+python backfill_graph.py --dry-run     # what it would extract, per document
+python backfill_graph.py               # every document that is missing entities
+python backfill_graph.py --doc <id> --force   # one document again, from scratch
+```
+
+It is safe to interrupt and safe to re-run: a chunk whose entities are already in the graph is
+not extracted twice.
 
 ## Tenants and API keys
 
@@ -358,7 +375,12 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `OPENAI_API_KEY` | empty | Needed for OpenAI or another OpenAI-compatible API |
 | `OPENAI_BASE_URL` | empty | Address of an OpenAI-compatible API. Empty means OpenAI itself |
 | `OPENAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI model for answers |
-| `EXTRACTION_MODEL` | `gpt-4o-mini` | OpenAI model for entity extraction |
+| `EXTRACTION_MODEL` | `gpt-4o-mini` | OpenAI model for entity extraction, when `EXTRACTION_PROVIDER=llm` |
+| `EXTRACTION_PROVIDER` | `gliner` | Who reads the entities out of a chunk. `gliner`: a local CPU model — free, offline, repeatable, entities only. `llm`: one API call per chunk, entities *and* relationships |
+| `GLINER_MODEL` | `gliner-community/gliner_medium-v2.5` | The weights. Apache-2.0, 843 MB, downloaded on first use into the Hugging Face cache |
+| `GLINER_THRESHOLD` | `0.35` | How confident a span must be to become an entity. Measured on this corpus against the same chunks' LLM extraction |
+| `GLINER_MAX_ENTITIES_PER_CHUNK` | `20` | Entities kept per chunk, best score first. `0` for no cap |
+| `GLINER_THREADS` | `0` | CPU threads for the model. `0` means one per core; lower it to leave the machine usable |
 | `NEO4J_PASSWORD` | `password` | Must match the Neo4j container |
 | `POSTGRES_PASSWORD` | `password` | Must match the Postgres container |
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_DB` | `localhost`, `5433`, `kgrag`, `kgrag` | Where Postgres runs |
@@ -375,9 +397,9 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `RERANKER_TOP_N` | `40` | Candidates the cross-encoder scores. Cost is linear in this and it is the slowest stage of a question: about 60 ms a candidate on a laptop with no GPU. The tail keeps the fused order below the scored ones, so a lower value can only reorder less, never drop a result |
 | `RERANKER_BATCH_SIZE` | `16` | Pairs per forward pass. Measured on 40 real candidates, every value from 8 to 64 lands within 13% of the others, so this is not the knob to reach for |
 | `RERANKER_MAX_LENGTH` | `512` | Tokens a (question, passage) pair is cut to. Lower is markedly faster - 256 nearly halves the stage - but a passage scored on half of itself is scored differently, so this one changes results and not only speed |
-| `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
+| `SKIP_EXTRACTION` | `false` | Skips the graph step entirely |
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
-| `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |
+| `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document, when `EXTRACTION_PROVIDER=llm`. Lower it if a free tier returns rate-limit errors. The local model ignores it and runs one chunk at a time, because its forward pass already uses every core |
 | `EXTRACTION_RPM` | `15` | Extraction calls per minute the backend allows itself, `0` for no limit. The Gemini free tier gives 15/min for `gemini-3.5-flash-lite` |
 | `EXTRACTION_RETRIES` | `3` | Retries after a 429, waiting as long as the provider asks |
 | `EXTRACTION_SKIP_REFERENCES` | `true` | Skip entity extraction on bibliography chunks. They stay in Qdrant and stay findable by dense and BM25 search; only the graph skips them |
@@ -452,11 +474,12 @@ what the numbers mean.
 │   ├── storage/            # File storage for uploaded PDFs (local folder)
 │   ├── worker.py           # Optional separate worker process
 │   ├── manage_keys.py      # Mint, list and revoke API keys (operator CLI)
+│   ├── backfill_graph.py   # Extract entities for documents already ingested (operator CLI)
 │   ├── api/tenancy.py      # Which tenant a request is: the bearer key, resolved
 │   ├── ingestion/          # PDF loading, text cleaning, chunking
 │   ├── embeddings/         # OpenAI, BGE and Gemini embedders
 │   ├── vector_store/       # Qdrant client and vector search
-│   ├── graph/              # Neo4j client, entity extraction, graph building and search
+│   ├── graph/              # Neo4j client, entity extraction (local or LLM), graph building and search
 │   ├── retrieval/          # Hybrid retrieval, reranking, context building
 │   ├── llm/                # Gemini and OpenAI clients, prompts
 │   ├── models/             # Pydantic models
@@ -502,8 +525,9 @@ what the numbers mean.
 ## Known limitations
 
 - **PDF only, no OCR:** only `.pdf` files are accepted, and scanned PDFs won't produce usable text.
-- **No authentication:** the API is open to anyone who can reach it, so run it only on your own machine.
+- **Authentication is off by default:** `AUTH_REQUIRED=false` makes every request the default tenant, so run it only on your own machine until you set `AUTH_REQUIRED=true` and mint a key.
 - **Reference lists are not extracted:** the graph retriever matches question words against entity names, so a bibliography is the worst input it can get. `1910.01719v1.pdf` is 183 chunks of which 108 are citation entries, and extracting them produced most of its 3132 entities as reference-list author names. With `EXTRACTION_SKIP_REFERENCES` on, those chunks are recorded in Neo4j as skipped rather than extracted, so a deliberate skip never reads as a failed extraction, and the `extract` step says how many were skipped. The chunks stay in Qdrant, so nothing becomes unretrievable — only the graph ignores them. Extraction is also that much faster and uses that much less free-tier quota.
-- **Rate limits:** extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time, paced to `EXTRACTION_RPM` calls a minute and retried `EXTRACTION_RETRIES` times when a 429 still gets through. Without that pacing a free-tier key loses most of a document: on 2026-12-05 the graph for `1911.01276v5.pdf` came from 13 of its 94 chunks and nothing retried the other 81. If some chunks still fail, the document completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
+- **Rate limits** (`EXTRACTION_PROVIDER=llm` only; the default local extractor makes no API calls): extraction makes one LLM call per chunk, up to `EXTRACTION_CONCURRENCY` at a time, paced to `EXTRACTION_RPM` calls a minute and retried `EXTRACTION_RETRIES` times when a 429 still gets through. Without that pacing a free-tier key loses most of a document: on 2026-12-05 the graph for `1911.01276v5.pdf` came from 13 of its 94 chunks and nothing retried the other 81. If some chunks still fail, the document completes and the `extract` step shows how many failed. If every chunk fails, the job is retried.
+- **No relationships from the local extractor:** GLiNER labels spans and has no relation head, so with the default `EXTRACTION_PROVIDER=gliner` the graph holds entities and the chunks that mention them, and no edges between entities. The graph view then shows nodes without links. `EXTRACTION_PROVIDER=llm` returns relationships, at one API call per chunk.
 - **Duplicate uploads:** uploading the same file twice creates two documents.
 - **Unused settings:** `DEFAULT_TOP_K` and `DEBUG` currently have no effect. (`VECTOR_WEIGHT` is gone: the `RRF_WEIGHT_*` settings replace it. The `vector_weight` field on `POST /chat` is still accepted and still ignored, so old clients keep working.)
