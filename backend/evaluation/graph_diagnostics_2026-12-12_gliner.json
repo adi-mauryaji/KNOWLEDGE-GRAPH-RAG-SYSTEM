@@ -1,0 +1,531 @@
+{
+  "tenant": "default",
+  "documents": 44,
+  "documents_with_chunks": 44,
+  "chunks": 3860,
+  "chunks_skipped_as_references": 411,
+  "entities": 17639,
+  "entity_entity_edges": 0,
+  "coverage_gaps": [
+    {
+      "doc": "01a25ec2-8cb8-7d9c-9b1a-7a2dfb5c63c4",
+      "chunks_in_graph": 220,
+      "chunks_stored": 227,
+      "skipped": 17,
+      "covered": 203,
+      "missing": 7
+    },
+    {
+      "doc": "01a25ec2-8a89-751c-9227-27497c02612b",
+      "chunks_in_graph": 217,
+      "chunks_stored": 312,
+      "skipped": 0,
+      "covered": 217,
+      "missing": 95
+    },
+    {
+      "doc": "01a25ec2-9416-7663-a233-6ce9bc85dc40",
+      "chunks_in_graph": 182,
+      "chunks_stored": 204,
+      "skipped": 21,
+      "covered": 161,
+      "missing": 22
+    },
+    {
+      "doc": "01a25ec2-8979-7e8d-9840-9c04a85df7d9",
+      "chunks_in_graph": 98,
+      "chunks_stored": 101,
+      "skipped": 5,
+      "covered": 93,
+      "missing": 3
+    },
+    {
+      "doc": "01a25ec2-9378-7913-a9dd-739a47aca06d",
+      "chunks_in_graph": 90,
+      "chunks_stored": 91,
+      "skipped": 9,
+      "covered": 81,
+      "missing": 1
+    },
+    {
+      "doc": "01a25ec2-8f2f-729c-ab80-218869710d20",
+      "chunks_in_graph": 86,
+      "chunks_stored": 87,
+      "skipped": 3,
+      "covered": 83,
+      "missing": 1
+    },
+    {
+      "doc": "01a25ec2-9028-715d-8881-75156aaeef2c",
+      "chunks_in_graph": 83,
+      "chunks_stored": 91,
+      "skipped": 9,
+      "covered": 74,
+      "missing": 8
+    },
+    {
+      "doc": "01a25ec2-9156-7653-979f-b2430c33f09a",
+      "chunks_in_graph": 77,
+      "chunks_stored": 78,
+      "skipped": 7,
+      "covered": 70,
+      "missing": 1
+    },
+    {
+      "doc": "01a25ec2-8a07-7a8f-b605-fd5ec0c53332",
+      "chunks_in_graph": 67,
+      "chunks_stored": 75,
+      "skipped": 0,
+      "covered": 67,
+      "missing": 8
+    },
+    {
+      "doc": "01a25ec2-90e9-7a7c-95ea-0a734542c862",
+      "chunks_in_graph": 59,
+      "chunks_stored": 60,
+      "skipped": 2,
+      "covered": 57,
+      "missing": 1
+    },
+    {
+      "doc": "01a25ec2-89e2-74f2-9393-31d1d04f4934",
+      "chunks_in_graph": 58,
+      "chunks_stored": 60,
+      "skipped": 2,
+      "covered": 56,
+      "missing": 2
+    },
+    {
+      "doc": "01a25ec2-8a2e-7b97-a970-462d2c950000",
+      "chunks_in_graph": 18,
+      "chunks_stored": 33,
+      "skipped": 4,
+      "covered": 14,
+      "missing": 15
+    }
+  ],
+  "chunks_stored_total": 4024,
+  "qdrant_unreachable": null,
+  "D1_document_spread": {
+    "1": 14788,
+    "2": 1580,
+    "3": 593,
+    "4": 236,
+    "5": 153,
+    "6": 86,
+    "7": 47,
+    "8": 40,
+    "9": 30,
+    "10": 25,
+    "11": 16,
+    "12": 15,
+    "13": 3,
+    "14": 9,
+    "15": 5,
+    "16": 1,
+    "17": 4,
+    "18": 1,
+    "19": 2,
+    "21": 2,
+    "25": 1,
+    "27": 1,
+    "31": 1
+  },
+  "D1_entities_in_2plus_documents": 2851,
+  "D3_duplicate_entities_mergeable": 941,
+  "D3_new_shared_entities_after_merge": 145,
+  "D3_shared_after_merge": 2996,
+  "D2_top_shared_entities": [
+    {
+      "name": "model",
+      "type": "Technology",
+      "documents": 31,
+      "chunks": 281
+    },
+    {
+      "name": "arXiv",
+      "type": "Technology",
+      "documents": 27,
+      "chunks": 83
+    },
+    {
+      "name": "models",
+      "type": "Technology",
+      "documents": 25,
+      "chunks": 150
+    },
+    {
+      "name": "Wikipedia",
+      "type": "Organization",
+      "documents": 21,
+      "chunks": 100
+    },
+    {
+      "name": "context",
+      "type": "Concept",
+      "documents": 21,
+      "chunks": 72
+    },
+    {
+      "name": "data",
+      "type": "Concept",
+      "documents": 19,
+      "chunks": 67
+    },
+    {
+      "name": "datasets",
+      "type": "Concept",
+      "documents": 19,
+      "chunks": 40
+    },
+    {
+      "name": "United States",
+      "type": "Organization",
+      "documents": 18,
+      "chunks": 425
+    },
+    {
+      "name": "BERT",
+      "type": "Technology",
+      "documents": 17,
+      "chunks": 174
+    },
+    {
+      "name": "Language models",
+      "type": "Technology",
+      "documents": 17,
+      "chunks": 110
+    },
+    {
+      "name": "Association for Computational Linguistics",
+      "type": "Organization",
+      "documents": 17,
+      "chunks": 68
+    },
+    {
+      "name": "accuracy",
+      "type": "Concept",
+      "documents": 17,
+      "chunks": 24
+    },
+    {
+      "name": "NLP",
+      "type": "Technology",
+      "documents": 16,
+      "chunks": 71
+    },
+    {
+      "name": "Government",
+      "type": "Organization",
+      "documents": 15,
+      "chunks": 222
+    },
+    {
+      "name": "Language model",
+      "type": "Technology",
+      "documents": 15,
+      "chunks": 66
+    },
+    {
+      "name": "openAI",
+      "type": "Technology",
+      "documents": 15,
+      "chunks": 47
+    },
+    {
+      "name": "network",
+      "type": "Location",
+      "documents": 15,
+      "chunks": 35
+    },
+    {
+      "name": "Google",
+      "type": "Organization",
+      "documents": 15,
+      "chunks": 22
+    },
+    {
+      "name": "query",
+      "type": "Concept",
+      "documents": 14,
+      "chunks": 60
+    },
+    {
+      "name": "Wang et al",
+      "type": "Person",
+      "documents": 14,
+      "chunks": 54
+    },
+    {
+      "name": "Question",
+      "type": "Concept",
+      "documents": 14,
+      "chunks": 51
+    },
+    {
+      "name": "language modeling",
+      "type": "Concept",
+      "documents": 14,
+      "chunks": 45
+    },
+    {
+      "name": "text",
+      "type": "Concept",
+      "documents": 14,
+      "chunks": 38
+    },
+    {
+      "name": "tokens",
+      "type": "Concept",
+      "documents": 14,
+      "chunks": 32
+    },
+    {
+      "name": "New York",
+      "type": "Location",
+      "documents": 14,
+      "chunks": 32
+    },
+    {
+      "name": "embeddings",
+      "type": "Concept",
+      "documents": 14,
+      "chunks": 25
+    },
+    {
+      "name": "USA",
+      "type": "Location",
+      "documents": 14,
+      "chunks": 25
+    },
+    {
+      "name": "RAG",
+      "type": "Technology",
+      "documents": 13,
+      "chunks": 240
+    },
+    {
+      "name": "sentence",
+      "type": "Concept",
+      "documents": 13,
+      "chunks": 29
+    },
+    {
+      "name": "information",
+      "type": "Concept",
+      "documents": 13,
+      "chunks": 26
+    },
+    {
+      "name": "Court",
+      "type": "Organization",
+      "documents": 12,
+      "chunks": 523
+    },
+    {
+      "name": "LLMs",
+      "type": "Technology",
+      "documents": 12,
+      "chunks": 137
+    },
+    {
+      "name": "QA",
+      "type": "Technology",
+      "documents": 12,
+      "chunks": 70
+    },
+    {
+      "name": "Yang et al",
+      "type": "Person",
+      "documents": 12,
+      "chunks": 57
+    },
+    {
+      "name": "Liu et al",
+      "type": "Person",
+      "documents": 12,
+      "chunks": 57
+    },
+    {
+      "name": "Chen et al",
+      "type": "Person",
+      "documents": 12,
+      "chunks": 39
+    },
+    {
+      "name": "documents",
+      "type": "Concept",
+      "documents": 12,
+      "chunks": 35
+    },
+    {
+      "name": "Knowledge",
+      "type": "Concept",
+      "documents": 12,
+      "chunks": 35
+    },
+    {
+      "name": "questions",
+      "type": "Concept",
+      "documents": 12,
+      "chunks": 34
+    },
+    {
+      "name": "GPU",
+      "type": "Technology",
+      "documents": 12,
+      "chunks": 34
+    }
+  ],
+  "D4_edges_with_evidence_in_2plus_documents": 0,
+  "D4_edges_whose_endpoints_share_no_document": 0,
+  "D5_top_entities": [
+    {
+      "name": "Court",
+      "type": "Organization",
+      "chunks": 523
+    },
+    {
+      "name": "United States",
+      "type": "Organization",
+      "chunks": 425
+    },
+    {
+      "name": "model",
+      "type": "Technology",
+      "chunks": 281
+    },
+    {
+      "name": "RAG",
+      "type": "Technology",
+      "chunks": 240
+    },
+    {
+      "name": "Fourth Amendment",
+      "type": "Technology",
+      "chunks": 233
+    },
+    {
+      "name": "Government",
+      "type": "Organization",
+      "chunks": 222
+    },
+    {
+      "name": "Congress",
+      "type": "Organization",
+      "chunks": 180
+    },
+    {
+      "name": "GraphRAG",
+      "type": "Technology",
+      "chunks": 178
+    },
+    {
+      "name": "BERT",
+      "type": "Technology",
+      "chunks": 174
+    },
+    {
+      "name": "models",
+      "type": "Technology",
+      "chunks": 150
+    },
+    {
+      "name": "courts",
+      "type": "Organization",
+      "chunks": 137
+    },
+    {
+      "name": "LLMs",
+      "type": "Technology",
+      "chunks": 137
+    },
+    {
+      "name": "privacy",
+      "type": "Concept",
+      "chunks": 122
+    },
+    {
+      "name": "LLM",
+      "type": "Technology",
+      "chunks": 121
+    },
+    {
+      "name": "GPT-3",
+      "type": "Technology",
+      "chunks": 118
+    },
+    {
+      "name": "agency",
+      "type": "Organization",
+      "chunks": 115
+    },
+    {
+      "name": "digital twin",
+      "type": "Technology",
+      "chunks": 111
+    },
+    {
+      "name": "Language models",
+      "type": "Technology",
+      "chunks": 110
+    },
+    {
+      "name": "CHEVRON",
+      "type": "Person",
+      "chunks": 103
+    },
+    {
+      "name": "Wikipedia",
+      "type": "Organization",
+      "chunks": 100
+    }
+  ],
+  "D5_top_entity_chunk_fraction": 0.1355,
+  "D6_connected_entity_proportion": 0.0,
+  "D6_avg_degree": 0.0,
+  "D6_avg_degree_per_1k_tokens": 0.0,
+  "D7_cross_document_bridge_pairs": 0,
+  "D7_pairs_examined": 0,
+  "D7_hub_entities_skipped": [],
+  "D7_capped": false,
+  "D8_citations": {
+    "works": 1221,
+    "cites": 1596,
+    "doc_to_doc": 91,
+    "cocitation_pairs": 150,
+    "unidentified_documents": 3
+  },
+  "verdicts": [
+    {
+      "measurement": "D1/D3",
+      "verdict": "GRAPH IS POPULATED - the problem is ranking, not existence",
+      "detail": "2996 shared entities, over 200. A traversal-based retriever (HippoRAG shape) is justified."
+    },
+    {
+      "measurement": "D5",
+      "verdict": "no single dominating hub",
+      "detail": "top entity covers 13.5% of chunks, under 30%."
+    },
+    {
+      "measurement": "D6",
+      "verdict": "CORPUS TOO SPARSE FOR A GRAPH",
+      "detail": "0.0% connected, below the 40% that GraphRAG-Bench calls too sparse. Scaling the corpus is a precondition, not an optimisation."
+    },
+    {
+      "measurement": "D4",
+      "verdict": "NO EDGE CAN BRIDGE TWO DOCUMENTS - ARCHITECTURAL, NOT DATA",
+      "detail": "0 of 0 relationships join entities from different documents. Relationships are extracted inside one chunk, so both endpoints always come from the same document by construction. The graph can only bridge documents through shared entity NODES, never through an edge - and re-ingesting more text cannot change that."
+    },
+    {
+      "measurement": "D7",
+      "verdict": "NOTHING TO DISCOVER",
+      "detail": "no entity pair in different documents is joined through a shared neighbour. The project's stated purpose has no material to work on in this corpus."
+    },
+    {
+      "measurement": "D8",
+      "verdict": "241 cross-document citation connections exist",
+      "detail": "91 document-to-document citations and 150 co-citation pairs, against 0 entity edges that cross a document. Citations carry what entities cannot; whether retrieval uses them is a separate question."
+    }
+  ]
+}
