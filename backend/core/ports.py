@@ -10,7 +10,7 @@ from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, AsyncIterator, Protocol
 
 if TYPE_CHECKING:
     from core.api_keys import ApiKeyInfo
@@ -115,6 +115,21 @@ class BlobStore(Protocol):
 
 class LLMGateway(Protocol):
     async def complete(self, system: str, user: str, temperature: float = 0.1, max_tokens: int = 1000) -> str: ...
+
+    def stream(self, system: str, user: str, temperature: float = 0.1,
+               max_tokens: int = 1000) -> AsyncIterator[str]:
+        """The same answer, in pieces as the provider produces them (ADR-045).
+
+        Declared as `def` returning an AsyncIterator rather than `async def`, because an
+        `async def ... yield` implementation IS this type: calling it hands back the
+        iterator without awaiting. Declaring it `async def` would instead demand a
+        coroutine that returns an iterator, which no adapter here is.
+
+        A piece may be empty - a provider sends keep-alives and metadata-only chunks - and
+        callers must treat the concatenation of every piece as the whole answer, because the
+        citation markers are only resolvable once it is complete.
+        """
+        ...
 
 
 class Embedder(Protocol):

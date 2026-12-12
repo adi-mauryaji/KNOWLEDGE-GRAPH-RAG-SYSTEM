@@ -12,7 +12,7 @@ a reworded but correct citation passes. Faithfulness proper belongs to the answe
 metrics (ADR-003 item 9).
 """
 import re
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 from core.text_match import normalise
 from models.document import RetrievedChunk
@@ -53,6 +53,16 @@ class CitationReport:
     def ok(self) -> bool:
         """Citation integrity only. A refusal cites nothing and is fine; an invented marker is not."""
         return not self.out_of_range and not self.weak_support
+
+    def as_payload(self) -> dict:
+        """The wire shape, in ONE place (ADR-045).
+
+        `ok` is a property, so `asdict()` alone silently drops the field a caller reads
+        first. Both /chat and /chat/stream go through here rather than each remembering
+        that - two endpoints spelling out one report is two chances to disagree about
+        whether a question's citations were sound.
+        """
+        return {**asdict(self), "ok": self.ok}
 
 
 class CitationChecker:

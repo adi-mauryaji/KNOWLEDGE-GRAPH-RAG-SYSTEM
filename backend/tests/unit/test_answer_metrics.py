@@ -116,6 +116,13 @@ class FakeJudgeLLM:
         self.calls.append((system, user))
         return self.replies.pop(0)
 
+    async def stream(self, system: str, user: str, temperature: float = 0.1,
+                     max_tokens: int = 1000):
+        """The judge never streams, but `LLMGateway` carries `stream` since ADR-045 and a
+        fake that satisfies only half a port is a fake that can pass for one it is not.
+        Yields the same reply `complete` would, in one piece."""
+        yield await self.complete(system, user, temperature, max_tokens)
+
 
 class TestAnswerJudge:
 

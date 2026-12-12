@@ -145,12 +145,24 @@ class FakeRetriever:
 
 
 class FakeLLM:
-    def __init__(self, answer):
+    def __init__(self, answer, pieces: list[str] | None = None, fail_after: int | None = None):
         self.answer, self.calls = answer, []
+        # Streaming is tested against deliberately awkward splits: a marker cut across two
+        # pieces (`[` then `1]`) must still resolve, because a provider splits on tokens
+        # and not on anything the citation parser would recognise.
+        self.pieces = pieces if pieces is not None else [answer]
+        self.fail_after = fail_after
 
     async def complete(self, system, user, temperature=0.1, max_tokens=1000):
         self.calls.append((system, user))
         return self.answer
+
+    async def stream(self, system, user, temperature=0.1, max_tokens=1000):
+        self.calls.append((system, user))
+        for n, piece in enumerate(self.pieces):
+            if self.fail_after is not None and n == self.fail_after:
+                raise RuntimeError("the provider hung up")
+            yield piece
 
 
 async def test_chat_service_without_chunks_skips_the_llm():
