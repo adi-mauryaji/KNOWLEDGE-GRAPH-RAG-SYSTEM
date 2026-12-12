@@ -61,7 +61,8 @@ def build_reranker(settings: Settings):
     if settings.RERANKER == "cross-encoder":
         return CrossEncoderReranker(model_name=settings.RERANKER_MODEL,
                                     top_n=settings.RERANKER_TOP_N,
-                                    batch_size=settings.RERANKER_BATCH_SIZE)
+                                    batch_size=settings.RERANKER_BATCH_SIZE,
+                                    max_length=settings.RERANKER_MAX_LENGTH)
     raise ValueError(f"unknown RERANKER {settings.RERANKER!r}: passthrough | cross-encoder")
 
 

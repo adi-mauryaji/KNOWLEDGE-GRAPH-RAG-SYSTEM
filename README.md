@@ -322,13 +322,18 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `POSTGRES_PASSWORD` | `password` | Must match the Postgres container |
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_DB` | `localhost`, `5433`, `kgrag`, `kgrag` | Where Postgres runs |
 | `POSTGRES_URL` | empty | A full connection URL, for example from a hosted Postgres. When set, it's used instead of the five settings above |
-| `CHUNK_SIZE` | `512` | Chunk size |
+| `CHUNK_SIZE` | `390` | Chunk size, in tokens |
 | `CHUNK_OVERLAP` | `50` | Overlap between chunks |
 | `MIN_RELEVANCE_SCORE` | `0.5` | Lowest cosine similarity a vector search result needs |
 | `RRF_K` | `60` | Rank fusion constant: a higher value flattens the difference between first and later ranks |
 | `RRF_WEIGHT_VECTOR` | `1.0` | Weight on the dense list in rank fusion |
 | `RRF_WEIGHT_KEYWORD` | `1.0` | Weight on the BM25 list |
 | `RRF_WEIGHT_GRAPH` | `0.1` | Weight on the graph list; `1.0` is plain RRF and `0` leaves it out. Low by default because the graph ranks worse than the other two and at equal weight its agreement reached rank 1 — `python -m evaluation.run --graph-weight 1,0.25,0.1,0` re-measures it |
+| `RERANKER` | `cross-encoder` | `cross-encoder` or `passthrough`, which keeps the fused order. An unknown name fails at startup rather than quietly reranking nothing |
+| `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Downloaded once (88 MB) and loaded at startup, so no question pays for it |
+| `RERANKER_TOP_N` | `40` | Candidates the cross-encoder scores. Cost is linear in this and it is the slowest stage of a question: about 60 ms a candidate on a laptop with no GPU. The tail keeps the fused order below the scored ones, so a lower value can only reorder less, never drop a result |
+| `RERANKER_BATCH_SIZE` | `16` | Pairs per forward pass. Measured on 40 real candidates, every value from 8 to 64 lands within 13% of the others, so this is not the knob to reach for |
+| `RERANKER_MAX_LENGTH` | `512` | Tokens a (question, passage) pair is cut to. Lower is markedly faster - 256 nearly halves the stage - but a passage scored on half of itself is scored differently, so this one changes results and not only speed |
 | `SKIP_EXTRACTION` | `false` | Skips the graph step, so uploads make no LLM calls |
 | `EXTRACTION_MAX_TOKENS` | `4000` | Output limit per extraction call. Thinking models need room before the JSON starts |
 | `EXTRACTION_CONCURRENCY` | `5` | Extraction calls running at once for one document. Lower it if a free tier returns rate-limit errors |

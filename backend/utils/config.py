@@ -235,6 +235,11 @@ class Settings(BaseSettings):
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     RERANKER_TOP_N: int | None = 40
     RERANKER_BATCH_SIZE: int = 16
+    # Tokens a (query, passage) pair is truncated to. The cost of the stage is roughly
+    # linear in it - measured 2026-12-12 on 40 real candidates: 512 -> 2368 ms a query,
+    # 384 -> 2286 ms, 256 -> 1333 ms - but it is a QUALITY knob, not a free one, because
+    # a truncated passage is scored on less of itself. 512 is the model's own maximum.
+    RERANKER_MAX_LENGTH: int = 512
 
 
     # Upload
