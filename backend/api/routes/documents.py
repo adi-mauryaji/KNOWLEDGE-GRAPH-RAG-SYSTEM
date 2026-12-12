@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Request
 
 from api.quotas import UploadQuota
+from core.errors import DuplicateDocument
 from api.tenancy import TenantId
 from core.ids import uuid7
 from models.chat import DocumentUploadResponse
@@ -41,6 +42,16 @@ async def upload_document(
     # Returns at once; the worker processes the file (GET /document/{doc_id} shows progress)
     try:
         return await service.accept_upload(file=file, doc_id=doc_id, tenant_id=tenant_id)
+    except DuplicateDocument as e:
+        # 409 and not a quiet 200: the caller's file was NOT stored, and saying so is the
+        # difference between "you already have this" and "your new upload is being read".
+        # The existing doc_id is in the body because deleting it is how you re-upload (ADR-044).
+        raise HTTPException(
+            status_code=409,
+            detail=f"this document is already stored as {e.filename!r} (doc_id {e.doc_id}). "
+                   f"DELETE /document/{e.doc_id} first to upload it again.",
+            headers={"Location": f"/api/v1/document/{e.doc_id}"},
+        )
     except Exception as e:
         raise HTTPException(status_code=500,detail=f"upload failed: {str(e)}")
 

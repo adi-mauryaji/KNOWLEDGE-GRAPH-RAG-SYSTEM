@@ -21,7 +21,10 @@ Question: {query}
 
 Please answer based strictly on the above context. Cite sources as [1], [2], etc."""
 
-ENTITY_QUERY_ENHANCEMENT = """Additionally, the following related entities and their connections were found in the knowledge graph:
-{graph_context}
-
-Use this relationship information to provide richer context in your answer."""
+# ENTITY_QUERY_ENHANCEMENT was removed here (ADR-044). It had never been imported by
+# anything, and it promised the model "related entities and their connections" from the
+# knowledge graph - of which there are, measurably, NONE: the extractor has no relation
+# head, so the graph holds 0 entity-entity edges (ADR-042). The mention half is not ready
+# to feed a prompt either: 73-77% of what graph search returns sits in a score tie broken
+# by chunk_id, which is ingestion order. Bringing this back needs the graph's ranking fixed
+# and a measured answer-level arm, not a prompt string.

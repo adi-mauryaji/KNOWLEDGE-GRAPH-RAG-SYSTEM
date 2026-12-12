@@ -28,6 +28,14 @@ class InMemoryDocumentRepository:
         meta = self._owned(doc_id, tenant_id)
         return meta.model_copy() if meta else None
 
+    async def find_by_hash(self, file_hash: str, tenant_id: str) -> DocumentMetadata | None:
+        if not file_hash:
+            return None
+        for owner, meta in self.documents.values():
+            if owner == tenant_id and meta.file_hash == file_hash:
+                return meta.model_copy()
+        return None
+
     async def list_for_tenant(self, tenant_id: str) -> list[DocumentMetadata]:
         docs = [meta.model_copy() for tenant, meta in self.documents.values() if tenant == tenant_id]
         return sorted(docs, key=lambda m: m.uploaded_at, reverse=True)

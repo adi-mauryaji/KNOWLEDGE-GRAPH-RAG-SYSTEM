@@ -13,6 +13,8 @@ from ingestion.legal_citations import scan_opinion
 from ingestion.reference_filter import looks_like_reference_list
 from ingestion.text_cleaner import TextCleaner
 from ingestion.chunker import Chunker
+from core.errors import DuplicateDocument
+from core.file_hash import content_hash
 from models.document import DocumentMetadata, DocumentStatus, Chunk, StageStatus
 from models.chat import DocumentUploadResponse
 from utils.logger import get_logger
@@ -59,8 +61,18 @@ class IngestionService:
         filename = Path(file.filename or "").name or "document.pdf"
         content = await file.read()
 
+        # The fingerprint is taken here, from the bytes already in hand, and NOT after
+        # parsing as it used to be (ADR-044). A hash that only exists once the worker has
+        # parsed the file cannot answer "do I already have this?" before the work is done -
+        # which is why the column has been written and never read since ADR-008.
+        digest = content_hash(content)
+        existing = await self.repository.find_by_hash(digest, tenant_id)
+        if existing is not None:
+            logger.info(f"[{doc_id}] Duplicate of {existing.doc_id}; nothing stored")
+            raise DuplicateDocument(existing.doc_id, existing.filename, digest)
+
         meta = DocumentMetadata(
-            doc_id=doc_id, filename=filename, file_hash="",
+            doc_id=doc_id, filename=filename, file_hash=digest,
             file_size_bytes=len(content), total_pages=0, status="processing",
         )
         await self.repository.add(meta, tenant_id)
@@ -99,7 +111,8 @@ class IngestionService:
                     async with self.blob_store.local_copy(document_key(tenant_id, doc_id)) as file_path:
                         documents = await asyncio.to_thread(self._parse, file_path, doc_id)
                         meta.total_pages = len(documents)
-                        meta.file_hash = await asyncio.to_thread(self.parser.compute_hash, str(file_path))
+                        # file_hash is set at upload (ADR-044) and not recomputed here:
+                        # two places writing one column is two chances for them to disagree.
 
                 # 2. Chunk; the chunks are kept in Postgres (system of record)
                 async with self._stage(doc_id, "chunk"):

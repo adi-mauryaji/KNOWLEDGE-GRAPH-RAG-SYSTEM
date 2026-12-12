@@ -41,6 +41,19 @@ class PostgresDocumentRepository:
                 DocumentRow.id == uuid.UUID(doc_id), DocumentRow.tenant_id == tenant_id))
         return _to_meta(row) if row else None
 
+    async def find_by_hash(self, file_hash: str, tenant_id: str) -> DocumentMetadata | None:
+        """Oldest match first, so a tenant that somehow holds two copies is always pointed
+        at the same one - a newest-first answer would move under a repeated upload."""
+        if not file_hash:
+            return None
+        async with self.sessions() as session:
+            row = await session.scalar(select(DocumentRow)
+                                       .where(DocumentRow.tenant_id == tenant_id,
+                                              DocumentRow.file_hash == file_hash)
+                                       .order_by(DocumentRow.uploaded_at.asc())
+                                       .limit(1))
+        return _to_meta(row) if row else None
+
     async def list_for_tenant(self, tenant_id: str) -> list[DocumentMetadata]:
         async with self.sessions() as session:
             rows = await session.scalars(select(DocumentRow)

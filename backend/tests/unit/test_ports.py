@@ -27,6 +27,7 @@ from retrieval.citation_retriever import CitationRetriever
 from retrieval.context_builder import ContextBuilder
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.reranker import PassThroughReranker
+from core.file_hash import content_hash
 from db.api_key_store import PostgresApiKeyStore
 from db.usage_store import PostgresUsageStore
 from db.document_repository import PostgresDocumentRepository
@@ -298,6 +299,7 @@ async def test_upload_saves_records_and_queues_without_processing(tmp_path):
     assert jobs.jobs == [(1, "d1", "t1")]
     saved = await repo.get("d1", "t1")
     assert saved is not None and saved.status == "processing"
+    assert saved.file_hash == content_hash(b"%PDF"), "the fingerprint exists before any parsing"
     assert set(await repo.get_stages("d1")) == {"parse", "chunk", "embed", "extract"}
     assert parser.calls == 0
 
@@ -307,6 +309,7 @@ async def test_pipeline_runs_every_stage_through_the_ports(tmp_path):
     service = make_ingestion(tmp_path, vector, graph, repo)
     await service.accept_upload(pdf_upload(), "d1", "t1")
 
+    at_upload = await repo.get("d1", "t1")
     await service.run_pipeline("d1", "t1")
 
     assert vector.upserted[0]["doc_id"] == "d1" and vector.upserted[0]["page_number"] == 1
@@ -315,7 +318,12 @@ async def test_pipeline_runs_every_stage_through_the_ports(tmp_path):
     assert graph.build_from_extraction.call_args.args[2:] == ("d1", vector.upserted[0]["chunk_id"], "t1")
     saved = await repo.get("d1", "t1")
     assert saved is not None and saved.status == "completed" and saved.processed_at is not None
-    assert (saved.file_hash, saved.total_chunks, saved.entities_extracted, saved.relationships_extracted) == ("hash", 1, 2, 1)
+    assert (saved.total_chunks, saved.entities_extracted, saved.relationships_extracted) == (1, 2, 1)
+    # file_hash is written once, at upload, and the pipeline does not touch it (ADR-044).
+    # It used to be set from the parser during the parse stage, which is why the column
+    # could not answer "do I already have this?" until after the work was done.
+    assert at_upload is not None
+    assert saved.file_hash == at_upload.file_hash == content_hash(b"%PDF")
     assert [c.chunk_id for c in await repo.list_chunks("d1", "t1")] == [vector.upserted[0]["chunk_id"]]
     assert await repo.get_stages("d1") == ALL_DONE
 

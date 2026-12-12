@@ -1,5 +1,5 @@
+from core.file_hash import file_hash
 from llama_index.core import SimpleDirectoryReader, Document
-import hashlib
 from pathlib import Path
 from utils.logger import get_logger
 
@@ -43,6 +43,7 @@ class PDFLoader:
         logger.info(f"Loaded {len(documents)} pages from {path.name}")
         return documents
     
-    def compute_hash(self, file_path: str) -> str:            # md5 hash for duplicate detection jaise bhandare me ek hota hai phechanne wala
-        with open(file_path, "rb") as f:
-            return hashlib.md5(f.read()).hexdigest()
+    def compute_hash(self, file_path: str) -> str:
+        """Content fingerprint for duplicate detection. Delegates to core.file_hash so the
+        upload seam (which has the bytes) and this (which has a path) cannot drift apart."""
+        return file_hash(file_path)

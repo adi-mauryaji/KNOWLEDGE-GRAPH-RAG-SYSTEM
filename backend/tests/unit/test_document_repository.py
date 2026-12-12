@@ -35,8 +35,9 @@ def tenant() -> str:
 
 
 def make_meta(**values) -> DocumentMetadata:
-    return DocumentMetadata(doc_id=str(uuid7()), filename="a.pdf", file_hash="",
-                            file_size_bytes=10, total_pages=0, **values)
+    """Defaults a caller may override, file_hash included (ADR-044 reads that column)."""
+    return DocumentMetadata(**{"doc_id": str(uuid7()), "filename": "a.pdf", "file_hash": "",
+                               "file_size_bytes": 10, "total_pages": 0, **values})
 
 
 async def test_add_get_list_and_tenant_isolation(repository):
@@ -186,3 +187,36 @@ async def test_procrastinate_queue_defers_runs_and_reports_jobs(postgres_url):
     assert before is not None and (before.id, before.status, before.attempts) == (job_id, "todo", 0)
     assert ingestion.runs == [(doc_id, "t1")]
     assert after is not None and (after.id, after.status) == (job_id, "succeeded")
+
+
+# --- find_by_hash: the column written since ADR-008 and read since ADR-044 ----------------
+
+async def test_find_by_hash_finds_this_tenants_document(repository):
+    mine = tenant()
+    meta = make_meta(file_hash="abc123")
+    await repository.add(meta, mine)
+
+    found = await repository.find_by_hash("abc123", mine)
+
+    assert found is not None and found.doc_id == meta.doc_id
+    assert await repository.find_by_hash("different", mine) is None
+
+
+async def test_find_by_hash_never_crosses_a_tenant(repository):
+    """The safety of the whole feature. A cross-tenant match would tell one client that
+    another holds a file, and would hand them its doc_id."""
+    mine, other = tenant(), tenant()
+    await repository.add(make_meta(file_hash="shared"), mine)
+
+    assert await repository.find_by_hash("shared", mine) is not None
+    assert await repository.find_by_hash("shared", other) is None
+
+
+async def test_an_empty_hash_never_matches(repository):
+    """Rows written before the hash was recorded carry an empty one; they must not all
+    look like copies of each other."""
+    mine = tenant()
+    await repository.add(make_meta(file_hash=""), mine)
+    await repository.add(make_meta(file_hash=""), mine)
+
+    assert await repository.find_by_hash("", mine) is None

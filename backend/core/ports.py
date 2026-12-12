@@ -31,6 +31,15 @@ class DocumentRepository(Protocol):
 
     async def list_for_tenant(self, tenant_id: str) -> list[DocumentMetadata]: ...
 
+    async def find_by_hash(self, file_hash: str, tenant_id: str) -> DocumentMetadata | None:
+        """This tenant's document with these exact bytes, if it holds one (ADR-044).
+
+        Scoped by tenant, and that is the whole safety of it: a cross-tenant match would
+        tell one client that another client holds a file, and would hand it their doc_id.
+        An empty hash never matches - rows written before the hash was recorded carry one.
+        """
+        ...
+
     async def update(self, meta: DocumentMetadata, tenant_id: str) -> None: ...
 
     async def delete(self, doc_id: str, tenant_id: str) -> bool: ...
