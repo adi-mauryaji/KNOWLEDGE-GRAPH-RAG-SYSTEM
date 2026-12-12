@@ -5,6 +5,10 @@ from unittest.mock import patch
 import pytest
 
 import bootstrap
+from graph import entity_extractor
+from graph.entity_extractor import EntityExtractor
+from graph.extractor_factory import get_extractor
+from graph.gliner_extractor import GLiNERExtractor
 from db.document_repository import PostgresDocumentRepository
 from jobs.procrastinate_queue import INGEST_TASK, ProcrastinateJobQueue, create_queue_app
 from embeddings import embedder_factory
@@ -60,7 +64,7 @@ def test_build_services_wires_one_set_of_adapters():
     with patch.object(bootstrap, "get_qdrant_client") as qdrant, \
          patch.object(bootstrap, "get_embedder") as embedder, \
          patch.object(bootstrap, "get_llm") as llm, \
-         patch.object(bootstrap, "EntityExtractor"):
+         patch.object(bootstrap, "get_extractor"):
         services = bootstrap.build_services(settings)
 
     # ChatService holds the `Retriever` PORT, so the concrete retriever is named here before
@@ -149,3 +153,30 @@ def test_each_queue_app_registers_its_own_tasks():
         assert {INGEST_TASK, "kgrag:retry_stalled_jobs"} <= set(app.tasks)
         assert app.tasks[INGEST_TASK].name == INGEST_TASK
     assert first.tasks[INGEST_TASK] is not second.tasks[INGEST_TASK]
+
+
+class TestExtractorFactory:
+    """Which extractor a run gets is a settings question now, and a wrong name must not
+    quietly become "this corpus has no entities" (ADR-042)."""
+
+    # `model_construct` and not `Settings(...)`: it fills the defaults without reading the
+    # environment, and the settings the factory reads are then the file's, not the laptop's.
+    def test_gliner_provider_builds_the_local_extractor_without_loading_it(self):
+        extractor = get_extractor(Settings.model_construct(EXTRACTION_PROVIDER="gliner",
+                                                           GLINER_MODEL="fake/model",
+                                                           GLINER_THRESHOLD=0.42))
+
+        assert isinstance(extractor, GLiNERExtractor)
+        assert (extractor.model_name, extractor.threshold) == ("fake/model", 0.42)
+        # 843 MB of weights must not load just because the composition root ran
+        assert extractor._model is None
+
+    def test_llm_provider_builds_the_api_extractor(self):
+        with patch.object(entity_extractor, "OpenAI"):
+            extractor = get_extractor(Settings.model_construct(EXTRACTION_PROVIDER="llm"))
+        assert isinstance(extractor, EntityExtractor)
+
+    def test_an_unknown_provider_fails_loudly(self):
+        """A silent fallback here reads downstream as "this corpus has no entities"."""
+        with pytest.raises(ValueError, match="EXTRACTION_PROVIDER"):
+            get_extractor(Settings.model_construct(EXTRACTION_PROVIDER="spacy"))

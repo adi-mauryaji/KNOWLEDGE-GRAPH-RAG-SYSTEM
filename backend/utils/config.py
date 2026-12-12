@@ -106,8 +106,39 @@ class Settings(BaseSettings):
 
     # Entity Extraction
 
+    # Who reads the entities out of a chunk (ADR-042). "llm": one API call per chunk, which on
+    # the Gemini free tier is 500 chunks a day and so ~6 days for this 4024-chunk corpus
+    # (ADR-028). "gliner": a local zero-shot span model on the CPU - no quota, no money, same
+    # answer every run, and no relationships at all.
+    EXTRACTION_PROVIDER: Literal["llm","gliner"] = "gliner"
     EXTRACTION_MODEL: str = "gpt-4o-mini"
     SKIP_EXTRACTION: bool = False
+
+    # GLiNER (EXTRACTION_PROVIDER=gliner). Apache-2.0 weights, 843 MB, CPU. The `-v2.5`
+    # repository is the one to use and not `urchade/gliner_medium-v2.1`: v2.1 ships no
+    # tokenizer, so transformers converts DeBERTa's `spm.model` at load time, and that path
+    # imports `sentencepiece_model_pb2`, whose gencode (7.36.1) is newer than the protobuf
+    # runtime (5.29.6) that google-ai-generativelanguage pins this venv to -> VersionError.
+    # v2.5 ships `tokenizer.json`, so no conversion happens and no protobuf is touched.
+    GLINER_MODEL: str = "gliner-community/gliner_medium-v2.5"
+    # Span confidence floor. GLiNER's own default is 0.5; 0.35 is this corpus's, measured on
+    # 25 chunks against the same chunks' Gemini extraction (ADR-042): at 0.5 two chunks in 25
+    # came back with NO entity and the extractor recovered 61% of the LLM's entities, at 0.35
+    # one chunk and 64%, for 1.77x the LLM's entity density and 0.1 s a chunk more.
+    GLINER_THRESHOLD: float = 0.35
+    # Words per forward pass, counted the way GLiNER counts them (a word, or one character
+    # of punctuation), against the model's `max_len` of 384. 340 leaves room for the five
+    # label words and the span markers the model prepends. Measured, not guessed: at 280
+    # *whitespace* words a court-opinion chunk reached the model as 406 of ITS words and the
+    # tail was truncated - silently, as a `UserWarning` the worker would never show.
+    GLINER_MAX_WORDS: int = 340
+    # Words two windows share, so an entity on the boundary is still seen whole
+    GLINER_WINDOW_OVERLAP: int = 24
+    # Entities kept per chunk, best score first; 0 = no cap. A cap is what keeps one dense
+    # chunk from dominating the graph's MENTIONS and with it the graph retriever's scores
+    GLINER_MAX_ENTITIES_PER_CHUNK: int = 20
+    # CPU threads for the forward pass; 0 = torch's own default (physical cores)
+    GLINER_THREADS: int = 0
     # Thinking models spend part of this budget before the JSON starts;
     # 1000 cut gemini-3.8-flash output off mid-JSON (2026-11-05 run)
     EXTRACTION_MAX_TOKENS: int = 4000

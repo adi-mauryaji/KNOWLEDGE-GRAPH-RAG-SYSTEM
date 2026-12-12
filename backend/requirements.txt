@@ -14,6 +14,12 @@ google-generativeai==0.8.0
 sentence-transformers==3.1.0
 tiktoken==0.7.0
 
+# Local entity extraction on the CPU (ADR-042). Apache-2.0, pure-python wheel; torch and
+# transformers are already here for the reranker, so the only new runtime dependency is
+# sentencepiece. The weights (843 MB) are NOT in the image - they download into $HF_HOME,
+# which is a volume, the first time a chunk is extracted.
+gliner==0.2.30
+
 # Vector store
 qdrant-client==1.20.0
 

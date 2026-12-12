@@ -11,7 +11,7 @@ from db.session import create_engine, create_session_factory
 from embeddings.embedder_factory import get_embedder
 from jobs.procrastinate_queue import ProcrastinateJobQueue, create_queue_app
 import procrastinate
-from graph.entity_extractor import EntityExtractor
+from graph.extractor_factory import get_extractor
 from graph.neo4j_graph_store import Neo4jGraphStore
 from ingestion.chunker import Chunker, ChunkingStrategy
 from ingestion.pdf_loader import PDFLoader
@@ -109,7 +109,7 @@ def build_services(settings: Settings) -> Services:
             chunk_overlap=settings.CHUNK_OVERLAP,
         ),
         vector_index=stack.vector_index,
-        extractor=EntityExtractor(),
+        extractor=get_extractor(settings),
         graph_writer=stack.graph_store,
         repository=repository,
         job_queue=ProcrastinateJobQueue(queue_app),

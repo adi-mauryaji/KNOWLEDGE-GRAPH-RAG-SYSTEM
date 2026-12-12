@@ -1,0 +1,3451 @@
+{
+  "tenant": "default",
+  "sample": 25,
+  "seed": 42,
+  "labels": "descriptive",
+  "threshold": 0.5,
+  "max_entities": 20,
+  "model_load_seconds": 8.0,
+  "corpus_chunks": 4024,
+  "gliner": {
+    "chunks": 25,
+    "entities_total": 178,
+    "entities_per_chunk_mean": 7.12,
+    "entities_per_chunk_median": 5,
+    "entities_per_chunk_max": 20,
+    "chunks_with_no_entity": 1,
+    "errors": 0,
+    "seconds_per_chunk_mean": 1.205,
+    "seconds_per_chunk_median": 1.233,
+    "seconds_per_chunk_max": 2.781,
+    "types": {
+      "Person": 77,
+      "Technology": 43,
+      "Organization": 25,
+      "Concept": 19,
+      "Location": 14
+    },
+    "model": "gliner:gliner-community/gliner_medium-v2.5"
+  },
+  "llm": {
+    "chunks": 25,
+    "entities_total": 182,
+    "entities_per_chunk_mean": 7.28,
+    "entities_per_chunk_median": 5,
+    "entities_per_chunk_max": 28,
+    "chunks_with_no_entity": 1,
+    "errors": 0,
+    "seconds_per_chunk_mean": 0.0,
+    "seconds_per_chunk_median": 0.0,
+    "seconds_per_chunk_max": 0.0,
+    "types": {
+      "Concept": 64,
+      "Person": 58,
+      "Technology": 31,
+      "Organization": 18,
+      "Location": 11
+    },
+    "model": "replay"
+  },
+  "determinism": {
+    "chunks_checked": 3,
+    "identical": 3
+  },
+  "overlap_strict": {
+    "key": "strict",
+    "jaccard": 0.304,
+    "gliner_recovers_of_llm": 0.462,
+    "llm_recovers_of_gliner": 0.472,
+    "shared": 84,
+    "gliner_only": 94,
+    "llm_only": 98,
+    "per_chunk": [
+      {
+        "filename": "1910.01719v1.pdf",
+        "chunk_id": "01a25ec2-8e68-7fc7-b79b-ca3bfd63d7fc",
+        "shared": [
+          "augmented reality",
+          "bcg",
+          "china",
+          "debroy",
+          "digital twin",
+          "e-factory",
+          "germany",
+          "japan",
+          "mukherjee",
+          "usa"
+        ],
+        "gliner_only": [
+          "borangiu et al",
+          "fof",
+          "knapp et al",
+          "mechanistic models"
+        ],
+        "llm_only": [
+          "3d printing",
+          "additive manufacturing",
+          "advanced manufacturing",
+          "advanced robotics",
+          "big data",
+          "big data and analytics",
+          "borangiu",
+          "cloud services",
+          "cybersecurity",
+          "factory of the future",
+          "horizontal and vertical system integration",
+          "industrial iot",
+          "industry 4.0",
+          "intelligent manufacturing",
+          "knapp",
+          "prognostics and health management",
+          "simulation",
+          "smart manufacturing"
+        ]
+      },
+      {
+        "filename": "1911.01276v5.pdf",
+        "chunk_id": "01a25ec3-010a-7489-9edd-5218eea90f2e",
+        "shared": [
+          "digital twin"
+        ],
+        "gliner_only": [
+          "digital twins"
+        ],
+        "llm_only": [
+          "edge computing",
+          "iot"
+        ]
+      },
+      {
+        "filename": "20120008178.pdf",
+        "chunk_id": "01a25ec3-36e9-7324-9fdb-a7f74f08bd31",
+        "shared": [
+          "american institute of aeronautics and astronautics",
+          "nasa"
+        ],
+        "gliner_only": [
+          "aiaa",
+          "asme",
+          "calomino, a",
+          "conroy, m",
+          "dot/faa",
+          "doyle, r",
+          "glaessgen, e",
+          "kemp, c",
+          "lemoigne, j",
+          "lowry, d",
+          "nasa-std-5010",
+          "scotti, s",
+          "stewart, j",
+          "vickers, j",
+          "wang, l"
+        ],
+        "llm_only": [
+          "a. calomino",
+          "c. kemp",
+          "d. lowry",
+          "digital twin",
+          "e. glaessgen",
+          "j. lemoigne",
+          "j. stewart",
+          "j. vickers",
+          "l. wang",
+          "m. conroy",
+          "m. shafto",
+          "nasa office of chief technologist",
+          "p.a. kobryn",
+          "r. doyle",
+          "r. piascik",
+          "s. scotti"
+        ]
+      },
+      {
+        "filename": "albert.pdf",
+        "chunk_id": "01a25ec3-4718-7898-b366-f649eb6397ee",
+        "shared": [
+          "albert",
+          "bert",
+          "bert-large",
+          "cross-layer parameter sharing",
+          "factorized embedding parameterization"
+        ],
+        "gliner_only": [
+          "liu et al",
+          "network",
+          "nsp",
+          "parameter reduction techniques",
+          "pre-trained models",
+          "self-supervised loss",
+          "sentence-order prediction",
+          "sop",
+          "yang et al"
+        ],
+        "llm_only": [
+          "iclr 2020",
+          "next sentence prediction (nsp)",
+          "self-supervised loss for sentence-order prediction (sop)"
+        ]
+      },
+      {
+        "filename": "attention-is-all-you-need.pdf",
+        "chunk_id": "01a25ec3-6d97-7e01-961f-f1a59668091e",
+        "shared": [
+          "recurrent layer"
+        ],
+        "gliner_only": [
+          "recurrent layers",
+          "self-attention layer",
+          "self-attention layers"
+        ],
+        "llm_only": [
+          "computational complexity",
+          "long-range dependencies",
+          "self-attention"
+        ]
+      },
+      {
+        "filename": "bert.pdf",
+        "chunk_id": "01a25ec3-831e-7945-9fd0-d41a4469cf9e",
+        "shared": [
+          "acm",
+          "alexis conneau",
+          "andrew m dai",
+          "antoine bordes",
+          "association for computational linguistics",
+          "chris brockett",
+          "douwe kiela",
+          "holger schwenk",
+          "ian goodfellow",
+          "j. deng",
+          "jason weston",
+          "k. li",
+          "l.-j. li",
+          "quoc v le",
+          "ronan collobert",
+          "william b dolan",
+          "william fedus"
+        ],
+        "gliner_only": [
+          "l. fei- fei",
+          "lo \u00a8\u0131c barrault",
+          "semi-supervised sequence learning"
+        ],
+        "llm_only": [
+          "copenhagen, denmark",
+          "imagenet",
+          "l. fei-fei",
+          "lo\u00efc barrault",
+          "maskgan",
+          "r. socher",
+          "w. dong"
+        ]
+      },
+      {
+        "filename": "carpenter-v-us-2018.pdf",
+        "chunk_id": "01a25ec3-b17c-7f59-b7fd-1dc477a22853",
+        "shared": [],
+        "gliner_only": [
+          "a lito",
+          "jackson",
+          "united states",
+          "warshak"
+        ],
+        "llm_only": [
+          "fourth amendment",
+          "united states v. warshak"
+        ]
+      },
+      {
+        "filename": "chevron-v-nrdc-1984.pdf",
+        "chunk_id": "01a25ec4-1d28-78b6-a491-de7f286ee792",
+        "shared": [
+          "epa",
+          "natural res. def. council"
+        ],
+        "gliner_only": [
+          "chevron u. s. a"
+        ],
+        "llm_only": [
+          "1977 amendments",
+          "chevron u. s. a."
+        ]
+      },
+      {
+        "filename": "chinchilla.pdf",
+        "chunk_id": "01a25ec4-5d86-73a4-be89-08c40213b8d7",
+        "shared": [],
+        "gliner_only": [
+          "flops",
+          "model"
+        ],
+        "llm_only": [
+          "huber loss"
+        ]
+      },
+      {
+        "filename": "control-adversarial-tree-child-networks.pdf",
+        "chunk_id": "01a25ec4-9988-7832-a355-52912b46f940",
+        "shared": [],
+        "gliner_only": [],
+        "llm_only": [
+          "descent by a single bit",
+          "lemma 4.1"
+        ]
+      },
+      {
+        "filename": "control-biological-fitness.pdf",
+        "chunk_id": "01a25ec4-bd8b-7891-baf4-85f930a65252",
+        "shared": [
+          "frank",
+          "lehmann",
+          "rousset",
+          "taylor",
+          "wright"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "inclusive fitness",
+          "isolation-by-distance"
+        ]
+      },
+      {
+        "filename": "control-chemotaxis-waves.pdf",
+        "chunk_id": "01a25ec4-e915-7319-b6be-05ebe4461d33",
+        "shared": [
+          "phase-plane analysis"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "lipschitz"
+        ]
+      },
+      {
+        "filename": "control-pangenomic-bird.pdf",
+        "chunk_id": "01a25ec5-228d-764f-a31b-a541d2c28cc9",
+        "shared": [
+          "a. hernandez",
+          "a. tyagi",
+          "b. kahner",
+          "g. lamka",
+          "j.w. bickham",
+          "l. gibbs",
+          "p. schutz",
+          "s. kreling",
+          "texas parks and wildlife department",
+          "the ohio state university",
+          "x. guan"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "dewoody lab"
+        ]
+      },
+      {
+        "filename": "dpr.pdf",
+        "chunk_id": "01a25ec5-ca05-7c96-a6a5-85af3f58be4e",
+        "shared": [
+          "natural questions",
+          "squad",
+          "trec",
+          "triviaqa"
+        ],
+        "gliner_only": [
+          "chen et al",
+          "lee et al",
+          "multi",
+          "nq",
+          "qa",
+          "wq"
+        ],
+        "llm_only": [
+          "chen et al.",
+          "lee et al."
+        ]
+      },
+      {
+        "filename": "fid.pdf",
+        "chunk_id": "01a25ec5-e626-7180-98dd-7f5ad893d209",
+        "shared": [
+          "bm25",
+          "dpr",
+          "fusion-in-decoder",
+          "squad",
+          "t5",
+          "wikipedia"
+        ],
+        "gliner_only": [
+          "extractive approaches",
+          "generative models",
+          "greedy decoding"
+        ],
+        "llm_only": [
+          "naturalquestion",
+          "naturalquestions",
+          "nq",
+          "triviaqa"
+        ]
+      },
+      {
+        "filename": "gpt3.pdf",
+        "chunk_id": "01a25ec5-f991-7d8f-b91b-805f015e0c40",
+        "shared": [
+          "piqa",
+          "winograd",
+          "winogrande"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "bleu"
+        ]
+      },
+      {
+        "filename": "graph-rag-survey.pdf",
+        "chunk_id": "01a25ec6-b7de-7037-b6cd-8fac89267058",
+        "shared": [
+          "beam search",
+          "llm",
+          "mindmap"
+        ],
+        "gliner_only": [
+          "edge et al",
+          "gnns",
+          "jiang et al",
+          "kim et al",
+          "lin et al",
+          "llms",
+          "models",
+          "wang et al"
+        ],
+        "llm_only": [
+          "edge et al.",
+          "gnn",
+          "jiang et al.",
+          "kim et al.",
+          "lin et al.",
+          "wang et al."
+        ]
+      },
+      {
+        "filename": "graphrag-bench.pdf",
+        "chunk_id": "01a25ec6-7a3a-77dd-a3a1-381bde537ed3",
+        "shared": [
+          "anthropic",
+          "context pruning",
+          "graphrag",
+          "openai"
+        ],
+        "gliner_only": [
+          "arefeen et al",
+          "graph retrieval-augmented generation",
+          "llms",
+          "luo et al",
+          "peng et al",
+          "procko & ochoa",
+          "vector-based approaches",
+          "wang et al"
+        ],
+        "llm_only": [
+          "llm",
+          "llm fine-tuning",
+          "sliding windows"
+        ]
+      },
+      {
+        "filename": "hipporag.pdf",
+        "chunk_id": "01a25ec7-4aa5-7a89-91d4-fa4d36f618e2",
+        "shared": [
+          "ppr",
+          "retrieval encoder",
+          "vila france de xira"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "alhandra"
+        ]
+      },
+      {
+        "filename": "hipporag2.pdf",
+        "chunk_id": "01a25ec7-0f75-7066-9604-972e6418cde3",
+        "shared": [
+          "amaradia",
+          "florida",
+          "imperial river",
+          "rag",
+          "united states"
+        ],
+        "gliner_only": [
+          "dolj",
+          "south america",
+          "unitedstates"
+        ],
+        "llm_only": [
+          "continual learning",
+          "large language models"
+        ]
+      },
+      {
+        "filename": "kaplan-scaling-laws.pdf",
+        "chunk_id": "01a25ec7-8c16-7502-9c43-9e31b13d3553",
+        "shared": [],
+        "gliner_only": [
+          "model",
+          "models",
+          "researchers"
+        ],
+        "llm_only": []
+      },
+      {
+        "filename": "katz-v-us-1967.pdf",
+        "chunk_id": "01a25ec7-b880-76f0-9121-07b753578dba",
+        "shared": [],
+        "gliner_only": [
+          "cooper",
+          "hill",
+          "katz",
+          "lee",
+          "lewis",
+          "petitioner",
+          "time, inc",
+          "united states",
+          "weeks"
+        ],
+        "llm_only": [
+          "breard v. alexandria",
+          "fourth amendment",
+          "kovacs v. cooper",
+          "lewis v. united states",
+          "time, inc. v. hill",
+          "united states v. lee",
+          "weeks v. united states"
+        ]
+      },
+      {
+        "filename": "kisor-v-wilkie-2019.pdf",
+        "chunk_id": "01a25ec7-e976-7ce1-ada0-1e023270e7d3",
+        "shared": [],
+        "gliner_only": [
+          "agen- cy",
+          "chevron u. s. a. inc",
+          "natural resources defense council, inc",
+          "reviewing court"
+        ],
+        "llm_only": [
+          "chevron u. s. a. inc.",
+          "footnote 9 principle",
+          "natural resources defense council, inc."
+        ]
+      },
+      {
+        "filename": "kyllo-v-us-2001.pdf",
+        "chunk_id": "01a25ec8-58f6-74c7-b93e-85fb41b85ffb",
+        "shared": [],
+        "gliner_only": [
+          "california",
+          "ciraolo",
+          "court",
+          "curtilage",
+          "government",
+          "police"
+        ],
+        "llm_only": [
+          "aerial surveillance",
+          "california v. ciraolo",
+          "modern technology",
+          "state of california",
+          "through-the-wall surveillance"
+        ]
+      },
+      {
+        "filename": "lightrag.pdf",
+        "chunk_id": "01a25ec8-7425-7e7f-8f99-12a338c78a80",
+        "shared": [
+          "lightrag"
+        ],
+        "gliner_only": [
+          "model",
+          "vector database"
+        ],
+        "llm_only": [
+          "high-level retrieval",
+          "keyword matching",
+          "low-level retrieval",
+          "query keyword extraction"
+        ]
+      }
+    ]
+  },
+  "overlap_loose": {
+    "key": "loose",
+    "jaccard": 0.365,
+    "gliner_recovers_of_llm": 0.525,
+    "llm_recovers_of_gliner": 0.546,
+    "shared": 95,
+    "gliner_only": 79,
+    "llm_only": 86,
+    "per_chunk": [
+      {
+        "filename": "1910.01719v1.pdf",
+        "chunk_id": "01a25ec2-8e68-7fc7-b79b-ca3bfd63d7fc",
+        "shared": [
+          "augmented reality",
+          "bcg",
+          "china",
+          "debroy",
+          "digital twin",
+          "e factory",
+          "germany",
+          "japan",
+          "mukherjee",
+          "usa"
+        ],
+        "gliner_only": [
+          "borangiu et al",
+          "fof",
+          "knapp et al",
+          "mechanistic model"
+        ],
+        "llm_only": [
+          "3d printing",
+          "additive manufacturing",
+          "advanced manufacturing",
+          "advanced robotic",
+          "big data",
+          "big data and analytic",
+          "borangiu",
+          "cloud service",
+          "cybersecurity",
+          "factory of the future",
+          "horizontal and vertical system integration",
+          "industrial iot",
+          "industry 4 0",
+          "intelligent manufacturing",
+          "knapp",
+          "prognostic and health management",
+          "simulation",
+          "smart manufacturing"
+        ]
+      },
+      {
+        "filename": "1911.01276v5.pdf",
+        "chunk_id": "01a25ec3-010a-7489-9edd-5218eea90f2e",
+        "shared": [
+          "digital twin"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "edge computing",
+          "iot"
+        ]
+      },
+      {
+        "filename": "20120008178.pdf",
+        "chunk_id": "01a25ec3-36e9-7324-9fdb-a7f74f08bd31",
+        "shared": [
+          "american institute of aeronautic and astronautic",
+          "nasa"
+        ],
+        "gliner_only": [
+          "aiaa",
+          "asme",
+          "calomino a",
+          "conroy m",
+          "dot faa",
+          "doyle r",
+          "glaessgen e",
+          "kemp c",
+          "lemoigne j",
+          "lowry d",
+          "nasa std 5010",
+          "scotti s",
+          "stewart j",
+          "vicker j",
+          "wang l"
+        ],
+        "llm_only": [
+          "a calomino",
+          "c kemp",
+          "d lowry",
+          "digital twin",
+          "e glaessgen",
+          "j lemoigne",
+          "j stewart",
+          "j vicker",
+          "l wang",
+          "m conroy",
+          "m shafto",
+          "nasa office of chief technologist",
+          "p a kobryn",
+          "r doyle",
+          "r piascik",
+          "s scotti"
+        ]
+      },
+      {
+        "filename": "albert.pdf",
+        "chunk_id": "01a25ec3-4718-7898-b366-f649eb6397ee",
+        "shared": [
+          "albert",
+          "bert",
+          "bert large",
+          "cros layer parameter sharing",
+          "factorized embedding parameterization"
+        ],
+        "gliner_only": [
+          "liu et al",
+          "network",
+          "nsp",
+          "parameter reduction technique",
+          "pre trained model",
+          "self supervised loss",
+          "sentence order prediction",
+          "sop",
+          "yang et al"
+        ],
+        "llm_only": [
+          "iclr 2020",
+          "next sentence prediction",
+          "self supervised loss for sentence order prediction"
+        ]
+      },
+      {
+        "filename": "attention-is-all-you-need.pdf",
+        "chunk_id": "01a25ec3-6d97-7e01-961f-f1a59668091e",
+        "shared": [
+          "recurrent layer"
+        ],
+        "gliner_only": [
+          "self attention layer"
+        ],
+        "llm_only": [
+          "computational complexity",
+          "long range dependencie",
+          "self attention"
+        ]
+      },
+      {
+        "filename": "bert.pdf",
+        "chunk_id": "01a25ec3-831e-7945-9fd0-d41a4469cf9e",
+        "shared": [
+          "acm",
+          "alexi conneau",
+          "andrew m dai",
+          "antoine borde",
+          "association for computational linguistic",
+          "chri brockett",
+          "douwe kiela",
+          "holger schwenk",
+          "ian goodfellow",
+          "j deng",
+          "jason weston",
+          "k li",
+          "l fei fei",
+          "l j li",
+          "quoc v le",
+          "ronan collobert",
+          "william b dolan",
+          "william fedu"
+        ],
+        "gliner_only": [
+          "lo c barrault",
+          "semi supervised sequence learning"
+        ],
+        "llm_only": [
+          "copenhagen denmark",
+          "imagenet",
+          "loic barrault",
+          "maskgan",
+          "r socher",
+          "w dong"
+        ]
+      },
+      {
+        "filename": "carpenter-v-us-2018.pdf",
+        "chunk_id": "01a25ec3-b17c-7f59-b7fd-1dc477a22853",
+        "shared": [],
+        "gliner_only": [
+          "a lito",
+          "jackson",
+          "united state",
+          "warshak"
+        ],
+        "llm_only": [
+          "fourth amendment",
+          "united state v warshak"
+        ]
+      },
+      {
+        "filename": "chevron-v-nrdc-1984.pdf",
+        "chunk_id": "01a25ec4-1d28-78b6-a491-de7f286ee792",
+        "shared": [
+          "chevron u s a",
+          "epa",
+          "natural res def council"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "1977 amendment"
+        ]
+      },
+      {
+        "filename": "chinchilla.pdf",
+        "chunk_id": "01a25ec4-5d86-73a4-be89-08c40213b8d7",
+        "shared": [],
+        "gliner_only": [
+          "flop",
+          "model"
+        ],
+        "llm_only": [
+          "huber loss"
+        ]
+      },
+      {
+        "filename": "control-adversarial-tree-child-networks.pdf",
+        "chunk_id": "01a25ec4-9988-7832-a355-52912b46f940",
+        "shared": [],
+        "gliner_only": [],
+        "llm_only": [
+          "descent by a single bit",
+          "lemma 4 1"
+        ]
+      },
+      {
+        "filename": "control-biological-fitness.pdf",
+        "chunk_id": "01a25ec4-bd8b-7891-baf4-85f930a65252",
+        "shared": [
+          "frank",
+          "lehmann",
+          "rousset",
+          "taylor",
+          "wright"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "inclusive fitnes",
+          "isolation by distance"
+        ]
+      },
+      {
+        "filename": "control-chemotaxis-waves.pdf",
+        "chunk_id": "01a25ec4-e915-7319-b6be-05ebe4461d33",
+        "shared": [
+          "phase plane analysi"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "lipschitz"
+        ]
+      },
+      {
+        "filename": "control-pangenomic-bird.pdf",
+        "chunk_id": "01a25ec5-228d-764f-a31b-a541d2c28cc9",
+        "shared": [
+          "a hernandez",
+          "a tyagi",
+          "b kahner",
+          "g lamka",
+          "j w bickham",
+          "l gibb",
+          "p schutz",
+          "s kreling",
+          "texa park and wildlife department",
+          "the ohio state university",
+          "x guan"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "dewoody lab"
+        ]
+      },
+      {
+        "filename": "dpr.pdf",
+        "chunk_id": "01a25ec5-ca05-7c96-a6a5-85af3f58be4e",
+        "shared": [
+          "chen et al",
+          "lee et al",
+          "natural question",
+          "squad",
+          "trec",
+          "triviaqa"
+        ],
+        "gliner_only": [
+          "multi",
+          "nq",
+          "qa",
+          "wq"
+        ],
+        "llm_only": []
+      },
+      {
+        "filename": "fid.pdf",
+        "chunk_id": "01a25ec5-e626-7180-98dd-7f5ad893d209",
+        "shared": [
+          "bm25",
+          "dpr",
+          "fusion in decoder",
+          "squad",
+          "t5",
+          "wikipedia"
+        ],
+        "gliner_only": [
+          "extractive approache",
+          "generative model",
+          "greedy decoding"
+        ],
+        "llm_only": [
+          "naturalquestion",
+          "nq",
+          "triviaqa"
+        ]
+      },
+      {
+        "filename": "gpt3.pdf",
+        "chunk_id": "01a25ec5-f991-7d8f-b91b-805f015e0c40",
+        "shared": [
+          "piqa",
+          "winograd",
+          "winogrande"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "bleu"
+        ]
+      },
+      {
+        "filename": "graph-rag-survey.pdf",
+        "chunk_id": "01a25ec6-b7de-7037-b6cd-8fac89267058",
+        "shared": [
+          "beam search",
+          "edge et al",
+          "jiang et al",
+          "kim et al",
+          "lin et al",
+          "llm",
+          "mindmap",
+          "wang et al"
+        ],
+        "gliner_only": [
+          "gnns",
+          "llms",
+          "model"
+        ],
+        "llm_only": [
+          "gnn"
+        ]
+      },
+      {
+        "filename": "graphrag-bench.pdf",
+        "chunk_id": "01a25ec6-7a3a-77dd-a3a1-381bde537ed3",
+        "shared": [
+          "anthropic",
+          "context pruning",
+          "graphrag",
+          "openai"
+        ],
+        "gliner_only": [
+          "arefeen et al",
+          "graph retrieval augmented generation",
+          "llms",
+          "luo et al",
+          "peng et al",
+          "procko ochoa",
+          "vector based approache",
+          "wang et al"
+        ],
+        "llm_only": [
+          "llm",
+          "llm fine tuning",
+          "sliding window"
+        ]
+      },
+      {
+        "filename": "hipporag.pdf",
+        "chunk_id": "01a25ec7-4aa5-7a89-91d4-fa4d36f618e2",
+        "shared": [
+          "ppr",
+          "retrieval encoder",
+          "vila france de xira"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "alhandra"
+        ]
+      },
+      {
+        "filename": "hipporag2.pdf",
+        "chunk_id": "01a25ec7-0f75-7066-9604-972e6418cde3",
+        "shared": [
+          "amaradia",
+          "florida",
+          "imperial river",
+          "rag",
+          "united state"
+        ],
+        "gliner_only": [
+          "dolj",
+          "south america",
+          "unitedstate"
+        ],
+        "llm_only": [
+          "continual learning",
+          "large language model"
+        ]
+      },
+      {
+        "filename": "kaplan-scaling-laws.pdf",
+        "chunk_id": "01a25ec7-8c16-7502-9c43-9e31b13d3553",
+        "shared": [],
+        "gliner_only": [
+          "model",
+          "researcher"
+        ],
+        "llm_only": []
+      },
+      {
+        "filename": "katz-v-us-1967.pdf",
+        "chunk_id": "01a25ec7-b880-76f0-9121-07b753578dba",
+        "shared": [],
+        "gliner_only": [
+          "cooper",
+          "hill",
+          "katz",
+          "lee",
+          "lewi",
+          "petitioner",
+          "time inc",
+          "united state",
+          "week"
+        ],
+        "llm_only": [
+          "breard v alexandria",
+          "fourth amendment",
+          "kovac v cooper",
+          "lewi v united state",
+          "time inc v hill",
+          "united state v lee",
+          "week v united state"
+        ]
+      },
+      {
+        "filename": "kisor-v-wilkie-2019.pdf",
+        "chunk_id": "01a25ec7-e976-7ce1-ada0-1e023270e7d3",
+        "shared": [
+          "chevron u s a inc",
+          "natural resource defense council inc"
+        ],
+        "gliner_only": [
+          "agen cy",
+          "reviewing court"
+        ],
+        "llm_only": [
+          "footnote 9 principle"
+        ]
+      },
+      {
+        "filename": "kyllo-v-us-2001.pdf",
+        "chunk_id": "01a25ec8-58f6-74c7-b93e-85fb41b85ffb",
+        "shared": [],
+        "gliner_only": [
+          "california",
+          "ciraolo",
+          "court",
+          "curtilage",
+          "government",
+          "police"
+        ],
+        "llm_only": [
+          "aerial surveillance",
+          "california v ciraolo",
+          "modern technology",
+          "state of california",
+          "through the wall surveillance"
+        ]
+      },
+      {
+        "filename": "lightrag.pdf",
+        "chunk_id": "01a25ec8-7425-7e7f-8f99-12a338c78a80",
+        "shared": [
+          "lightrag"
+        ],
+        "gliner_only": [
+          "model",
+          "vector database"
+        ],
+        "llm_only": [
+          "high level retrieval",
+          "keyword matching",
+          "low level retrieval",
+          "query keyword extraction"
+        ]
+      }
+    ]
+  },
+  "overlap_aligned": {
+    "key": "aligned",
+    "jaccard": 0.437,
+    "gliner_recovers_of_llm": 0.597,
+    "llm_recovers_of_gliner": 0.621,
+    "shared": 108,
+    "gliner_only": 66,
+    "llm_only": 73,
+    "per_chunk": [
+      {
+        "filename": "1910.01719v1.pdf",
+        "chunk_id": "01a25ec2-8e68-7fc7-b79b-ca3bfd63d7fc",
+        "shared": [
+          "augmented reality",
+          "bcg",
+          "borangiu",
+          "china",
+          "debroy",
+          "digital twin",
+          "e factory",
+          "germany",
+          "japan",
+          "knapp",
+          "mukherjee",
+          "usa"
+        ],
+        "gliner_only": [
+          "fof",
+          "mechanistic model"
+        ],
+        "llm_only": [
+          "0 4 industry",
+          "3d printing",
+          "additive manufacturing",
+          "advanced manufacturing",
+          "advanced robotic",
+          "analytic and big data",
+          "and health management prognostic",
+          "and horizontal integration system vertical",
+          "big data",
+          "cloud service",
+          "cybersecurity",
+          "factory future of the",
+          "industrial iot",
+          "intelligent manufacturing",
+          "manufacturing smart",
+          "simulation"
+        ]
+      },
+      {
+        "filename": "1911.01276v5.pdf",
+        "chunk_id": "01a25ec3-010a-7489-9edd-5218eea90f2e",
+        "shared": [
+          "digital twin"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "computing edge",
+          "iot"
+        ]
+      },
+      {
+        "filename": "20120008178.pdf",
+        "chunk_id": "01a25ec3-36e9-7324-9fdb-a7f74f08bd31",
+        "shared": [
+          "a calomino",
+          "aeronautic american and astronautic institute of",
+          "c kemp",
+          "conroy m",
+          "d lowry",
+          "doyle r",
+          "e glaessgen",
+          "j lemoigne",
+          "j stewart",
+          "j vicker",
+          "l wang",
+          "nasa",
+          "s scotti"
+        ],
+        "gliner_only": [
+          "5010 nasa std",
+          "aiaa",
+          "asme",
+          "dot faa"
+        ],
+        "llm_only": [
+          "a kobryn p",
+          "chief nasa of office technologist",
+          "digital twin",
+          "m shafto",
+          "piascik r"
+        ]
+      },
+      {
+        "filename": "albert.pdf",
+        "chunk_id": "01a25ec3-4718-7898-b366-f649eb6397ee",
+        "shared": [
+          "albert",
+          "bert",
+          "bert large",
+          "cros layer parameter sharing",
+          "embedding factorized parameterization"
+        ],
+        "gliner_only": [
+          "liu",
+          "loss self supervised",
+          "model pre trained",
+          "network",
+          "nsp",
+          "order prediction sentence",
+          "parameter reduction technique",
+          "sop",
+          "yang"
+        ],
+        "llm_only": [
+          "2020 iclr",
+          "for loss order prediction self sentence supervised",
+          "next prediction sentence"
+        ]
+      },
+      {
+        "filename": "attention-is-all-you-need.pdf",
+        "chunk_id": "01a25ec3-6d97-7e01-961f-f1a59668091e",
+        "shared": [
+          "layer recurrent"
+        ],
+        "gliner_only": [
+          "attention layer self"
+        ],
+        "llm_only": [
+          "attention self",
+          "complexity computational",
+          "dependencie long range"
+        ]
+      },
+      {
+        "filename": "bert.pdf",
+        "chunk_id": "01a25ec3-831e-7945-9fd0-d41a4469cf9e",
+        "shared": [
+          "acm",
+          "alexi conneau",
+          "andrew dai m",
+          "antoine borde",
+          "association computational for linguistic",
+          "b dolan william",
+          "brockett chri",
+          "collobert ronan",
+          "deng j",
+          "douwe kiela",
+          "fedu william",
+          "fei fei l",
+          "goodfellow ian",
+          "holger schwenk",
+          "j l li",
+          "jason weston",
+          "k li",
+          "le quoc v"
+        ],
+        "gliner_only": [
+          "barrault c lo",
+          "learning semi sequence supervised"
+        ],
+        "llm_only": [
+          "barrault loic",
+          "copenhagen denmark",
+          "dong w",
+          "imagenet",
+          "maskgan",
+          "r socher"
+        ]
+      },
+      {
+        "filename": "carpenter-v-us-2018.pdf",
+        "chunk_id": "01a25ec3-b17c-7f59-b7fd-1dc477a22853",
+        "shared": [],
+        "gliner_only": [
+          "a lito",
+          "jackson",
+          "state united",
+          "warshak"
+        ],
+        "llm_only": [
+          "amendment fourth",
+          "state united v warshak"
+        ]
+      },
+      {
+        "filename": "chevron-v-nrdc-1984.pdf",
+        "chunk_id": "01a25ec4-1d28-78b6-a491-de7f286ee792",
+        "shared": [
+          "a chevron s u",
+          "council def natural res",
+          "epa"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "1977 amendment"
+        ]
+      },
+      {
+        "filename": "chinchilla.pdf",
+        "chunk_id": "01a25ec4-5d86-73a4-be89-08c40213b8d7",
+        "shared": [],
+        "gliner_only": [
+          "flop",
+          "model"
+        ],
+        "llm_only": [
+          "huber loss"
+        ]
+      },
+      {
+        "filename": "control-adversarial-tree-child-networks.pdf",
+        "chunk_id": "01a25ec4-9988-7832-a355-52912b46f940",
+        "shared": [],
+        "gliner_only": [],
+        "llm_only": [
+          "1 4 lemma",
+          "a bit by descent single"
+        ]
+      },
+      {
+        "filename": "control-biological-fitness.pdf",
+        "chunk_id": "01a25ec4-bd8b-7891-baf4-85f930a65252",
+        "shared": [
+          "frank",
+          "lehmann",
+          "rousset",
+          "taylor",
+          "wright"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "by distance isolation",
+          "fitnes inclusive"
+        ]
+      },
+      {
+        "filename": "control-chemotaxis-waves.pdf",
+        "chunk_id": "01a25ec4-e915-7319-b6be-05ebe4461d33",
+        "shared": [
+          "analysi phase plane"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "lipschitz"
+        ]
+      },
+      {
+        "filename": "control-pangenomic-bird.pdf",
+        "chunk_id": "01a25ec5-228d-764f-a31b-a541d2c28cc9",
+        "shared": [
+          "a hernandez",
+          "a tyagi",
+          "and department park texa wildlife",
+          "b kahner",
+          "bickham j w",
+          "g lamka",
+          "gibb l",
+          "guan x",
+          "kreling s",
+          "ohio state the university",
+          "p schutz"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "dewoody lab"
+        ]
+      },
+      {
+        "filename": "dpr.pdf",
+        "chunk_id": "01a25ec5-ca05-7c96-a6a5-85af3f58be4e",
+        "shared": [
+          "chen",
+          "lee",
+          "natural question",
+          "squad",
+          "trec",
+          "triviaqa"
+        ],
+        "gliner_only": [
+          "multi",
+          "nq",
+          "qa",
+          "wq"
+        ],
+        "llm_only": []
+      },
+      {
+        "filename": "fid.pdf",
+        "chunk_id": "01a25ec5-e626-7180-98dd-7f5ad893d209",
+        "shared": [
+          "bm25",
+          "decoder fusion in",
+          "dpr",
+          "squad",
+          "t5",
+          "wikipedia"
+        ],
+        "gliner_only": [
+          "approache extractive",
+          "decoding greedy",
+          "generative model"
+        ],
+        "llm_only": [
+          "naturalquestion",
+          "nq",
+          "triviaqa"
+        ]
+      },
+      {
+        "filename": "gpt3.pdf",
+        "chunk_id": "01a25ec5-f991-7d8f-b91b-805f015e0c40",
+        "shared": [
+          "piqa",
+          "winograd",
+          "winogrande"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "bleu"
+        ]
+      },
+      {
+        "filename": "graph-rag-survey.pdf",
+        "chunk_id": "01a25ec6-b7de-7037-b6cd-8fac89267058",
+        "shared": [
+          "beam search",
+          "edge",
+          "jiang",
+          "kim",
+          "lin",
+          "llm",
+          "mindmap",
+          "wang"
+        ],
+        "gliner_only": [
+          "gnns",
+          "llms",
+          "model"
+        ],
+        "llm_only": [
+          "gnn"
+        ]
+      },
+      {
+        "filename": "graphrag-bench.pdf",
+        "chunk_id": "01a25ec6-7a3a-77dd-a3a1-381bde537ed3",
+        "shared": [
+          "anthropic",
+          "context pruning",
+          "graphrag",
+          "openai"
+        ],
+        "gliner_only": [
+          "approache based vector",
+          "arefeen",
+          "augmented generation graph retrieval",
+          "llms",
+          "luo",
+          "ochoa procko",
+          "peng",
+          "wang"
+        ],
+        "llm_only": [
+          "fine llm tuning",
+          "llm",
+          "sliding window"
+        ]
+      },
+      {
+        "filename": "hipporag.pdf",
+        "chunk_id": "01a25ec7-4aa5-7a89-91d4-fa4d36f618e2",
+        "shared": [
+          "de france vila xira",
+          "encoder retrieval",
+          "ppr"
+        ],
+        "gliner_only": [],
+        "llm_only": [
+          "alhandra"
+        ]
+      },
+      {
+        "filename": "hipporag2.pdf",
+        "chunk_id": "01a25ec7-0f75-7066-9604-972e6418cde3",
+        "shared": [
+          "amaradia",
+          "florida",
+          "imperial river",
+          "rag",
+          "state united"
+        ],
+        "gliner_only": [
+          "america south",
+          "dolj",
+          "unitedstate"
+        ],
+        "llm_only": [
+          "continual learning",
+          "language large model"
+        ]
+      },
+      {
+        "filename": "kaplan-scaling-laws.pdf",
+        "chunk_id": "01a25ec7-8c16-7502-9c43-9e31b13d3553",
+        "shared": [],
+        "gliner_only": [
+          "model",
+          "researcher"
+        ],
+        "llm_only": []
+      },
+      {
+        "filename": "katz-v-us-1967.pdf",
+        "chunk_id": "01a25ec7-b880-76f0-9121-07b753578dba",
+        "shared": [],
+        "gliner_only": [
+          "cooper",
+          "hill",
+          "inc time",
+          "katz",
+          "lee",
+          "lewi",
+          "petitioner",
+          "state united",
+          "week"
+        ],
+        "llm_only": [
+          "alexandria breard v",
+          "amendment fourth",
+          "cooper kovac v",
+          "hill inc time v",
+          "lee state united v",
+          "lewi state united v",
+          "state united v week"
+        ]
+      },
+      {
+        "filename": "kisor-v-wilkie-2019.pdf",
+        "chunk_id": "01a25ec7-e976-7ce1-ada0-1e023270e7d3",
+        "shared": [
+          "a chevron inc s u",
+          "council defense inc natural resource"
+        ],
+        "gliner_only": [
+          "agen cy",
+          "court reviewing"
+        ],
+        "llm_only": [
+          "9 footnote principle"
+        ]
+      },
+      {
+        "filename": "kyllo-v-us-2001.pdf",
+        "chunk_id": "01a25ec8-58f6-74c7-b93e-85fb41b85ffb",
+        "shared": [],
+        "gliner_only": [
+          "california",
+          "ciraolo",
+          "court",
+          "curtilage",
+          "government",
+          "police"
+        ],
+        "llm_only": [
+          "aerial surveillance",
+          "california ciraolo v",
+          "california of state",
+          "modern technology",
+          "surveillance the through wall"
+        ]
+      },
+      {
+        "filename": "lightrag.pdf",
+        "chunk_id": "01a25ec8-7425-7e7f-8f99-12a338c78a80",
+        "shared": [
+          "lightrag"
+        ],
+        "gliner_only": [
+          "database vector",
+          "model"
+        ],
+        "llm_only": [
+          "extraction keyword query",
+          "high level retrieval",
+          "keyword matching",
+          "level low retrieval"
+        ]
+      }
+    ]
+  },
+  "entities": {
+    "gliner": {
+      "01a25ec2-8e68-7fc7-b79b-ca3bfd63d7fc": [
+        [
+          "BCG",
+          "Organization",
+          0.9946
+        ],
+        [
+          "Mukherjee",
+          "Person",
+          0.9866
+        ],
+        [
+          "DebRoy",
+          "Person",
+          0.9808
+        ],
+        [
+          "Borangiu et al",
+          "Person",
+          0.9716
+        ],
+        [
+          "Knapp et al",
+          "Person",
+          0.9614
+        ],
+        [
+          "China",
+          "Location",
+          0.8653
+        ],
+        [
+          "FoF",
+          "Organization",
+          0.7748
+        ],
+        [
+          "Germany",
+          "Location",
+          0.767
+        ],
+        [
+          "USA",
+          "Location",
+          0.7416
+        ],
+        [
+          "digital twin",
+          "Technology",
+          0.703
+        ],
+        [
+          "Japan",
+          "Location",
+          0.7011
+        ],
+        [
+          "mechanistic models",
+          "Technology",
+          0.6
+        ],
+        [
+          "e-factory",
+          "Organization",
+          0.5937
+        ],
+        [
+          "augmented reality",
+          "Concept",
+          0.5029
+        ]
+      ],
+      "01a25ec3-010a-7489-9edd-5218eea90f2e": [
+        [
+          "Digital Twins",
+          "Technology",
+          0.9736
+        ],
+        [
+          "Digital Twin",
+          "Technology",
+          0.9389
+        ]
+      ],
+      "01a25ec3-36e9-7324-9fdb-a7f74f08bd31": [
+        [
+          "NASA",
+          "Organization",
+          0.916
+        ],
+        [
+          "American Institute of Aeronautics and Astronautics",
+          "Organization",
+          0.8974
+        ],
+        [
+          "Wang, L",
+          "Person",
+          0.897
+        ],
+        [
+          "DOT/FAA",
+          "Organization",
+          0.8218
+        ],
+        [
+          "Conroy, M",
+          "Person",
+          0.8071
+        ],
+        [
+          "Vickers, J",
+          "Person",
+          0.7995
+        ],
+        [
+          "Kemp, C",
+          "Person",
+          0.7925
+        ],
+        [
+          "Stewart, J",
+          "Person",
+          0.7868
+        ],
+        [
+          "Doyle, R",
+          "Person",
+          0.7808
+        ],
+        [
+          "Calomino, A",
+          "Person",
+          0.7633
+        ],
+        [
+          "NASA-STD-5010",
+          "Organization",
+          0.7394
+        ],
+        [
+          "Lowry, D",
+          "Person",
+          0.7241
+        ],
+        [
+          "LeMoigne, J",
+          "Person",
+          0.6764
+        ],
+        [
+          "Glaessgen, E",
+          "Person",
+          0.6538
+        ],
+        [
+          "Scotti, S",
+          "Person",
+          0.6388
+        ],
+        [
+          "AIAA",
+          "Organization",
+          0.6237
+        ],
+        [
+          "ASME",
+          "Organization",
+          0.6163
+        ]
+      ],
+      "01a25ec3-4718-7898-b366-f649eb6397ee": [
+        [
+          "Liu et al",
+          "Person",
+          0.972
+        ],
+        [
+          "Yang et al",
+          "Person",
+          0.9716
+        ],
+        [
+          "BERT",
+          "Technology",
+          0.9315
+        ],
+        [
+          "ALBERT",
+          "Technology",
+          0.8961
+        ],
+        [
+          "BERT-large",
+          "Technology",
+          0.7507
+        ],
+        [
+          "SOP",
+          "Concept",
+          0.6857
+        ],
+        [
+          "cross-layer parameter sharing",
+          "Concept",
+          0.6523
+        ],
+        [
+          "sentence-order prediction",
+          "Concept",
+          0.6474
+        ],
+        [
+          "pre-trained models",
+          "Technology",
+          0.6037
+        ],
+        [
+          "network",
+          "Technology",
+          0.5819
+        ],
+        [
+          "NSP",
+          "Technology",
+          0.5693
+        ],
+        [
+          "parameter reduction techniques",
+          "Concept",
+          0.5552
+        ],
+        [
+          "factorized embedding parameterization",
+          "Concept",
+          0.5494
+        ],
+        [
+          "self-supervised loss",
+          "Concept",
+          0.5024
+        ]
+      ],
+      "01a25ec3-6d97-7e01-961f-f1a59668091e": [
+        [
+          "self-attention layer",
+          "Technology",
+          0.8043
+        ],
+        [
+          "recurrent layer",
+          "Technology",
+          0.8017
+        ],
+        [
+          "self-attention layers",
+          "Technology",
+          0.7514
+        ],
+        [
+          "recurrent layers",
+          "Technology",
+          0.6626
+        ]
+      ],
+      "01a25ec3-831e-7945-9fd0-d41a4469cf9e": [
+        [
+          "ACM",
+          "Organization",
+          0.9869
+        ],
+        [
+          "Antoine Bordes",
+          "Person",
+          0.9826
+        ],
+        [
+          "Chris Brockett",
+          "Person",
+          0.9795
+        ],
+        [
+          "Jason Weston",
+          "Person",
+          0.9793
+        ],
+        [
+          "Ronan Collobert",
+          "Person",
+          0.9793
+        ],
+        [
+          "Andrew M Dai",
+          "Person",
+          0.9781
+        ],
+        [
+          "Alexis Conneau",
+          "Person",
+          0.9769
+        ],
+        [
+          "Douwe Kiela",
+          "Person",
+          0.972
+        ],
+        [
+          "Quoc V Le",
+          "Person",
+          0.9711
+        ],
+        [
+          "William Fedus",
+          "Person",
+          0.9664
+        ],
+        [
+          "Ian Goodfellow",
+          "Person",
+          0.9664
+        ],
+        [
+          "William B Dolan",
+          "Person",
+          0.9613
+        ],
+        [
+          "Association for Computational Linguistics",
+          "Organization",
+          0.9579
+        ],
+        [
+          "Holger Schwenk",
+          "Person",
+          0.9573
+        ],
+        [
+          "Lo \u00a8\u0131c Barrault",
+          "Person",
+          0.9279
+        ],
+        [
+          "L. Fei- Fei",
+          "Person",
+          0.9192
+        ],
+        [
+          "J. Deng",
+          "Person",
+          0.8865
+        ],
+        [
+          "L.-J. Li",
+          "Person",
+          0.8734
+        ],
+        [
+          "Semi-supervised sequence learning",
+          "Concept",
+          0.8278
+        ],
+        [
+          "K. Li",
+          "Person",
+          0.7928
+        ]
+      ],
+      "01a25ec3-b17c-7f59-b7fd-1dc477a22853": [
+        [
+          "United States",
+          "Organization",
+          0.9749
+        ],
+        [
+          "A LITO",
+          "Person",
+          0.9396
+        ],
+        [
+          "Warshak",
+          "Person",
+          0.9179
+        ],
+        [
+          "Jackson",
+          "Person",
+          0.9049
+        ]
+      ],
+      "01a25ec4-1d28-78b6-a491-de7f286ee792": [
+        [
+          "EPA",
+          "Organization",
+          0.9791
+        ],
+        [
+          "NATURAL RES. DEF. COUNCIL",
+          "Organization",
+          0.9077
+        ],
+        [
+          "CHEVRON U. S. A",
+          "Person",
+          0.5647
+        ]
+      ],
+      "01a25ec4-5d86-73a4-be89-08c40213b8d7": [
+        [
+          "model",
+          "Technology",
+          0.8315
+        ],
+        [
+          "FLOPs",
+          "Technology",
+          0.5935
+        ]
+      ],
+      "01a25ec4-9988-7832-a355-52912b46f940": [],
+      "01a25ec4-bd8b-7891-baf4-85f930a65252": [
+        [
+          "Wright",
+          "Person",
+          0.9779
+        ],
+        [
+          "Lehmann",
+          "Person",
+          0.9689
+        ],
+        [
+          "Rousset",
+          "Person",
+          0.9636
+        ],
+        [
+          "Frank",
+          "Person",
+          0.954
+        ],
+        [
+          "Taylor",
+          "Person",
+          0.9433
+        ]
+      ],
+      "01a25ec4-e915-7319-b6be-05ebe4461d33": [
+        [
+          "phase-plane analysis",
+          "Concept",
+          0.5085
+        ]
+      ],
+      "01a25ec5-228d-764f-a31b-a541d2c28cc9": [
+        [
+          "L. Gibbs",
+          "Person",
+          0.9881
+        ],
+        [
+          "P. Schutz",
+          "Person",
+          0.9848
+        ],
+        [
+          "Texas Parks and Wildlife Department",
+          "Organization",
+          0.9825
+        ],
+        [
+          "J.W. Bickham",
+          "Person",
+          0.9763
+        ],
+        [
+          "X. Guan",
+          "Person",
+          0.9753
+        ],
+        [
+          "A. Tyagi",
+          "Person",
+          0.9726
+        ],
+        [
+          "A. Hernandez",
+          "Person",
+          0.9703
+        ],
+        [
+          "The Ohio State University",
+          "Organization",
+          0.9638
+        ],
+        [
+          "S. Kreling",
+          "Person",
+          0.9632
+        ],
+        [
+          "G. Lamka",
+          "Person",
+          0.9621
+        ],
+        [
+          "B. Kahner",
+          "Person",
+          0.9597
+        ]
+      ],
+      "01a25ec5-ca05-7c96-a6a5-85af3f58be4e": [
+        [
+          "Chen et al",
+          "Person",
+          0.9792
+        ],
+        [
+          "Lee et al",
+          "Person",
+          0.9723
+        ],
+        [
+          "WQ",
+          "Technology",
+          0.9603
+        ],
+        [
+          "TREC",
+          "Technology",
+          0.9569
+        ],
+        [
+          "NQ",
+          "Technology",
+          0.9481
+        ],
+        [
+          "SQuAD",
+          "Technology",
+          0.9351
+        ],
+        [
+          "TriviaQA",
+          "Technology",
+          0.9256
+        ],
+        [
+          "Natural Questions",
+          "Technology",
+          0.9028
+        ],
+        [
+          "Multi",
+          "Technology",
+          0.659
+        ],
+        [
+          "QA",
+          "Technology",
+          0.5811
+        ]
+      ],
+      "01a25ec5-e626-7180-98dd-7f5ad893d209": [
+        [
+          "Wikipedia",
+          "Organization",
+          0.9393
+        ],
+        [
+          "BM25",
+          "Concept",
+          0.9136
+        ],
+        [
+          "Fusion-in-Decoder",
+          "Technology",
+          0.8566
+        ],
+        [
+          "DPR",
+          "Concept",
+          0.7884
+        ],
+        [
+          "greedy decoding",
+          "Concept",
+          0.7672
+        ],
+        [
+          "generative models",
+          "Technology",
+          0.7629
+        ],
+        [
+          "SQuAD",
+          "Technology",
+          0.6532
+        ],
+        [
+          "extractive approaches",
+          "Concept",
+          0.6309
+        ],
+        [
+          "T5",
+          "Technology",
+          0.5873
+        ]
+      ],
+      "01a25ec5-f991-7d8f-b91b-805f015e0c40": [
+        [
+          "Winograd",
+          "Person",
+          0.9469
+        ],
+        [
+          "Winogrande",
+          "Person",
+          0.9352
+        ],
+        [
+          "PIQA",
+          "Person",
+          0.7081
+        ]
+      ],
+      "01a25ec6-b7de-7037-b6cd-8fac89267058": [
+        [
+          "Wang et al",
+          "Person",
+          0.9803
+        ],
+        [
+          "Kim et al",
+          "Person",
+          0.98
+        ],
+        [
+          "Edge et al",
+          "Person",
+          0.9779
+        ],
+        [
+          "Jiang et al",
+          "Person",
+          0.9772
+        ],
+        [
+          "Lin et al",
+          "Person",
+          0.9709
+        ],
+        [
+          "LLM",
+          "Technology",
+          0.8675
+        ],
+        [
+          "MindMap",
+          "Technology",
+          0.8584
+        ],
+        [
+          "Beam Search",
+          "Concept",
+          0.8467
+        ],
+        [
+          "GNNs",
+          "Technology",
+          0.8381
+        ],
+        [
+          "LLMs",
+          "Technology",
+          0.8104
+        ],
+        [
+          "models",
+          "Technology",
+          0.5879
+        ]
+      ],
+      "01a25ec6-7a3a-77dd-a3a1-381bde537ed3": [
+        [
+          "Wang et al",
+          "Person",
+          0.9745
+        ],
+        [
+          "Luo et al",
+          "Person",
+          0.9723
+        ],
+        [
+          "Peng et al",
+          "Person",
+          0.9708
+        ],
+        [
+          "Arefeen et al",
+          "Person",
+          0.9696
+        ],
+        [
+          "Procko & Ochoa",
+          "Person",
+          0.9499
+        ],
+        [
+          "Anthropic",
+          "Technology",
+          0.8713
+        ],
+        [
+          "GraphRAG",
+          "Concept",
+          0.7402
+        ],
+        [
+          "LLMs",
+          "Technology",
+          0.7294
+        ],
+        [
+          "OpenAI",
+          "Technology",
+          0.7257
+        ],
+        [
+          "graph retrieval-augmented generation",
+          "Concept",
+          0.6811
+        ],
+        [
+          "vector-based approaches",
+          "Concept",
+          0.5774
+        ],
+        [
+          "context pruning",
+          "Concept",
+          0.5583
+        ]
+      ],
+      "01a25ec7-4aa5-7a89-91d4-fa4d36f618e2": [
+        [
+          "PPR",
+          "Concept",
+          0.6889
+        ],
+        [
+          "retrieval encoder",
+          "Technology",
+          0.6689
+        ],
+        [
+          "Vila France de Xira",
+          "Location",
+          0.5017
+        ]
+      ],
+      "01a25ec7-0f75-7066-9604-972e6418cde3": [
+        [
+          "Florida",
+          "Location",
+          0.987
+        ],
+        [
+          "amaradia",
+          "Location",
+          0.9481
+        ],
+        [
+          "Dolj",
+          "Location",
+          0.9127
+        ],
+        [
+          "south america",
+          "Location",
+          0.8517
+        ],
+        [
+          "united states",
+          "Location",
+          0.8229
+        ],
+        [
+          "Imperial River",
+          "Location",
+          0.8141
+        ],
+        [
+          "RAG",
+          "Technology",
+          0.6415
+        ],
+        [
+          "unitedstates",
+          "Location",
+          0.5967
+        ]
+      ],
+      "01a25ec7-8c16-7502-9c43-9e31b13d3553": [
+        [
+          "researchers",
+          "Person",
+          0.7938
+        ],
+        [
+          "model",
+          "Technology",
+          0.6682
+        ],
+        [
+          "models",
+          "Technology",
+          0.6282
+        ]
+      ],
+      "01a25ec7-b880-76f0-9121-07b753578dba": [
+        [
+          "Lee",
+          "Person",
+          0.898
+        ],
+        [
+          "Hill",
+          "Person",
+          0.8796
+        ],
+        [
+          "KATZ",
+          "Person",
+          0.8711
+        ],
+        [
+          "UNITED STATES",
+          "Organization",
+          0.8444
+        ],
+        [
+          "Lewis",
+          "Person",
+          0.725
+        ],
+        [
+          "Time, Inc",
+          "Organization",
+          0.7086
+        ],
+        [
+          "Cooper",
+          "Person",
+          0.6732
+        ],
+        [
+          "Weeks",
+          "Person",
+          0.627
+        ],
+        [
+          "petitioner",
+          "Person",
+          0.6252
+        ]
+      ],
+      "01a25ec7-e976-7ce1-ada0-1e023270e7d3": [
+        [
+          "Chevron U. S. A. Inc",
+          "Organization",
+          0.9303
+        ],
+        [
+          "Natural Resources Defense Council, Inc",
+          "Organization",
+          0.8936
+        ],
+        [
+          "agen- cy",
+          "Person",
+          0.7903
+        ],
+        [
+          "reviewing court",
+          "Organization",
+          0.6847
+        ]
+      ],
+      "01a25ec8-58f6-74c7-b93e-85fb41b85ffb": [
+        [
+          "California",
+          "Location",
+          0.9364
+        ],
+        [
+          "Ciraolo",
+          "Person",
+          0.8528
+        ],
+        [
+          "Government",
+          "Organization",
+          0.7601
+        ],
+        [
+          "Court",
+          "Organization",
+          0.6869
+        ],
+        [
+          "police",
+          "Organization",
+          0.5468
+        ],
+        [
+          "curtilage",
+          "Location",
+          0.5259
+        ]
+      ],
+      "01a25ec8-7425-7e7f-8f99-12a338c78a80": [
+        [
+          "LightRAG",
+          "Technology",
+          0.9656
+        ],
+        [
+          "model",
+          "Technology",
+          0.7271
+        ],
+        [
+          "vector database",
+          "Technology",
+          0.5781
+        ]
+      ]
+    },
+    "llm": {
+      "01a25ec2-8e68-7fc7-b79b-ca3bfd63d7fc": [
+        [
+          "BCG",
+          "Organization"
+        ],
+        [
+          "Industry 4.0",
+          "Concept"
+        ],
+        [
+          "big data and analytics",
+          "Technology"
+        ],
+        [
+          "cybersecurity",
+          "Technology"
+        ],
+        [
+          "industrial IoT",
+          "Technology"
+        ],
+        [
+          "simulation",
+          "Technology"
+        ],
+        [
+          "augmented reality",
+          "Technology"
+        ],
+        [
+          "additive manufacturing",
+          "Technology"
+        ],
+        [
+          "advanced robotics",
+          "Technology"
+        ],
+        [
+          "cloud services",
+          "Technology"
+        ],
+        [
+          "horizontal and vertical system integration",
+          "Technology"
+        ],
+        [
+          "Borangiu",
+          "Person"
+        ],
+        [
+          "Factory of the Future",
+          "Concept"
+        ],
+        [
+          "Advanced Manufacturing",
+          "Concept"
+        ],
+        [
+          "e-factory",
+          "Concept"
+        ],
+        [
+          "Intelligent Manufacturing",
+          "Concept"
+        ],
+        [
+          "Germany",
+          "Location"
+        ],
+        [
+          "USA",
+          "Location"
+        ],
+        [
+          "Japan",
+          "Location"
+        ],
+        [
+          "China",
+          "Location"
+        ],
+        [
+          "Mukherjee",
+          "Person"
+        ],
+        [
+          "DebRoy",
+          "Person"
+        ],
+        [
+          "Knapp",
+          "Person"
+        ],
+        [
+          "3D printing",
+          "Technology"
+        ],
+        [
+          "digital twin",
+          "Concept"
+        ],
+        [
+          "big data",
+          "Technology"
+        ],
+        [
+          "smart manufacturing",
+          "Concept"
+        ],
+        [
+          "prognostics and health management",
+          "Concept"
+        ]
+      ],
+      "01a25ec3-010a-7489-9edd-5218eea90f2e": [
+        [
+          "Digital Twin",
+          "Concept"
+        ],
+        [
+          "IoT",
+          "Concept"
+        ],
+        [
+          "Edge Computing",
+          "Technology"
+        ]
+      ],
+      "01a25ec3-36e9-7324-9fdb-a7f74f08bd31": [
+        [
+          "American Institute of Aeronautics and Astronautics",
+          "Organization"
+        ],
+        [
+          "NASA",
+          "Organization"
+        ],
+        [
+          "NASA Office of Chief Technologist",
+          "Organization"
+        ],
+        [
+          "M. Shafto",
+          "Person"
+        ],
+        [
+          "M. Conroy",
+          "Person"
+        ],
+        [
+          "R. Doyle",
+          "Person"
+        ],
+        [
+          "E. Glaessgen",
+          "Person"
+        ],
+        [
+          "C. Kemp",
+          "Person"
+        ],
+        [
+          "J. LeMoigne",
+          "Person"
+        ],
+        [
+          "L. Wang",
+          "Person"
+        ],
+        [
+          "R. Piascik",
+          "Person"
+        ],
+        [
+          "J. Vickers",
+          "Person"
+        ],
+        [
+          "D. Lowry",
+          "Person"
+        ],
+        [
+          "S. Scotti",
+          "Person"
+        ],
+        [
+          "J. Stewart",
+          "Person"
+        ],
+        [
+          "A. Calomino",
+          "Person"
+        ],
+        [
+          "P.A. Kobryn",
+          "Person"
+        ],
+        [
+          "Digital Twin",
+          "Concept"
+        ]
+      ],
+      "01a25ec3-4718-7898-b366-f649eb6397ee": [
+        [
+          "ALBERT",
+          "Technology"
+        ],
+        [
+          "BERT",
+          "Technology"
+        ],
+        [
+          "BERT-large",
+          "Technology"
+        ],
+        [
+          "ICLR 2020",
+          "Concept"
+        ],
+        [
+          "factorized embedding parameterization",
+          "Concept"
+        ],
+        [
+          "cross-layer parameter sharing",
+          "Concept"
+        ],
+        [
+          "self-supervised loss for sentence-order prediction (SOP)",
+          "Concept"
+        ],
+        [
+          "next sentence prediction (NSP)",
+          "Concept"
+        ]
+      ],
+      "01a25ec3-6d97-7e01-961f-f1a59668091e": [
+        [
+          "self-attention",
+          "Technology"
+        ],
+        [
+          "recurrent layer",
+          "Technology"
+        ],
+        [
+          "long-range dependencies",
+          "Concept"
+        ],
+        [
+          "computational complexity",
+          "Concept"
+        ]
+      ],
+      "01a25ec3-831e-7945-9fd0-d41a4469cf9e": [
+        [
+          "Ronan Collobert",
+          "Person"
+        ],
+        [
+          "Jason Weston",
+          "Person"
+        ],
+        [
+          "ACM",
+          "Organization"
+        ],
+        [
+          "Alexis Conneau",
+          "Person"
+        ],
+        [
+          "Douwe Kiela",
+          "Person"
+        ],
+        [
+          "Holger Schwenk",
+          "Person"
+        ],
+        [
+          "Lo\u00efc Barrault",
+          "Person"
+        ],
+        [
+          "Antoine Bordes",
+          "Person"
+        ],
+        [
+          "Copenhagen, Denmark",
+          "Location"
+        ],
+        [
+          "Association for Computational Linguistics",
+          "Organization"
+        ],
+        [
+          "Andrew M Dai",
+          "Person"
+        ],
+        [
+          "Quoc V Le",
+          "Person"
+        ],
+        [
+          "J. Deng",
+          "Person"
+        ],
+        [
+          "W. Dong",
+          "Person"
+        ],
+        [
+          "R. Socher",
+          "Person"
+        ],
+        [
+          "L.-J. Li",
+          "Person"
+        ],
+        [
+          "K. Li",
+          "Person"
+        ],
+        [
+          "L. Fei-Fei",
+          "Person"
+        ],
+        [
+          "ImageNet",
+          "Technology"
+        ],
+        [
+          "William B Dolan",
+          "Person"
+        ],
+        [
+          "Chris Brockett",
+          "Person"
+        ],
+        [
+          "William Fedus",
+          "Person"
+        ],
+        [
+          "Ian Goodfellow",
+          "Person"
+        ],
+        [
+          "Maskgan",
+          "Technology"
+        ]
+      ],
+      "01a25ec3-b17c-7f59-b7fd-1dc477a22853": [
+        [
+          "Fourth Amendment",
+          "Concept"
+        ],
+        [
+          "United States v. Warshak",
+          "Concept"
+        ]
+      ],
+      "01a25ec4-1d28-78b6-a491-de7f286ee792": [
+        [
+          "EPA",
+          "Organization"
+        ],
+        [
+          "NATURAL RES. DEF. COUNCIL",
+          "Organization"
+        ],
+        [
+          "CHEVRON U. S. A.",
+          "Organization"
+        ],
+        [
+          "1977 Amendments",
+          "Concept"
+        ]
+      ],
+      "01a25ec4-5d86-73a4-be89-08c40213b8d7": [
+        [
+          "Huber loss",
+          "Concept"
+        ]
+      ],
+      "01a25ec4-9988-7832-a355-52912b46f940": [
+        [
+          "Descent by a single bit",
+          "Concept"
+        ],
+        [
+          "Lemma 4.1",
+          "Concept"
+        ]
+      ],
+      "01a25ec4-bd8b-7891-baf4-85f930a65252": [
+        [
+          "Wright",
+          "Person"
+        ],
+        [
+          "isolation-by-distance",
+          "Concept"
+        ],
+        [
+          "Taylor",
+          "Person"
+        ],
+        [
+          "Frank",
+          "Person"
+        ],
+        [
+          "Rousset",
+          "Person"
+        ],
+        [
+          "Lehmann",
+          "Person"
+        ],
+        [
+          "inclusive fitness",
+          "Concept"
+        ]
+      ],
+      "01a25ec4-e915-7319-b6be-05ebe4461d33": [
+        [
+          "phase-plane analysis",
+          "Concept"
+        ],
+        [
+          "Lipschitz",
+          "Concept"
+        ]
+      ],
+      "01a25ec5-228d-764f-a31b-a541d2c28cc9": [
+        [
+          "DeWoody Lab",
+          "Organization"
+        ],
+        [
+          "X. Guan",
+          "Person"
+        ],
+        [
+          "B. Kahner",
+          "Person"
+        ],
+        [
+          "G. Lamka",
+          "Person"
+        ],
+        [
+          "S. Kreling",
+          "Person"
+        ],
+        [
+          "A. Tyagi",
+          "Person"
+        ],
+        [
+          "J.W. Bickham",
+          "Person"
+        ],
+        [
+          "P. Schutz",
+          "Person"
+        ],
+        [
+          "Texas Parks and Wildlife Department",
+          "Organization"
+        ],
+        [
+          "L. Gibbs",
+          "Person"
+        ],
+        [
+          "The Ohio State University",
+          "Organization"
+        ],
+        [
+          "A. Hernandez",
+          "Person"
+        ]
+      ],
+      "01a25ec5-ca05-7c96-a6a5-85af3f58be4e": [
+        [
+          "TriviaQA",
+          "Concept"
+        ],
+        [
+          "SQuAD",
+          "Concept"
+        ],
+        [
+          "TREC",
+          "Concept"
+        ],
+        [
+          "Natural Questions",
+          "Concept"
+        ],
+        [
+          "Chen et al.",
+          "Person"
+        ],
+        [
+          "Lee et al.",
+          "Person"
+        ]
+      ],
+      "01a25ec5-e626-7180-98dd-7f5ad893d209": [
+        [
+          "DPR",
+          "Technology"
+        ],
+        [
+          "NQ",
+          "Concept"
+        ],
+        [
+          "TriviaQA",
+          "Concept"
+        ],
+        [
+          "BM25",
+          "Technology"
+        ],
+        [
+          "SQuAD",
+          "Concept"
+        ],
+        [
+          "Fusion-in-Decoder",
+          "Technology"
+        ],
+        [
+          "NaturalQuestion",
+          "Concept"
+        ],
+        [
+          "NaturalQuestions",
+          "Concept"
+        ],
+        [
+          "T5",
+          "Technology"
+        ],
+        [
+          "Wikipedia",
+          "Organization"
+        ]
+      ],
+      "01a25ec5-f991-7d8f-b91b-805f015e0c40": [
+        [
+          "BLEU",
+          "Concept"
+        ],
+        [
+          "Winograd",
+          "Concept"
+        ],
+        [
+          "Winogrande",
+          "Concept"
+        ],
+        [
+          "PIQA",
+          "Concept"
+        ]
+      ],
+      "01a25ec6-b7de-7037-b6cd-8fac89267058": [
+        [
+          "Beam Search",
+          "Concept"
+        ],
+        [
+          "MindMap",
+          "Technology"
+        ],
+        [
+          "LLM",
+          "Technology"
+        ],
+        [
+          "Edge et al.",
+          "Person"
+        ],
+        [
+          "Wang et al.",
+          "Person"
+        ],
+        [
+          "Kim et al.",
+          "Person"
+        ],
+        [
+          "Lin et al.",
+          "Person"
+        ],
+        [
+          "Jiang et al.",
+          "Person"
+        ],
+        [
+          "GNN",
+          "Technology"
+        ]
+      ],
+      "01a25ec6-7a3a-77dd-a3a1-381bde537ed3": [
+        [
+          "LLM",
+          "Technology"
+        ],
+        [
+          "OpenAI",
+          "Organization"
+        ],
+        [
+          "Anthropic",
+          "Organization"
+        ],
+        [
+          "Context Pruning",
+          "Concept"
+        ],
+        [
+          "LLM Fine-Tuning",
+          "Concept"
+        ],
+        [
+          "Sliding Windows",
+          "Concept"
+        ],
+        [
+          "GraphRAG",
+          "Concept"
+        ]
+      ],
+      "01a25ec7-4aa5-7a89-91d4-fa4d36f618e2": [
+        [
+          "retrieval encoder",
+          "Technology"
+        ],
+        [
+          "Alhandra",
+          "Location"
+        ],
+        [
+          "PPR",
+          "Concept"
+        ],
+        [
+          "Vila France de Xira",
+          "Location"
+        ]
+      ],
+      "01a25ec7-0f75-7066-9604-972e6418cde3": [
+        [
+          "Large Language Models",
+          "Technology"
+        ],
+        [
+          "Continual Learning",
+          "Concept"
+        ],
+        [
+          "RAG",
+          "Concept"
+        ],
+        [
+          "Florida",
+          "Location"
+        ],
+        [
+          "Imperial River",
+          "Location"
+        ],
+        [
+          "United States",
+          "Location"
+        ],
+        [
+          "Amaradia",
+          "Location"
+        ]
+      ],
+      "01a25ec7-8c16-7502-9c43-9e31b13d3553": [],
+      "01a25ec7-b880-76f0-9121-07b753578dba": [
+        [
+          "Fourth Amendment",
+          "Concept"
+        ],
+        [
+          "Lewis v. United States",
+          "Concept"
+        ],
+        [
+          "United States v. Lee",
+          "Concept"
+        ],
+        [
+          "Time, Inc. v. Hill",
+          "Concept"
+        ],
+        [
+          "Breard v. Alexandria",
+          "Concept"
+        ],
+        [
+          "Kovacs v. Cooper",
+          "Concept"
+        ],
+        [
+          "Weeks v. United States",
+          "Concept"
+        ]
+      ],
+      "01a25ec7-e976-7ce1-ada0-1e023270e7d3": [
+        [
+          "Chevron U. S. A. Inc.",
+          "Organization"
+        ],
+        [
+          "Natural Resources Defense Council, Inc.",
+          "Organization"
+        ],
+        [
+          "footnote 9 principle",
+          "Concept"
+        ]
+      ],
+      "01a25ec8-58f6-74c7-b93e-85fb41b85ffb": [
+        [
+          "California v. Ciraolo",
+          "Concept"
+        ],
+        [
+          "State of California",
+          "Organization"
+        ],
+        [
+          "modern technology",
+          "Technology"
+        ],
+        [
+          "aerial surveillance",
+          "Concept"
+        ],
+        [
+          "through-the-wall surveillance",
+          "Concept"
+        ]
+      ],
+      "01a25ec8-7425-7e7f-8f99-12a338c78a80": [
+        [
+          "Low-Level Retrieval",
+          "Concept"
+        ],
+        [
+          "High-Level Retrieval",
+          "Concept"
+        ],
+        [
+          "LightRAG",
+          "Technology"
+        ],
+        [
+          "Query Keyword Extraction",
+          "Concept"
+        ],
+        [
+          "Keyword Matching",
+          "Concept"
+        ]
+      ]
+    }
+  },
+  "gate": [
+    {
+      "check": "G3 chunks with >=1 entity >= 95%",
+      "pass": true,
+      "detail": "96% (0 errors)"
+    },
+    {
+      "check": "G4 <= 2.0s a chunk",
+      "pass": true,
+      "detail": "1.205s -> 1.3 h for 4024 chunks"
+    },
+    {
+      "check": "G5 same chunk twice, same entities",
+      "pass": true,
+      "detail": "3/3"
+    },
+    {
+      "check": "G1 recovers >= 60% of the LLM's entities",
+      "pass": false,
+      "detail": "52% (shared 95, LLM-only 86)"
+    },
+    {
+      "check": "G2 density 0.5-3.0x the LLM's",
+      "pass": true,
+      "detail": "0.98x (7.12 vs 7.28 a chunk)"
+    }
+  ],
+  "passed": false,
+  "sampled_chunks": [
+    {
+      "filename": "1910.01719v1.pdf",
+      "chunk_id": "01a25ec2-8e68-7fc7-b79b-ca3bfd63d7fc",
+      "words": 254
+    },
+    {
+      "filename": "1911.01276v5.pdf",
+      "chunk_id": "01a25ec3-010a-7489-9edd-5218eea90f2e",
+      "words": 190
+    },
+    {
+      "filename": "20120008178.pdf",
+      "chunk_id": "01a25ec3-36e9-7324-9fdb-a7f74f08bd31",
+      "words": 154
+    },
+    {
+      "filename": "albert.pdf",
+      "chunk_id": "01a25ec3-4718-7898-b366-f649eb6397ee",
+      "words": 238
+    },
+    {
+      "filename": "attention-is-all-you-need.pdf",
+      "chunk_id": "01a25ec3-6d97-7e01-961f-f1a59668091e",
+      "words": 89
+    },
+    {
+      "filename": "bert.pdf",
+      "chunk_id": "01a25ec3-831e-7945-9fd0-d41a4469cf9e",
+      "words": 192
+    },
+    {
+      "filename": "carpenter-v-us-2018.pdf",
+      "chunk_id": "01a25ec3-b17c-7f59-b7fd-1dc477a22853",
+      "words": 109
+    },
+    {
+      "filename": "chevron-v-nrdc-1984.pdf",
+      "chunk_id": "01a25ec4-1d28-78b6-a491-de7f286ee792",
+      "words": 217
+    },
+    {
+      "filename": "chinchilla.pdf",
+      "chunk_id": "01a25ec4-5d86-73a4-be89-08c40213b8d7",
+      "words": 145
+    },
+    {
+      "filename": "control-adversarial-tree-child-networks.pdf",
+      "chunk_id": "01a25ec4-9988-7832-a355-52912b46f940",
+      "words": 142
+    },
+    {
+      "filename": "control-biological-fitness.pdf",
+      "chunk_id": "01a25ec4-bd8b-7891-baf4-85f930a65252",
+      "words": 209
+    },
+    {
+      "filename": "control-chemotaxis-waves.pdf",
+      "chunk_id": "01a25ec4-e915-7319-b6be-05ebe4461d33",
+      "words": 119
+    },
+    {
+      "filename": "control-pangenomic-bird.pdf",
+      "chunk_id": "01a25ec5-228d-764f-a31b-a541d2c28cc9",
+      "words": 57
+    },
+    {
+      "filename": "dpr.pdf",
+      "chunk_id": "01a25ec5-ca05-7c96-a6a5-85af3f58be4e",
+      "words": 151
+    },
+    {
+      "filename": "fid.pdf",
+      "chunk_id": "01a25ec5-e626-7180-98dd-7f5ad893d209",
+      "words": 196
+    },
+    {
+      "filename": "gpt3.pdf",
+      "chunk_id": "01a25ec5-f991-7d8f-b91b-805f015e0c40",
+      "words": 105
+    },
+    {
+      "filename": "graph-rag-survey.pdf",
+      "chunk_id": "01a25ec6-b7de-7037-b6cd-8fac89267058",
+      "words": 264
+    },
+    {
+      "filename": "graphrag-bench.pdf",
+      "chunk_id": "01a25ec6-7a3a-77dd-a3a1-381bde537ed3",
+      "words": 110
+    },
+    {
+      "filename": "hipporag.pdf",
+      "chunk_id": "01a25ec7-4aa5-7a89-91d4-fa4d36f618e2",
+      "words": 114
+    },
+    {
+      "filename": "hipporag2.pdf",
+      "chunk_id": "01a25ec7-0f75-7066-9604-972e6418cde3",
+      "words": 231
+    },
+    {
+      "filename": "kaplan-scaling-laws.pdf",
+      "chunk_id": "01a25ec7-8c16-7502-9c43-9e31b13d3553",
+      "words": 169
+    },
+    {
+      "filename": "katz-v-us-1967.pdf",
+      "chunk_id": "01a25ec7-b880-76f0-9121-07b753578dba",
+      "words": 258
+    },
+    {
+      "filename": "kisor-v-wilkie-2019.pdf",
+      "chunk_id": "01a25ec7-e976-7ce1-ada0-1e023270e7d3",
+      "words": 89
+    },
+    {
+      "filename": "kyllo-v-us-2001.pdf",
+      "chunk_id": "01a25ec8-58f6-74c7-b93e-85fb41b85ffb",
+      "words": 120
+    },
+    {
+      "filename": "lightrag.pdf",
+      "chunk_id": "01a25ec8-7425-7e7f-8f99-12a338c78a80",
+      "words": 177
+    }
+  ]
+}

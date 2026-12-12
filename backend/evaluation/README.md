@@ -41,6 +41,23 @@ times fusion, hydration and reranking only.
 Below the table, passages that **no** strategy found are listed: usually a stale golden set or a
 document that was never ingested, not a retrieval regression.
 
+## Which extractor built the graph (`extractor_compare`)
+
+The `graph` row above is only as good as the entities behind it, and there are two ways to get
+them (ADR-042). This gate compares them on the same chunks:
+
+```bash
+python -m evaluation.extractor_compare --n 25                    # GLiNER vs Gemini, 25 Gemini calls
+python -m evaluation.extractor_compare --n 25 --provider gliner \
+    --replay evaluation/extractor_compare_2026-12-12_t0.5_plain.json --threshold 0.35
+```
+
+The thresholds are in the file, fixed before the run. `--replay` reads the LLM arm's entities out
+of an earlier run's JSON, so a knob sweep on the local model costs no quota and compares against a
+fixed reference. Three agreement numbers are reported: `strict` (the graph's own key), `loose`
+(`graph_diagnostics.loose_key`) and `aligned` — the last one ignores name order and `et al`, and is
+a diagnostic for how much of a disagreement is really a spelling difference, not a gate.
+
 ## Writing the golden set
 
 `evaluation/golden_set.json`, checked in next to the code. `golden_set.example.json` shows every

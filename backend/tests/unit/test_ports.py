@@ -13,6 +13,7 @@ from embeddings.bge_embedder import BGEEmbedder
 from embeddings.gemini_embedder import GeminiEmbedder
 from embeddings.openai_embedder import OpenAIEmbedder
 from graph.entity_extractor import EntityExtractor
+from graph.gliner_extractor import GLiNERExtractor
 from graph.neo4j_graph_store import Neo4jGraphStore
 from ingestion.chunker import Chunker, ChunkingStrategy
 from ingestion.pdf_loader import PDFLoader
@@ -45,6 +46,7 @@ ADAPTERS = [
     (ports.LLMGateway, OpenAILLM), (ports.LLMGateway, GeminiLLM),
     (ports.Embedder, BGEEmbedder), (ports.Embedder, OpenAIEmbedder), (ports.Embedder, GeminiEmbedder),
     (ports.Parser, PDFLoader), (ports.Extractor, EntityExtractor),
+    (ports.Extractor, GLiNERExtractor),
     (ports.VectorIndex, VectorRetriever),
     (ports.GraphWriter, Neo4jGraphStore), (ports.GraphSearch, Neo4jGraphStore),
     (ports.CitationSearch, Neo4jGraphStore),
