@@ -64,11 +64,12 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 | LLM | Gemini or OpenAI |
 | Embeddings | BGE (sentence-transformers), OpenAI or Gemini |
 | Tests | pytest |
+| Containers | Docker Compose (five services) |
 
 ## Prerequisites
 
 - Python 3.12
-- Docker
+- Docker, with Compose v2.24 or newer for `docker compose up`
 - A [Gemini API key](https://aistudio.google.com/apikey) or a paid OpenAI API key
 - About 7 GB of free disk space for the Python packages, because the install includes PyTorch
 
@@ -210,6 +211,58 @@ docker stop kg-rag-qdrant kg-rag-neo4j kg-rag-postgres
 
 Your data stays in the Docker volumes.
 
+## Run it in Docker instead
+
+One command for the whole project - the three databases, the API and the UI:
+
+```bash
+docker compose up -d --build
+```
+
+Then open http://localhost:8501. `docker compose logs -f backend` follows the API, and
+`docker compose down` stops everything; the data stays in the volumes.
+
+Things worth knowing:
+
+- **It uses the same volumes as the setup above**, by name, so documents already ingested
+  are still there. On a machine that has never run this project they are created empty.
+- **Moving over from the hand-made containers of step 3:** Compose uses the same container
+  names, so remove the old ones first. The data is in the volumes, not the containers, so
+  nothing is lost.
+
+  ```bash
+  docker stop kg-rag-qdrant kg-rag-neo4j kg-rag-postgres
+  docker rm kg-rag-qdrant kg-rag-neo4j kg-rag-postgres
+  ```
+- **`.env` is read from this directory** and handed to the backend, so Docker and
+  non-Docker runs share one configuration. `NEO4J_PASSWORD` and `POSTGRES_PASSWORD` have to
+  be set in it, or Compose stops and says which one is missing. Nothing is copied into an
+  image: no key is ever in a layer.
+- **The first build downloads about 700 MB** of Python packages, most of it PyTorch, and
+  takes a few minutes. The first question then downloads the embedding model (about 130 MB)
+  and the reranker (about 90 MB) into the `kg_rag_model_cache` volume, once.
+- **The migrations run on their own.** The backend waits for all three databases, runs
+  `alembic upgrade heads`, and only then starts. The waiting is
+  `docker/wait_for_services.py`, because the API's own startup has no retry: it calls
+  `init_qdrant`, `init_neo4j` and `check_schema` once each and exits if one fails.
+- **Everything is published to 127.0.0.1** only. The API has no authentication, so these
+  ports do not belong on a network anyone else can reach.
+- **The worker runs inside the API container**, as it does outside Docker. To give it a
+  container of its own, set `RUN_WORKER_IN_API=false` in `.env` and start it with
+  `docker compose --profile worker up -d`.
+- **Uploaded PDFs live in the `kg_rag_uploads` volume**, not in `backend/uploads/`. Documents
+  ingested before the move keep working, because nothing reads the file again after
+  ingestion, but their original PDF is not in the volume.
+
+The tests ship inside the image, so the suite can be run against the Compose databases:
+
+```bash
+docker compose exec backend python -m pytest tests/unit -q
+```
+
+Three of them skip there: `test_pdf_loader.py` needs two corpus PDFs, which are gitignored
+and therefore not in the image.
+
 ## Using the app
 
 1. **Upload:** add a PDF. It's processed in the background; click **Refresh** to see its status in the list. Large PDFs take longer because each chunk needs its own LLM call.
@@ -343,6 +396,8 @@ what the numbers mean.
 │   ├── pages/              # Upload, Chat and Graph pages
 │   ├── components/         # Citation display and graph view
 │   └── utils/api_client.py # Calls to the backend
+├── docker/                 # Dockerfiles, the readiness wait and the entrypoint
+├── docker-compose.yml      # The five services, one command
 └── .env.example            # Configuration template
 ```
 
@@ -363,6 +418,9 @@ what the numbers mean.
 | Postgres `password authentication failed` | `POSTGRES_PASSWORD` doesn't match the password the Postgres data volume was created with. |
 | Gemini model error | Set `GEMINI_CHAT_MODEL` in `.env` to a model that's currently available. |
 | Connection error on a Streamlit page | Make sure the backend is running. If it's on another address, set `BACKEND_API_URL`. |
+| `docker compose up`: `container name "/kg-rag-qdrant" is already in use` | The hand-made container of setup step 3 holds that name. `docker rm kg-rag-qdrant kg-rag-neo4j kg-rag-postgres` while they are stopped; the data is in the volumes. |
+| `required variable NEO4J_PASSWORD is missing a value` | Compose found no `.env` in the project root, or no `NEO4J_PASSWORD` in it. Neo4j needs at least 8 characters. |
+| `kg-rag-backend` logs `Qdrant/Neo4j/Postgres did not become ready` | That database did not come up. `docker compose logs neo4j` says why; Neo4j alone can take a minute on a cold volume, and the wait allows three. |
 
 ## Known limitations
 

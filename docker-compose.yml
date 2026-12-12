@@ -1,0 +1,183 @@
+# The whole project in one command:
+#
+#   docker compose up -d --build        start everything
+#   docker compose logs -f backend      follow the API
+#   docker compose down                 stop; the data stays in the volumes
+#
+# The images are pinned to the versions this project is developed against, and the four
+# data volumes are named exactly as the hand-made containers in README section 3 named
+# them, so Compose adopts the existing Qdrant, Neo4j and Postgres data instead of
+# starting an empty corpus. On a machine that has none, it creates them empty.
+#
+# One-time move from the hand-made containers: those containers hold the same names, so
+# remove them first (`docker rm kg-rag-qdrant kg-rag-neo4j kg-rag-postgres` while they
+# are stopped). The data is in the volumes, not the containers, so nothing is lost.
+#
+# Everything is bound to 127.0.0.1 because the API has no authentication (Phase 3).
+# Requires a .env in this directory: Compose reads NEO4J_PASSWORD and POSTGRES_PASSWORD
+# from it for the database containers, and hands the whole file to the app.
+
+name: kg-rag
+
+services:
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    container_name: kg-rag-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"   # REST and the dashboard
+      - "127.0.0.1:6334:6334"   # gRPC
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  neo4j:
+    image: neo4j:2026.10.2-community
+    container_name: kg-rag-neo4j
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env, at least 8 characters}
+    ports:
+      - "127.0.0.1:7474:7474"   # Neo4j Browser
+      - "127.0.0.1:7687:7687"   # bolt
+    volumes:
+      - kg_rag_neo4j_data:/data
+      - kg_rag_neo4j_logs:/logs
+
+  postgres:
+    image: postgres:18
+    container_name: kg-rag-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kgrag
+      POSTGRES_DB: kgrag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      # 5433 on the host so it never clashes with a Postgres installed there; the
+      # container still listens on 5432, which is what the backend dials.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - kg_rag_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kgrag -d kgrag"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    image: kg-rag-backend:latest
+    container_name: kg-rag-backend
+    restart: unless-stopped
+    # Keys and tuning from .env; the addresses below override it, because .env holds
+    # the host's addresses (localhost:5433) and in here they are service names.
+    # required: false so a checkout with no .env still parses - what then stops the
+    # stack is the ${NEO4J_PASSWORD:?...} guard above, which says what to do.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env, at least 8 characters}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: kgrag
+      POSTGRES_DB: kgrag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_URL: ""
+      UPLOAD_DIR: /app/uploads
+      # The ingestion worker runs inside the API process. For a separate one, set this
+      # to false and start the worker service: docker compose --profile worker up -d
+      RUN_WORKER_IN_API: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # Qdrant ships no shell and Neo4j's bolt port opens before its auth database is
+      # usable, so readiness for those two is the entrypoint's job, not a healthcheck's.
+      qdrant:
+        condition: service_started
+      neo4j:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - kg_rag_uploads:/app/uploads
+      # The BGE embedder (about 130 MB) and the cross-encoder (about 90 MB) download on
+      # first use. Keeping them in a volume means that happens once, not once per
+      # `docker compose up --build`.
+      - kg_rag_model_cache:/home/app/.cache/huggingface
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    image: kg-rag-frontend:latest
+    container_name: kg-rag-frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_API_URL: http://backend:8000/api/v1
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+
+  # Off by default. Only useful with RUN_WORKER_IN_API=false on the backend, to keep
+  # ingestion out of the API process or to run several at once (docker compose
+  # --profile worker up -d --scale worker=2).
+  worker:
+    profiles: ["worker"]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    image: kg-rag-backend:latest
+    restart: unless-stopped
+    command: ["python", "worker.py"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env, at least 8 characters}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: kgrag
+      POSTGRES_DB: kgrag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_URL: ""
+      UPLOAD_DIR: /app/uploads
+      # The backend already migrated; two of them at once fight over the same tables.
+      RUN_MIGRATIONS: "false"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - kg_rag_uploads:/app/uploads
+      - kg_rag_model_cache:/home/app/.cache/huggingface
+
+volumes:
+  # `name:` pins the real Docker volume name, so these are the volumes README section 3
+  # created rather than new ones prefixed with the project name.
+  qdrant_storage:
+    name: qdrant_storage
+  kg_rag_neo4j_data:
+    name: kg_rag_neo4j_data
+  kg_rag_neo4j_logs:
+    name: kg_rag_neo4j_logs
+  kg_rag_postgres:
+    name: kg_rag_postgres
+  # These two are new: outside Docker the uploads live in backend/uploads/ and the
+  # models in the host's own Hugging Face cache.
+  kg_rag_uploads:
+    name: kg_rag_uploads
+  kg_rag_model_cache:
+    name: kg_rag_model_cache

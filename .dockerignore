@@ -1,0 +1,37 @@
+# The build context for both images is the repository root (see docker/*.Dockerfile),
+# so this one file decides what the daemon ever sees. Keys, uploaded PDFs and the
+# host virtualenv are the three things that must never reach an image layer.
+
+.git
+.github
+.gitignore
+
+# Secrets. .env is mounted at run time by docker-compose.yml, never copied in.
+.env
+.env.*
+
+# A host virtualenv is built for this laptop's paths and would shadow site-packages.
+.venv*
+venv
+
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.egg-info
+
+# Uploaded documents live in a volume, not in the image.
+backend/uploads
+**/*.pdf
+
+# Generated at run time: pyvis writes its vendored JS/CSS next to the graph page.
+frontend/lib
+
+# Local tooling and notes, none of it needed to run the app.
+.claude
+.kyros
+.vscode
+.playwright-mcp
+.mcp.json
+KG-RAG.md
+*.log

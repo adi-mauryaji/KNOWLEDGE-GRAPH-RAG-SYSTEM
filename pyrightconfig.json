@@ -4,6 +4,7 @@
   "exclude": [".venv312", "**/__pycache__", "frontend/lib"],
   "executionEnvironments": [
     { "root": "backend" },
-    { "root": "frontend" }
+    { "root": "frontend" },
+    { "root": "docker", "extraPaths": ["backend"] }
   ]
 }
