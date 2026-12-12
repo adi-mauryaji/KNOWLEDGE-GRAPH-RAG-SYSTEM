@@ -21,6 +21,26 @@ async def ingest_document(context: procrastinate.JobContext, doc_id: str, tenant
     await ingestion.run_pipeline(doc_id, tenant_id)
 
 
+async def prune_usage_counters(context: procrastinate.JobContext, timestamp: int) -> None:
+    """Drops closed quota windows (ADR-043). Hourly, not per minute: a minute window is
+    1440 rows a day per tenant per bucket, so the table grows slowly and a delete that
+    scans an index once an hour is cheaper than one that runs 60 times for nothing.
+
+    A deployment with quotas off still runs this, and it is then a no-op against an empty
+    table - cheaper than making the schedule depend on a setting the worker would have to
+    re-read, and it also cleans up after quotas are switched back off."""
+    from datetime import datetime, timezone
+    from api.quotas import prune_before
+    from utils.config import get_settings
+    usage = context.additional_context.get("usage")
+    if usage is None:
+        return
+    cutoff = prune_before(datetime.now(timezone.utc), get_settings())
+    dropped = await usage.prune(cutoff)
+    if dropped:
+        logger.info(f"Pruned {dropped} closed quota window(s) before {cutoff.isoformat()}")
+
+
 async def retry_stalled_jobs(context: procrastinate.JobContext, timestamp: int) -> None:
     """A worker that died mid-job stops sending heartbeats; put its jobs back in the queue"""
     manager = context.app.job_manager
@@ -38,6 +58,9 @@ def create_queue_app(database_url: URL) -> procrastinate.App:
     stalled = app.task(name=f"{NAMESPACE}:retry_stalled_jobs", queueing_lock="retry_stalled_jobs",
                        pass_context=True)(retry_stalled_jobs)
     app.periodic(cron="* * * * *")(stalled)
+    prune = app.task(name=f"{NAMESPACE}:prune_usage_counters", queueing_lock="prune_usage_counters",
+                     pass_context=True)(prune_usage_counters)
+    app.periodic(cron="7 * * * *")(prune)
     return app
 
 

@@ -4,8 +4,9 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from core.ports import ApiKeyStore, Reranker, Telemetry
+from core.ports import ApiKeyStore, Reranker, Telemetry, UsageStore
 from db.api_key_store import PostgresApiKeyStore
+from db.usage_store import PostgresUsageStore
 from db.document_repository import PostgresDocumentRepository
 from db.session import create_engine, create_session_factory
 from embeddings.embedder_factory import get_embedder
@@ -53,6 +54,7 @@ class Services:
     graph_store: Neo4jGraphStore  # graph view route
     reranker: Reranker  # the API warms it at startup; the first question would pay otherwise
     api_keys: ApiKeyStore  # resolves a request's key to its tenant (api/tenancy.py)
+    usage: UsageStore  # counts a tenant's chat and upload requests (api/quotas.py)
 
 
 def build_reranker(settings: Settings):
@@ -134,4 +136,5 @@ def build_services(settings: Settings) -> Services:
     chat = ChatService(stack.retriever, get_llm(), telemetry=stack.telemetry)
     return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app,
                     graph_store=stack.graph_store, reranker=stack.reranker,
-                    api_keys=PostgresApiKeyStore(sessions))
+                    api_keys=PostgresApiKeyStore(sessions),
+                    usage=PostgresUsageStore(sessions))

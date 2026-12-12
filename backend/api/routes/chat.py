@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Depends, Request
 
-from api.tenancy import TenantId
+from api.quotas import ChatQuota
 from services.chat_service import ChatService
 from models.chat import ChatRequest, ChatResponse
 
@@ -17,7 +17,9 @@ def get_chat_service(http_request: Request) -> ChatService:
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest, service: Annotated[ChatService, Depends(get_chat_service)],
-               tenant_id: TenantId):
+               tenant_id: ChatQuota):
+    # ChatQuota resolves the tenant AND charges it one chat request (ADR-043). It is one
+    # dependency rather than two so a handler cannot charge one tenant and answer another.
 
     start_time = time.time()
 

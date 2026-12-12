@@ -161,3 +161,34 @@ class InMemoryApiKeyStore:
 
     async def list_keys(self, tenant_id: str | None = None) -> list[ApiKeyInfo]:
         return [row for row in self.rows if tenant_id is None or row.tenant_id == tenant_id]
+
+
+class InMemoryUsageStore:
+    """The UsageStore port without Postgres (ADR-043).
+
+    The real adapter's whole correctness is that its increment is one atomic statement, and
+    a dict cannot demonstrate that - so this fake does not pretend to. What it does promise
+    is the same CONTRACT: the number it returns includes the call that asked, which is what
+    every caller depends on. `calls` records what was charged so a test can assert that a
+    refused request still consumed its slot.
+    """
+
+    def __init__(self):
+        self.counts: dict[tuple[str, str, int, datetime], int] = {}
+        self.calls: list[tuple[str, str, int]] = []
+        self.fail = False  # set by a test to prove the HTTP seam fails OPEN
+
+    async def increment(self, tenant_id: str, bucket: str, window_seconds: int,
+                        window_start: datetime) -> int:
+        if self.fail:
+            raise RuntimeError("usage store unavailable")
+        self.calls.append((tenant_id, bucket, window_seconds))
+        key = (tenant_id, bucket, window_seconds, window_start)
+        self.counts[key] = self.counts.get(key, 0) + 1
+        return self.counts[key]
+
+    async def prune(self, older_than: datetime) -> int:
+        stale = [k for k in self.counts if k[3] < older_than]
+        for k in stale:
+            del self.counts[k]
+        return len(stale)

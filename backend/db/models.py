@@ -94,3 +94,23 @@ class ApiKeyRow(Base):
     label: Mapped[str] = mapped_column(Text, server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class UsageCounterRow(Base):
+    """One tenant's count of one operation in one fixed window (ADR-043).
+
+    The primary key IS the identity of a window, which is what makes the increment a single
+    atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` instead of a read and a write.
+    No surrogate id: there is nothing else to reference it by, and a uuid here would let two
+    rows describe the same window.
+    """
+    __tablename__ = "usage_counters"
+    # Pruning scans by window_start, and every lookup is by the full key, so one index on
+    # window_start is the whole access pattern beyond the primary key.
+    __table_args__ = (Index("usage_counters_window_start_idx", "window_start"),)
+
+    tenant_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    bucket: Mapped[str] = mapped_column(Text, primary_key=True)
+    window_seconds: Mapped[int] = mapped_column(Integer, primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, server_default="0")

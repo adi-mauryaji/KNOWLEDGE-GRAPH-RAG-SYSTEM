@@ -18,7 +18,7 @@ async def main() -> None:
     services = build_services(settings)
     await check_schema(services.engine)
     async with services.queue_app.open_async():
-        await services.queue_app.run_worker_async(additional_context={"ingestion": services.ingestion})
+        await services.queue_app.run_worker_async(additional_context={"ingestion": services.ingestion, "usage": services.usage})
     await services.engine.dispose()
 
 

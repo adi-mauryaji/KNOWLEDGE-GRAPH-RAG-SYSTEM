@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -68,6 +69,27 @@ class ApiKeyStore(Protocol):
     async def revoke(self, prefix: str) -> bool: ...
 
     async def list_keys(self, tenant_id: str | None = None) -> list[ApiKeyInfo]: ...
+
+
+class UsageStore(Protocol):
+    """Counts a tenant's costly operations per fixed window, so a key can be budgeted (ADR-043).
+
+    `increment` must be ATOMIC and return the count INCLUDING this call. A read-then-write
+    store would let two concurrent requests both see the limit minus one and both pass, which
+    is the only failure mode a quota has that a test would not notice - under load it simply
+    leaks, quietly, in the direction of serving too much.
+
+    The count is per (tenant, bucket, window), never per key: two keys of one tenant share
+    its budget, because the budget belongs to whoever the corpus belongs to and a client that
+    wanted more by minting a second key would otherwise get it.
+    """
+
+    async def increment(self, tenant_id: str, bucket: str, window_seconds: int,
+                        window_start: datetime) -> int: ...
+
+    async def prune(self, older_than: datetime) -> int:
+        """Drops windows that have closed; a minute window is 1440 rows a day per bucket."""
+        ...
 
 
 class BlobStore(Protocol):

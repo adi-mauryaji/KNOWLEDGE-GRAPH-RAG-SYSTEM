@@ -99,6 +99,15 @@ services:
       # single-user demo. Set AUTH_REQUIRED=true in .env before anyone but you can reach
       # the API, and mint keys with: cd backend && python manage_keys.py create <tenant>
       AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+      # Per-tenant quotas (ADR-043) on /chat and /upload. OFF by default, and the reason
+      # is semantic: with AUTH_REQUIRED false every request IS the default tenant, so an
+      # enabled quota would be one global throttle rather than a budget per client. Turn
+      # the two on together. A limit of 0 switches that one window off.
+      QUOTA_ENABLED: ${QUOTA_ENABLED:-false}
+      QUOTA_CHAT_PER_MINUTE: ${QUOTA_CHAT_PER_MINUTE:-15}
+      QUOTA_CHAT_PER_DAY: ${QUOTA_CHAT_PER_DAY:-300}
+      QUOTA_UPLOAD_PER_MINUTE: ${QUOTA_UPLOAD_PER_MINUTE:-5}
+      QUOTA_UPLOAD_PER_DAY: ${QUOTA_UPLOAD_PER_DAY:-50}
     depends_on:
       postgres:
         condition: service_healthy

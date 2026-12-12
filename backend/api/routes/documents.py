@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Request
 
+from api.quotas import UploadQuota
 from api.tenancy import TenantId
 from core.ids import uuid7
 from models.chat import DocumentUploadResponse
@@ -22,7 +23,9 @@ Ingestion = Annotated[IngestionService, Depends(get_ingestion_service)]
 async def upload_document(
     file: Annotated[UploadFile, File()],
     service: Ingestion,
-    tenant_id: TenantId,
+    # Charged before the file is validated, like auth: a request that arrives has already
+    # cost the body read, and refunding would make the handler know about quotas (ADR-043).
+    tenant_id: UploadQuota,
 ):
 
     # Validation --Jo sari mangti hain

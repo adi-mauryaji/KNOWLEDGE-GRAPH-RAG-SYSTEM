@@ -82,6 +82,25 @@ class Settings(BaseSettings):
     AUTH_REQUIRED: bool = False
 
 
+    # Per-tenant quotas (ADR-043): the two routes that cost real work are counted against
+    # the tenant its key resolves to. OFF by default, and the reason is semantic rather than
+    # convenient - with AUTH_REQUIRED false every request IS the default tenant, so an
+    # enabled quota would be one global throttle on the deployment and not a budget per
+    # client. Turn both on together. A limit of 0 or less switches that one window off, so
+    # a daily ceiling can run without a per-minute one.
+    # The numbers are shaped by what the deployment itself has to live inside: the Gemini
+    # free tier is 15 requests a MINUTE and 500 a DAY (ADR-028), and one answered question
+    # costs 1 generate call, so 300 a day leaves the measuring harness its room.
+    QUOTA_ENABLED: bool = False
+    QUOTA_CHAT_PER_MINUTE: int = 15
+    QUOTA_CHAT_PER_DAY: int = 300
+    QUOTA_UPLOAD_PER_MINUTE: int = 5
+    QUOTA_UPLOAD_PER_DAY: int = 50
+    # Closed windows are dropped by a periodic job; a minute window is 1440 rows a day per
+    # tenant per bucket, so the table is a bounded cost only because this runs.
+    QUOTA_RETAIN_HOURS: int = 48
+
+
     # Job queue (ADR-006): the API process also runs the ingestion worker unless
     # this is false; then start `python worker.py` from backend/ separately
 

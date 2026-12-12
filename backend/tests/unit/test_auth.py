@@ -13,7 +13,7 @@ would hand the demo corpus to a client whose key had a typo in it.
 import pytest
 from fastapi.testclient import TestClient
 
-from api import tenancy
+from api import quotas, tenancy
 from fakes import FakeJobQueue, InMemoryApiKeyStore, InMemoryDocumentRepository
 from main import app
 from test_ports import make_ingestion
@@ -36,6 +36,9 @@ def api(tmp_path, monkeypatch):
     """The real app with fake services behind it, and a settings object the test owns."""
     settings = make_settings()
     monkeypatch.setattr(tenancy, "get_settings", lambda: settings)
+    # /upload is charged against a quota now (ADR-043); these tests are about auth,
+    # so the quota reads the same settings object and stays off.
+    monkeypatch.setattr(quotas, "get_settings", lambda: settings)
     repo, jobs = InMemoryDocumentRepository(), FakeJobQueue()
     keys = InMemoryApiKeyStore()
     app.state.ingestion_service = make_ingestion(tmp_path, repository=repo, jobs=jobs)
