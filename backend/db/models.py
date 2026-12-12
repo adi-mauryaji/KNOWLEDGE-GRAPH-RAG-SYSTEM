@@ -76,3 +76,21 @@ class IngestionStageRow(Base):
     error: Mapped[str | None] = mapped_column(Text)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ApiKeyRow(Base):
+    """One API key, as a hash. The key itself is never stored (core/api_keys.py)."""
+    __tablename__ = "api_keys"
+    # The prefix is a lookup handle, not a secret, and NOT unique: two rows behind one
+    # prefix (1 in 2**48) would just mean `tenant_for_key` compares the hash of each, so
+    # there is nothing to guard against - and a unique index here would instead turn that
+    # collision into a failed `create`. The hash is what must be unique.
+    __table_args__ = (Index("api_keys_prefix_idx", "prefix"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(Text)
+    prefix: Mapped[str] = mapped_column(Text)
+    key_hash: Mapped[str] = mapped_column(Text, unique=True)
+    label: Mapped[str] = mapped_column(Text, server_default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

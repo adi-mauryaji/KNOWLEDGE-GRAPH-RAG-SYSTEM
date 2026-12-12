@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    from core.api_keys import ApiKeyInfo
     from llama_index.core import Document
     from models.document import Chunk, DocumentMetadata, JobInfo, RetrievedChunk
     from models.graph import Entity, ExtractionResult, Relationship
@@ -48,6 +49,25 @@ class JobQueue(Protocol):
     async def enqueue_ingestion(self, doc_id: str, tenant_id: str) -> int: ...
 
     async def latest_job(self, doc_id: str) -> JobInfo | None: ...
+
+
+class ApiKeyStore(Protocol):
+    """Resolves a presented API key to the tenant it belongs to (ADR-041).
+
+    `tenant_for_key` is the only member on the request path, and it is the only thing the
+    HTTP seam is allowed to ask: a store that answered "is this key valid" separately from
+    "whose is it" would let a caller authenticate as one tenant and read another's.
+    """
+
+    async def tenant_for_key(self, key: str) -> str | None: ...
+
+    async def create(self, tenant_id: str, label: str = "") -> str:
+        """Mints a key, stores its hash and returns the key - the only time it exists."""
+        ...
+
+    async def revoke(self, prefix: str) -> bool: ...
+
+    async def list_keys(self, tenant_id: str | None = None) -> list[ApiKeyInfo]: ...
 
 
 class BlobStore(Protocol):

@@ -1,7 +1,10 @@
 """In-memory adapters for unit tests. Each one passes the same contract tests
-as its real adapter (test_document_repository.py)."""
+as its real adapter (test_document_repository.py, test_api_key_store.py)."""
+from dataclasses import replace
+from datetime import datetime, timezone
 from typing import Literal
 
+from core.api_keys import ApiKeyInfo, matches, mint, prefix_of
 from core.ports import INGESTION_STAGES
 from models.document import Chunk, DocumentMetadata, JobInfo, RetrievedChunk
 
@@ -120,3 +123,41 @@ class FakeGraphSearch:
 
     def subgraph(self, tenant_id, doc_id=None, entity_type=None, limit=100):
         return {"nodes": [], "edges": []}
+
+
+class InMemoryApiKeyStore:
+    """The ApiKeyStore port without Postgres. Stores hashes, like the real one: a fake that
+    kept the keys themselves would let a test pass that the Postgres adapter fails."""
+
+    def __init__(self):
+        self.rows: list[ApiKeyInfo] = []
+        self.hashes: dict[str, str] = {}  # key_hash -> prefix
+
+    async def tenant_for_key(self, key: str) -> str | None:
+        prefix = prefix_of(key)
+        if prefix is None:
+            return None
+        for row in self.rows:
+            if row.prefix == prefix and row.active and matches(key, self._hash_of(row.prefix)):
+                return row.tenant_id
+        return None
+
+    def _hash_of(self, prefix: str) -> str:
+        return next(h for h, p in self.hashes.items() if p == prefix)
+
+    async def create(self, tenant_id: str, label: str = "") -> str:
+        minted = mint()
+        self.hashes[minted.key_hash] = minted.prefix
+        self.rows.append(ApiKeyInfo(prefix=minted.prefix, tenant_id=tenant_id, label=label,
+                                    created_at=datetime.now(timezone.utc)))
+        return minted.key
+
+    async def revoke(self, prefix: str) -> bool:
+        for i, row in enumerate(self.rows):
+            if row.prefix == prefix and row.active:
+                self.rows[i] = replace(row, revoked_at=datetime.now(timezone.utc))
+                return True
+        return False
+
+    async def list_keys(self, tenant_id: str | None = None) -> list[ApiKeyInfo]:
+        return [row for row in self.rows if tenant_id is None or row.tenant_id == tenant_id]

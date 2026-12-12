@@ -72,9 +72,14 @@ class Settings(BaseSettings):
     POSTGRES_URL: str | None = None
 
 
-    # Tenancy: every request uses this tenant until auth arrives (ADR-003, Phase 3)
+    # Tenancy (ADR-003, ADR-041): a request's tenant comes from its API key. With
+    # AUTH_REQUIRED false a request without a key is the default tenant, which is what
+    # keeps the single-user demo, the eval harness and the test suite working; a request
+    # WITH a key is always resolved, and an unknown key is always 401, never a silent
+    # downgrade to this tenant. Set it true before anyone but the operator can reach the API.
 
     DEFAULT_TENANT_ID: str = "default"
+    AUTH_REQUIRED: bool = False
 
 
     # Job queue (ADR-006): the API process also runs the ingestion worker unless

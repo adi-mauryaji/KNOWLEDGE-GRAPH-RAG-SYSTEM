@@ -95,6 +95,10 @@ services:
       # The ingestion worker runs inside the API process. For a separate one, set this
       # to false and start the worker service: docker compose --profile worker up -d
       RUN_WORKER_IN_API: "true"
+      # Auth (ADR-041). false: a request without a key is DEFAULT_TENANT_ID - the
+      # single-user demo. Set AUTH_REQUIRED=true in .env before anyone but you can reach
+      # the API, and mint keys with: cd backend && python manage_keys.py create <tenant>
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -122,6 +126,9 @@ services:
     restart: unless-stopped
     environment:
       BACKEND_API_URL: http://backend:8000/api/v1
+      # Empty unless the backend runs with AUTH_REQUIRED=true, in which case this UI needs
+      # a key of its own: cd backend && python manage_keys.py create <tenant>
+      BACKEND_API_KEY: ${BACKEND_API_KEY:-}
     depends_on:
       backend:
         condition: service_healthy

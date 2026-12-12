@@ -11,6 +11,7 @@ Upload PDFs and ask questions about them. The system searches a vector database 
 - **Cited answers:** generates answers with Gemini or OpenAI and links them back to their sources.
 - **Graph view:** explores the extracted entities and relationships in an interactive Streamlit page.
 - **Local embeddings:** can use BGE embeddings on your own machine, with no embedding API costs.
+- **Tenants:** an API key decides whose documents a request can see, and every store is scoped by it.
 
 ## How it works
 
@@ -277,9 +278,45 @@ and therefore not in the image.
 2. **Chat:** ask a question about your documents and check the citations under the answer.
 3. **Graph:** generate an interactive view of the extracted entities and relationships.
 
+## Tenants and API keys
+
+Every document, chunk, vector and graph node carries a `tenant_id`, and a request's tenant
+comes from its API key:
+
+```bash
+cd backend
+python manage_keys.py create acme --label "Acme web app"   # prints the key once
+python manage_keys.py list                                 # prefixes, never keys
+python manage_keys.py revoke 66de65f0918c                  # by prefix, effective at once
+```
+
+With only the containers running, the same command works inside the backend:
+`docker compose exec backend python manage_keys.py list`.
+
+A key looks like `kgr_<prefix>_<secret>` and is sent as `Authorization: Bearer <key>`. Only
+its SHA-256 hash is stored, so the key cannot be read back out of the database — if it is
+lost, revoke it and mint another. The `prefix` is a lookup handle, not a secret: it is what
+`list` and `revoke` use.
+
+`AUTH_REQUIRED` decides what happens to a request that carries no key at all:
+
+| `AUTH_REQUIRED` | No key | Valid key | Unknown, revoked or unsupported credentials |
+|---|---|---|---|
+| `false` (default) | `DEFAULT_TENANT_ID` | its tenant | `401` |
+| `true` | `401` | its tenant | `401` |
+
+So the single-user demo keeps working with no key, and a key with a typo in it is always
+refused rather than quietly served the default tenant's documents. Turn `AUTH_REQUIRED=true`
+on before anyone but you can reach the API; documents uploaded before that belong to
+`default`, so a key minted for `default` still sees them. `/health` is not tenant-scoped, so
+the container's health check needs no key.
+
+To give the Streamlit UI a key, set `BACKEND_API_KEY` in `.env`.
+
 ## API
 
-The base URL is `http://localhost:8000`. Full request and response details are at `/docs`.
+The base URL is `http://localhost:8000`. Full request and response details are at `/docs`,
+where the **Authorize** button sends the bearer key.
 
 | Method | Path | Description |
 |---|---|---|
@@ -297,6 +334,10 @@ curl -X POST http://localhost:8000/api/v1/upload -F "file=@paper.pdf"
 curl -X POST http://localhost:8000/api/v1/chat \
   -H "Content-Type: application/json" \
   -d '{"query": "What is the main contribution of this paper?", "top_k": 5}'
+
+# the same two, as a tenant (required once AUTH_REQUIRED=true)
+curl -X POST http://localhost:8000/api/v1/upload \
+  -H "Authorization: Bearer $KGRAG_KEY" -F "file=@paper.pdf"
 ```
 
 In a chat request, `query` can be up to 500 characters, `top_k` can be 1 to 20 (default 5), an optional `doc_ids` list limits every search to specific documents, and `include_graph_context: false` leaves out the graph search. `vector_weight` is accepted but ignored, because rank fusion replaced weighted scores.
@@ -342,11 +383,13 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `EXTRACTION_SKIP_REFERENCES` | `true` | Skip entity extraction on bibliography chunks. They stay in Qdrant and stay findable by dense and BM25 search; only the graph skips them |
 | `EXTRACTION_REFERENCE_MARKERS` | `3` | Citation markers (`vol.`, `pp.`, `doi:`, `[Online]`, ...) a chunk needs to count as a reference list. `0` disables the filter |
 | `EXTRACTION_RETRY_MAX_WAIT` | `70.0` | Longest single wait between those retries, in seconds |
+| `AUTH_REQUIRED` | `false` | `true` makes an API key mandatory on every `/api/v1` route. Either way a key that is presented must resolve, so a wrong one is `401` |
+| `DEFAULT_TENANT_ID` | `default` | The tenant of a request with no key, while `AUTH_REQUIRED` is `false` |
 | `RUN_WORKER_IN_API` | `true` | Runs the upload worker inside the backend. Set to `false` and run `python worker.py` to keep them separate |
 | `UPLOAD_DIR` | `/app/uploads` | Folder for uploaded PDFs, kept as `<tenant>/<doc_id>.pdf`. Use `uploads` when running locally |
 | `MAX_FILE_SIZE_MB` | `50` | Largest PDF the upload accepts |
 
-The frontend reads one setting from its environment: `BACKEND_API_URL`, which defaults to `http://localhost:8000/api/v1`.
+The frontend reads two settings from its environment: `BACKEND_API_URL`, which defaults to `http://localhost:8000/api/v1`, and `BACKEND_API_KEY`, which is empty by default and is sent as a bearer key on every call when set.
 
 **If you change the embedding model:** existing vectors won't match the new size, and the backend will refuse to start. Set a new `COLLECTION_NAME`, or delete the old collection, and upload your documents again.
 
@@ -403,11 +446,13 @@ what the numbers mean.
 │   ├── core/ports.py       # Interfaces the services depend on
 │   ├── api/routes/         # Upload, document, chat and graph endpoints
 │   ├── services/           # Ingestion, chat and citation logic
-│   ├── db/                 # Postgres tables and document repository
+│   ├── db/                 # Postgres tables, document repository, API key store
 │   ├── migrations/         # Alembic migrations (alembic upgrade heads)
 │   ├── jobs/               # Job queue (Procrastinate) and the upload task
 │   ├── storage/            # File storage for uploaded PDFs (local folder)
 │   ├── worker.py           # Optional separate worker process
+│   ├── manage_keys.py      # Mint, list and revoke API keys (operator CLI)
+│   ├── api/tenancy.py      # Which tenant a request is: the bearer key, resolved
 │   ├── ingestion/          # PDF loading, text cleaning, chunking
 │   ├── embeddings/         # OpenAI, BGE and Gemini embedders
 │   ├── vector_store/       # Qdrant client and vector search
@@ -446,6 +491,10 @@ what the numbers mean.
 | Postgres `password authentication failed` | `POSTGRES_PASSWORD` doesn't match the password the Postgres data volume was created with. |
 | Gemini model error | Set `GEMINI_CHAT_MODEL` in `.env` to a model that's currently available. |
 | Connection error on a Streamlit page | Make sure the backend is running. If it's on another address, set `BACKEND_API_URL`. |
+| `401 unknown or revoked API key` | The key is not in `python manage_keys.py list`, or its state is `revoked`. Mint a new one; a lost key cannot be recovered, only replaced. |
+| `401 an API key is required` | `AUTH_REQUIRED=true` and the request carried no key. Send `Authorization: Bearer <key>`, or set `BACKEND_API_KEY` for the Streamlit UI. |
+| `503 this deployment cannot verify API keys` | The app started without a key store, so a key cannot be checked and the request is refused rather than served as the default tenant. Normally means `main.py` was started with a hand-built `app.state`. |
+| `401` on every request after turning auth on | Documents uploaded before auth belong to `DEFAULT_TENANT_ID`. Mint a key for that tenant: `python manage_keys.py create default`. |
 | `docker compose up`: `container name "/kg-rag-qdrant" is already in use` | The hand-made container of setup step 3 holds that name. `docker rm kg-rag-qdrant kg-rag-neo4j kg-rag-postgres` while they are stopped; the data is in the volumes. |
 | `required variable NEO4J_PASSWORD is missing a value` | Compose found no `.env` in the project root, or no `NEO4J_PASSWORD` in it. Neo4j needs at least 8 characters. |
 | `kg-rag-backend` logs `Qdrant/Neo4j/Postgres did not become ready` | That database did not come up. `docker compose logs neo4j` says why; Neo4j alone can take a minute on a cold volume, and the wait allows three. |

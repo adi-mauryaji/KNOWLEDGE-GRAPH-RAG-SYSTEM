@@ -31,6 +31,9 @@ async def lifespan(app: FastAPI):
     app.state.ingestion_service = services.ingestion
     app.state.chat_service = services.chat
     app.state.graph_store = services.graph_store
+    # api/tenancy.py reads this to resolve a request's key; without it a request that
+    # presents one is refused with 503 rather than served as the default tenant.
+    app.state.api_keys = services.api_keys
     # The embedder is already loaded by `build_services`; the reranker loads its model on
     # first use, so without this the first question pays 2.9 s for the load, or ~20 s for
     # the download on a fresh container (measured 2026-12-12). In a thread because the load

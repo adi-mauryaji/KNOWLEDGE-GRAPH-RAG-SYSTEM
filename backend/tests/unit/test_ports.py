@@ -26,8 +26,10 @@ from retrieval.citation_retriever import CitationRetriever
 from retrieval.context_builder import ContextBuilder
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.reranker import PassThroughReranker
+from db.api_key_store import PostgresApiKeyStore
 from db.document_repository import PostgresDocumentRepository
-from fakes import FakeGraphSearch, FakeJobQueue, FakeVectorIndex, InMemoryDocumentRepository, chunk
+from fakes import (FakeGraphSearch, FakeJobQueue, FakeVectorIndex, InMemoryApiKeyStore,
+                   InMemoryDocumentRepository, chunk)
 from jobs.procrastinate_queue import ProcrastinateJobQueue
 from storage.local_blob_store import LocalBlobStore
 from services.chat_service import NO_ANSWER, ChatService
@@ -37,6 +39,7 @@ from vector_store.vector_retriever import VectorRetriever
 ADAPTERS = [
     (ports.DocumentRepository, PostgresDocumentRepository),
     (ports.DocumentRepository, InMemoryDocumentRepository),
+    (ports.ApiKeyStore, PostgresApiKeyStore), (ports.ApiKeyStore, InMemoryApiKeyStore),
     (ports.JobQueue, ProcrastinateJobQueue), (ports.JobQueue, FakeJobQueue),
     (ports.BlobStore, LocalBlobStore),
     (ports.LLMGateway, OpenAILLM), (ports.LLMGateway, GeminiLLM),

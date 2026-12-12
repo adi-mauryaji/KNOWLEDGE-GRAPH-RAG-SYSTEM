@@ -1,17 +1,11 @@
 """Contract tests for the DocumentRepository port (ADR-003 decision 10): the same
-tests run against the in-memory fake and against Postgres. The Postgres run uses
-a fresh `<POSTGRES_DB>_test` database migrated to both heads (ours and
-Procrastinate's); at the end our branch goes back to base and the database is
-dropped. Skipped when Postgres is not reachable."""
+tests run against the in-memory fake and against Postgres. The `postgres_url` and
+`backend` fixtures live in conftest.py, because test_api_key_store.py runs the same
+two ways against the same test database. Skipped when Postgres is not reachable."""
 import uuid
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-import psycopg
 import pytest
-from alembic import command
-from alembic.config import Config
-from psycopg import sql
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -21,45 +15,9 @@ from core.ids import uuid7
 from core.ports import INGESTION_STAGES
 from db.document_repository import PostgresDocumentRepository
 from db.models import Base, is_app_object
-from db.session import ALEMBIC_INI, create_session_factory
+from db.session import create_session_factory
 from fakes import InMemoryDocumentRepository
 from models.document import Chunk, DocumentMetadata
-from utils.config import get_settings
-
-
-def _alembic(url, revision, action):
-    cfg = Config(str(ALEMBIC_INI))
-    cfg.attributes["url"] = url
-    # env.py calls asyncio.run(); keep it off any running event loop
-    with ThreadPoolExecutor(1) as pool:
-        pool.submit(getattr(command, action), cfg, revision).result()
-
-
-def _admin(statement: sql.Composed, admin_url: str) -> None:
-    with psycopg.connect(admin_url, autocommit=True, connect_timeout=3) as conn:
-        conn.execute(statement)
-
-
-@pytest.fixture(scope="session")
-def postgres_url():
-    app_url = get_settings().database_url
-    url = app_url.set(database=f"{app_url.database}_test")
-    admin = app_url.set(drivername="postgresql").render_as_string(hide_password=False)
-    name = sql.Identifier(str(url.database))
-    try:
-        _admin(sql.SQL("drop database if exists {} with (force)").format(name), admin)
-        _admin(sql.SQL("create database {}").format(name), admin)
-    except psycopg.OperationalError as e:
-        pytest.skip(f"Postgres not reachable: {e}")
-    _alembic(url, "heads", "upgrade")
-    yield url
-    _alembic(url, "kgrag@base", "downgrade")  # our branch; Procrastinate's SQL migrations are one-way
-    _admin(sql.SQL("drop database {} with (force)").format(name), admin)
-
-
-@pytest.fixture(params=["memory", pytest.param("postgres", marks=pytest.mark.integration)])
-def backend(request):
-    return request.getfixturevalue("postgres_url") if request.param == "postgres" else None
 
 
 @pytest.fixture

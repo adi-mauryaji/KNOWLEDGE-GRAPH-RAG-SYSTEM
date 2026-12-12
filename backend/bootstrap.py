@@ -4,7 +4,8 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from core.ports import Reranker, Telemetry
+from core.ports import ApiKeyStore, Reranker, Telemetry
+from db.api_key_store import PostgresApiKeyStore
 from db.document_repository import PostgresDocumentRepository
 from db.session import create_engine, create_session_factory
 from embeddings.embedder_factory import get_embedder
@@ -51,6 +52,7 @@ class Services:
     queue_app: procrastinate.App  # opened by the API or the worker process
     graph_store: Neo4jGraphStore  # graph view route
     reranker: Reranker  # the API warms it at startup; the first question would pay otherwise
+    api_keys: ApiKeyStore  # resolves a request's key to its tenant (api/tenancy.py)
 
 
 def build_reranker(settings: Settings):
@@ -94,7 +96,8 @@ def build_retrieval_stack(settings: Settings) -> RetrievalStack:
 
 def build_services(settings: Settings) -> Services:
     engine = create_engine(settings.database_url)
-    repository = PostgresDocumentRepository(create_session_factory(engine))
+    sessions = create_session_factory(engine)
+    repository = PostgresDocumentRepository(sessions)
     queue_app = create_queue_app(settings.database_url)
     stack = build_retrieval_stack(settings)
 
@@ -118,4 +121,5 @@ def build_services(settings: Settings) -> Services:
     )
     chat = ChatService(stack.retriever, get_llm(), telemetry=stack.telemetry)
     return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app,
-                    graph_store=stack.graph_store, reranker=stack.reranker)
+                    graph_store=stack.graph_store, reranker=stack.reranker,
+                    api_keys=PostgresApiKeyStore(sessions))
