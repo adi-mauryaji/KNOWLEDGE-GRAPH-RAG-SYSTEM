@@ -239,9 +239,16 @@ Things worth knowing:
   non-Docker runs share one configuration. `NEO4J_PASSWORD` and `POSTGRES_PASSWORD` have to
   be set in it, or Compose stops and says which one is missing. Nothing is copied into an
   image: no key is ever in a layer.
-- **The first build downloads about 700 MB** of Python packages, most of it PyTorch, and
-  takes a few minutes. The first question then downloads the embedding model (about 130 MB)
-  and the reranker (about 90 MB) into the `kg_rag_model_cache` volume, once.
+- **The first build downloads about 700 MB** of Python packages, most of it PyTorch (a
+  196 MB CPU-only wheel), and takes a few minutes. The images come out at about 2.5 GB
+  for the backend and 1.1 GB for the frontend.
+- **The first start then downloads the embedding model** (129 MB) before the API answers
+  anything, because the embedder is built at startup, and the first question downloads the
+  reranker (88 MB). Both go into the `kg_rag_model_cache` volume and are never downloaded
+  again, so a later start is about 20 seconds. On the first run `docker compose up -d`
+  looks like it has hung: it is waiting for the backend to report healthy before starting
+  the UI, and the health check allows ten minutes for exactly this. `docker compose logs -f
+  backend` shows where it is.
 - **The migrations run on their own.** The backend waits for all three databases, runs
   `alembic upgrade heads`, and only then starts. The waiting is
   `docker/wait_for_services.py`, because the API's own startup has no retry: it calls

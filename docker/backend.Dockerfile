@@ -33,13 +33,23 @@ RUN chmod +x /usr/local/bin/entrypoint-backend.sh
 # pytest tests/unit -q` then runs the suite against the real databases.
 COPY --chown=app:app backend/ /app/
 
-RUN mkdir -p /app/uploads && chown app:app /app/uploads
+# Both of these are volumes in compose, and a named volume is initialised from the
+# image: a path the image does not have arrives owned by root, and the app user
+# cannot write to it. That is a PermissionError on the first model download, from
+# inside transformers, long after the container looked like it had started.
+RUN mkdir -p /app/uploads /home/app/.cache/huggingface \
+ && chown -R app:app /app/uploads /home/app/.cache
 
 USER app
 EXPOSE 8000
 
-# start-period covers the wait for Neo4j (30-60s cold) and the migration.
-HEALTHCHECK --interval=15s --timeout=5s --start-period=180s --retries=5 \
+# start-period has to cover the whole cold start, not just the ordinary one: waiting
+# for Neo4j (30-60s), the migration, and - the first time, or after the model cache
+# volume is cleared - the BGE download, measured at 129 MB and several minutes on this
+# connection. A failure inside the start period leaves the container "starting"; past
+# it, five failures mark it unhealthy, and the frontend's depends_on then refuses to
+# start a UI whose backend is merely still warming up.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=600s --retries=5 \
     CMD python -c "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"
 
 ENTRYPOINT ["/usr/local/bin/entrypoint-backend.sh"]
