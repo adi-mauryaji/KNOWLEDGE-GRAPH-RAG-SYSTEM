@@ -168,6 +168,11 @@ class CitationExpansion(Protocol):
 class Reranker(Protocol):
     def rerank(self, chunks: list[RetrievedChunk], query: str) -> list[RetrievedChunk]: ...
 
+    # On the port because startup calls it without asking which adapter it got. A reranker
+    # that loads a model on first use makes the first question pay for it, and that cost is
+    # the largest single stage of a question (measured 2026-12-12).
+    def warm(self) -> None: ...
+
 
 @dataclass
 class Retrieval:

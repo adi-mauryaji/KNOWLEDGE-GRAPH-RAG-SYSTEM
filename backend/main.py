@@ -31,6 +31,11 @@ async def lifespan(app: FastAPI):
     app.state.ingestion_service = services.ingestion
     app.state.chat_service = services.chat
     app.state.graph_store = services.graph_store
+    # The embedder is already loaded by `build_services`; the reranker loads its model on
+    # first use, so without this the first question pays 2.9 s for the load, or ~20 s for
+    # the download on a fresh container (measured 2026-12-12). In a thread because the load
+    # is CPU-bound and blocking, and off the event loop is where blocking work belongs.
+    await asyncio.to_thread(services.reranker.warm)
     print("💚 All connections are initialized")
     yield
     if worker:

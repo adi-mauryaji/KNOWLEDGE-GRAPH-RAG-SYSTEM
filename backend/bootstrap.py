@@ -50,6 +50,7 @@ class Services:
     engine: AsyncEngine  # disposed on shutdown
     queue_app: procrastinate.App  # opened by the API or the worker process
     graph_store: Neo4jGraphStore  # graph view route
+    reranker: Reranker  # the API warms it at startup; the first question would pay otherwise
 
 
 def build_reranker(settings: Settings):
@@ -116,4 +117,4 @@ def build_services(settings: Settings) -> Services:
     )
     chat = ChatService(stack.retriever, get_llm(), telemetry=stack.telemetry)
     return Services(ingestion=ingestion, chat=chat, engine=engine, queue_app=queue_app,
-                    graph_store=stack.graph_store)
+                    graph_store=stack.graph_store, reranker=stack.reranker)

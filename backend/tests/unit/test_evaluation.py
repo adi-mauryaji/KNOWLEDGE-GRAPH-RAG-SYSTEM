@@ -161,6 +161,9 @@ class BadReranker:
     def rerank(self, chunks, query):
         return [c for c in chunks if "google" not in c.text.lower()]
 
+    def warm(self) -> None:
+        """On the port, so this fake does not drift from the adapters it stands in for."""
+
 
 BERT = "who made bert"
 TRANSFORMER = "what is a transformer"

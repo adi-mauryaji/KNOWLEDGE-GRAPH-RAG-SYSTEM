@@ -32,6 +32,11 @@ logger = get_logger(__name__)
 
 DEFAULT_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
+# What `warm` scores. Long enough to tokenize like a real pair rather than a word.
+WARM_PAIR = ("what is a digital twin",
+             "A digital twin is a virtual representation of a physical asset that is "
+             "updated with its data, so the model and the thing stay in step.")
+
 
 class CrossEncoderReranker:
     """Re-scores (query, passage) pairs with a cross-encoder and re-sorts by that score.
@@ -58,6 +63,26 @@ class CrossEncoderReranker:
             logger.info(f"Loading cross-encoder {self.model_name}")
             self._model = CrossEncoder(self.model_name, max_length=self.max_length)
         return self._model
+
+    def warm(self) -> None:
+        """Load the model and score one pair now, so the first question does not.
+
+        Measured in the container with the model already cached: `CrossEncoder(...)` costs
+        2851 ms and the first `predict` 24 ms, so a load alone is not the whole story - the
+        pair is what builds the tokenizer and the graph. With an empty cache the first rerank
+        stage took 21739 ms against a warm 1904 ms, the 88 MB download being the difference;
+        warming moves that behind the health check's start period, where nothing is waiting.
+
+        A failure is logged and swallowed. Nothing else in the app needs a reranker, so a
+        model that cannot be loaded must not keep uploads, the document list and the graph
+        page down - and a question that does need it still raises on its own (ADR-036).
+        """
+        try:
+            self.model.predict([WARM_PAIR], batch_size=self.batch_size,
+                               show_progress_bar=False)
+        except Exception as error:
+            logger.warning("cross-encoder warm-up failed; the first question will pay for the "
+                           f"load, or fail: {error}")
 
     def rerank(self, chunks: list[RetrievedChunk], query: str) -> list[RetrievedChunk]:
         """The scored candidates first, in cross-encoder order; any unscored tail keeps its
