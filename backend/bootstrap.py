@@ -68,6 +68,18 @@ def build_reranker(settings: Settings):
     raise ValueError(f"unknown RERANKER {settings.RERANKER!r}: passthrough | cross-encoder")
 
 
+def extraction_concurrency(settings: Settings) -> int:
+    """How many chunks may be extracted at once.
+
+    `EXTRACTION_CONCURRENCY` is a figure about an API: 5 calls in flight hide 5 network
+    round-trips behind each other. A local model has no round-trip to hide and its forward
+    pass is ALREADY multi-threaded (torch takes a thread per core), so running five at once
+    on this laptop oversubscribes the CPU and multiplies the activation memory for no
+    throughput at all. One at a time is the right number for `gliner` (ADR-042).
+    """
+    return settings.EXTRACTION_CONCURRENCY if settings.EXTRACTION_PROVIDER == "llm" else 1
+
+
 def build_retrieval_stack(settings: Settings) -> RetrievalStack:
     """Everything a query needs, built once. Shared by build_services and the eval harness."""
     vector_index = VectorRetriever(get_qdrant_client(), get_embedder(), settings.COLLECTION_NAME)
@@ -115,7 +127,7 @@ def build_services(settings: Settings) -> Services:
         job_queue=ProcrastinateJobQueue(queue_app),
         blob_store=LocalBlobStore(settings.UPLOAD_DIR),
         skip_extraction=settings.SKIP_EXTRACTION,
-        extraction_concurrency=settings.EXTRACTION_CONCURRENCY,
+        extraction_concurrency=extraction_concurrency(settings),
         skip_references=settings.EXTRACTION_SKIP_REFERENCES,
         reference_markers=settings.EXTRACTION_REFERENCE_MARKERS,
     )

@@ -86,7 +86,9 @@ def test_build_services_wires_one_set_of_adapters():
     assert isinstance(services.ingestion.job_queue, ProcrastinateJobQueue)
     assert services.ingestion.job_queue.app is services.queue_app
     assert INGEST_TASK in services.queue_app.tasks
-    assert services.ingestion.extraction_concurrency == settings.EXTRACTION_CONCURRENCY
+    # provider-aware since ADR-042: the default extractor is local, and one local
+    # forward pass already uses every core
+    assert services.ingestion.extraction_concurrency == bootstrap.extraction_concurrency(settings)
     # one graph store serves ingestion (writes), chat (search) and the graph view
     assert services.graph_store is services.ingestion.graph_writer is retriever.graph_search
     assert (retriever.min_score, retriever.rrf_k) == (
@@ -180,3 +182,16 @@ class TestExtractorFactory:
         """A silent fallback here reads downstream as "this corpus has no entities"."""
         with pytest.raises(ValueError, match="EXTRACTION_PROVIDER"):
             get_extractor(Settings.model_construct(EXTRACTION_PROVIDER="spacy"))
+
+
+class TestExtractionConcurrency:
+    """`EXTRACTION_CONCURRENCY` is a figure about hiding network round-trips; a local model
+    has none to hide and is already multi-threaded (ADR-042)."""
+
+    def test_the_api_extractor_keeps_the_configured_concurrency(self):
+        settings = Settings.model_construct(EXTRACTION_PROVIDER="llm", EXTRACTION_CONCURRENCY=5)
+        assert bootstrap.extraction_concurrency(settings) == 5
+
+    def test_the_local_extractor_runs_one_chunk_at_a_time(self):
+        settings = Settings.model_construct(EXTRACTION_PROVIDER="gliner", EXTRACTION_CONCURRENCY=5)
+        assert bootstrap.extraction_concurrency(settings) == 1
