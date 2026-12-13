@@ -1,0 +1,130 @@
+# Theme for the Knowledge Graph RAG assistant.
+#
+# This file is the ONLY place the app's appearance is defined. There is no CSS
+# anywhere in the frontend on purpose: CSS has to target Streamlit's private
+# class names, which change between releases, while every key below is a public
+# option that survives upgrades. If you are about to add a <style> block, look
+# for the option here first - `streamlit config show` lists all of them.
+#
+# Streamlit reads .streamlit/config.toml from the directory `streamlit run` is
+# called in, so this file applies when the app is started from `frontend/`.
+# That is what docker/frontend.Dockerfile does (WORKDIR /app, frontend/ copied
+# to /app/), so development and the image see the same theme. Running from the
+# repository root instead would silently fall back to the stock theme.
+#
+# Design intent: this is a research instrument, not a consumer chat app. The
+# chrome is quiet and the evidence is loud - citations, counts and the graph
+# carry the colour, and nothing else competes with them.
+
+[theme]
+# One superfamily, three voices: a serif for headings because the subject is
+# papers, a sans for reading, a mono for the things that must be read exactly
+# (document ids, chunk counts, citation markers).
+headingFont = "'IBM Plex Serif':https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&display=swap"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+
+baseFontSize = 15
+baseFontWeight = 400
+codeFontSize = "0.85rem"
+
+# A tight scale. The page title is the only large thing; everything below it
+# steps down quickly so a dense page still has a clear hierarchy.
+headingFontSizes = ["30px", "22px", "17px", "15px", "14px", "13px"]
+headingFontWeights = [600, 600, 600, 500, 500, 500]
+
+# Metric values are the one number the eye should land on first.
+metricValueFontSize = "2rem"
+metricValueFontWeight = 600
+
+baseRadius = "6px"
+buttonRadius = "6px"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+
+paddingTop = "2rem"
+paddingBottom = "4rem"
+
+[theme.sidebar]
+paddingTop = "1.25rem"
+
+# ---------------------------------------------------------------- light mode
+# Deep teal as the single accent. Not the default indigo every Streamlit app
+# ships with, and it reads as instrument rather than brand. Measured against
+# the backgrounds it sits on: 7.09:1 for white button labels and for links on
+# white, 16.49:1 for body text, 5.51:1 for captions - all WCAG AA.
+[theme.light]
+primaryColor = "#15616D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F7F8"
+codeBackgroundColor = "#F2F4F5"
+codeTextColor = "#15616D"
+textColor = "#15202B"
+linkColor = "#15616D"
+borderColor = "#E3E6E8"
+
+dataframeHeaderBackgroundColor = "#F6F7F8"
+dataframeBorderColor = "#E3E6E8"
+
+# The graph has five entity types, so the categorical ramp leads with five
+# hues that stay distinguishable next to each other and in greyscale. The
+# frontend's pyvis colours are kept in step with these in components/theme.py.
+chartCategoricalColors = ["#15616D", "#C2703D", "#4E5D8A", "#6E8A3C", "#9A4F6B", "#5B6B76", "#8C6A3F"]
+# Exactly ten values: Streamlit logs an error and silently falls back to its
+# own ramp at any other length (app_session.py, required_length=10).
+chartSequentialColors = ["#EDF4F5", "#D4E1E3", "#BBCDD0", "#A2BABE", "#89A7AC", "#719399", "#588087", "#3F6D75", "#265962", "#0D4650"]
+
+grayColor = "#5B6B76"
+greenColor = "#2F7A4F"
+redColor = "#A33A3A"
+orangeColor = "#B5651D"
+blueColor = "#2B6CB0"
+violetColor = "#6B4E9A"
+yellowColor = "#8A6D1F"
+
+[theme.light.sidebar]
+backgroundColor = "#F6F7F8"
+secondaryBackgroundColor = "#FFFFFF"
+codeBackgroundColor = "#EDEFF1"
+textColor = "#15202B"
+borderColor = "#E3E6E8"
+primaryColor = "#15616D"
+linkColor = "#15616D"
+
+# ----------------------------------------------------------------- dark mode
+# Fully specified rather than left to the built-in dark theme, so the toggle
+# cannot land anyone on a half-tuned page. The accent lightens so it still
+# carries dark labels: 9.24:1 against the button text, 10.43:1 for links.
+[theme.dark]
+primaryColor = "#5EC8BE"
+backgroundColor = "#0F1419"
+secondaryBackgroundColor = "#171E24"
+codeBackgroundColor = "#161D23"
+codeTextColor = "#9EDCD5"
+textColor = "#E6EBEF"
+linkColor = "#6FD3C8"
+borderColor = "#253038"
+
+dataframeHeaderBackgroundColor = "#171E24"
+dataframeBorderColor = "#253038"
+
+chartCategoricalColors = ["#5EC8BE", "#E09A6B", "#8E9BC9", "#A3BE6E", "#D08BA6", "#8FA2AE", "#C7A173"]
+chartSequentialColors = ["#10242B", "#1C383D", "#294C4F", "#356062", "#417474", "#4E8886", "#5A9C98", "#66B0AB", "#73C4BD", "#7FD8CF"]
+
+grayColor = "#8FA2AE"
+greenColor = "#6FBF8F"
+redColor = "#E07A7A"
+orangeColor = "#E09A6B"
+blueColor = "#79A9E0"
+violetColor = "#A892D6"
+yellowColor = "#D4BC6A"
+
+[theme.dark.sidebar]
+backgroundColor = "#0B1116"
+secondaryBackgroundColor = "#141B21"
+codeBackgroundColor = "#141B21"
+textColor = "#E6EBEF"
+borderColor = "#1D262D"
+primaryColor = "#5EC8BE"
+linkColor = "#6FD3C8"

@@ -1,46 +1,43 @@
+"""Entry point and router.
+
+Streamlit re-runs this file on every interaction, so it holds only what every
+page needs: the page config, the navigation, and the one check that decides
+whether any page can work at all.
+
+The app used to rely on the `pages/` directory, which took each page's label
+from its filename - so the sidebar's first entry read "app", and the others
+carried their sort-order prefixes. `st.navigation` names them instead.
+"""
+
 import streamlit as st
-from utils.api_client import APIClient
+
+from utils.data import backend_is_up
 
 st.set_page_config(
-    page_title="Knowledge Graph RAG Assistant",
-    page_icon="🧠",
-    layout="wide"
+    page_title="Knowledge graph RAG",
+    page_icon=":material/account_tree:",
+    layout="wide",
 )
 
-st.title("🧠 Knowledge Graph RAG Assistant")
-st.markdown(
-    "Upload research papers, then ask questions that get answered using "
-    "**both semantic similarity (vector search) and entity relationships (knowledge graph).**"
+navigation = st.navigation(
+    [
+        st.Page("app_pages/home.py", title="Overview", icon=":material/dashboard:", default=True),
+        st.Page("app_pages/upload.py", title="Documents", icon=":material/description:"),
+        st.Page("app_pages/chat.py", title="Ask", icon=":material/forum:"),
+        st.Page("app_pages/graph.py", title="Graph", icon=":material/hub:"),
+    ]
 )
 
-client = APIClient()
-
-# Backend health indicator
-if client.health_check():
-    st.success("✅ Backend connected")
-else:
+# Checked here rather than per page, so a backend that is down is reported once
+# and in one voice. Every page reads from it, so there is nothing useful to
+# show behind this.
+if not backend_is_up():
     st.error(
-        "❌ Cannot reach backend. Is it running? "
-        "Check that `uvicorn main:app` is active and BACKEND_API_URL is correct."
+        "The API is not answering. Start it with `uvicorn main:app` from `backend/`, "
+        "or `docker compose up backend`, and check that `BACKEND_API_URL` points at it.",
+        icon=":material/error:",
+        title="No connection to the backend",
     )
-    st.stop()   # Halt the rest of the page — no point showing stats if backend is down
+    st.stop()
 
-# Quick stats
-docs = client.get_documents()
-col1, col2, col3 = st.columns(3)
-with col1:
-    st.metric("Documents Uploaded", len(docs))
-with col2:
-    completed = sum(1 for d in docs if d.get("status") == "completed")
-    st.metric("Successfully Processed", completed)
-with col3:
-    total_chunks = sum(d.get("total_chunks", 0) for d in docs)
-    st.metric("Total Chunks Indexed", total_chunks)
-
-st.divider()
-st.markdown("""
-### 👈 Get started from the sidebar:
-1. **Upload** — Add PDF documents to build your knowledge base
-2. **Chat** — Ask questions, get cited answers
-3. **Graph** — Visualize how entities in your documents connect
-""")
+navigation.run()

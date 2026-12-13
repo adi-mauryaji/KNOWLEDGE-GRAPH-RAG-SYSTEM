@@ -4,8 +4,7 @@
   "exclude": [
     ".venv312",
     ".venv-frontend",
-    "**/__pycache__",
-    "frontend/lib"
+    "**/__pycache__"
   ],
   "executionEnvironments": [
     {
@@ -13,7 +12,9 @@
     },
     {
       "root": "frontend",
-      "venv": ".venv-frontend"
+      "extraPaths": [
+        ".venv-frontend/lib/python3.12/site-packages"
+      ]
     },
     {
       "root": "docker",

@@ -16,10 +16,6 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY --chown=app:app frontend/ /app/
 
-# pyvis writes its vendored JS and CSS next to the graph page at run time, so this
-# directory has to be writable by the app user (it is gitignored for the same reason).
-RUN mkdir -p /app/lib && chown app:app /app/lib
-
 USER app
 EXPOSE 8501
 
