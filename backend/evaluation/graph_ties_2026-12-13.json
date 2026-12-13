@@ -1,0 +1,1148 @@
+{
+  "measured": "2026-12-13",
+  "note": "ADR-046: graph scoring, before = sum(weight), after = sum(weight*log(1+N/df))",
+  "golden_set.json": {
+    "before": {
+      "golden_set": "/home/Adi_mauryaji/AI-Engineering-Projects/KNOWLEDGE-GRAPH-RAG-SYSTEM/backend/evaluation/golden_set.json",
+      "tenant": "default",
+      "at": 10,
+      "pool": 40,
+      "summary": {
+        "k": 10,
+        "questions": 30,
+        "chunks_returned": 976,
+        "tied_share": 0.9118852459016393,
+        "questions_with_a_tie": 29,
+        "questions_decided_by_luck": 6,
+        "largest_tie_group": 37,
+        "median_distinct_scores": 6,
+        "recall10_worst": 0.4166666666666667,
+        "recall10_shipped": 0.48333333333333334,
+        "recall10_best": 0.6,
+        "pool": 40
+      },
+      "baseline": {
+        "tied_share": 0.767,
+        "shipped": 0.483
+      },
+      "gate": [
+        {
+          "check": "G1 tied share < 0.40",
+          "pass": false,
+          "detail": "0.912 (baseline 0.767)"
+        },
+        {
+          "check": "G2 shipped recall@10 >= baseline",
+          "pass": true,
+          "detail": "0.483 (baseline 0.483)"
+        },
+        {
+          "check": "G3 worst-case recall@10 >= baseline shipped",
+          "pass": false,
+          "detail": "0.417 (baseline 0.483)"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q01-definition",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 39,
+          "largest_group": 35,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q02-misconceptions",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 35,
+          "largest_group": 33,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q03-manufacturing-driver",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 38,
+          "largest_group": 25,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q04-industry-40",
+          "returned": 22,
+          "distinct_scores": 4,
+          "tied": 20,
+          "largest_group": 10,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q05-healthcare-realtime",
+          "returned": 25,
+          "distinct_scores": 8,
+          "tied": 20,
+          "largest_group": 15,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q06-compute-and-infrastructure",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 36,
+          "largest_group": 32,
+          "expected": 2,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q07-privacy-federated-learning",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 36,
+          "largest_group": 32,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q08-legacy-machines",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 39,
+          "largest_group": 32,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q09-imputation",
+          "returned": 40,
+          "distinct_scores": 6,
+          "tied": 37,
+          "largest_group": 32,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q10-data-quality",
+          "returned": 40,
+          "distinct_scores": 3,
+          "tied": 39,
+          "largest_group": 37,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q11-ai-origin",
+          "returned": 34,
+          "distinct_scores": 7,
+          "tied": 33,
+          "largest_group": 21,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q12-review-size",
+          "returned": 21,
+          "distinct_scores": 10,
+          "tied": 15,
+          "largest_group": 7,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q13-remote-surgery",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 35,
+          "largest_group": 33,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q14-conclusion-focus",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 38,
+          "largest_group": 34,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q15-document-level",
+          "returned": 40,
+          "distinct_scores": 15,
+          "tied": 32,
+          "largest_group": 12,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q16-scoped-to-one-document",
+          "returned": 1,
+          "distinct_scores": 1,
+          "tied": 0,
+          "largest_group": 1,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q17-control-unanswerable",
+          "returned": 15,
+          "distinct_scores": 6,
+          "tied": 14,
+          "largest_group": 4,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q18-risk-without-the-real-asset",
+          "returned": 22,
+          "distinct_scores": 5,
+          "tied": 21,
+          "largest_group": 12,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q19-enabler-categories",
+          "returned": 30,
+          "distinct_scores": 11,
+          "tied": 25,
+          "largest_group": 6,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q20-open-source-libraries",
+          "returned": 14,
+          "distinct_scores": 6,
+          "tied": 12,
+          "largest_group": 5,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q21-cybernetics-error-signal",
+          "returned": 15,
+          "distinct_scores": 8,
+          "tied": 8,
+          "largest_group": 8,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q22-greenfield-and-brownfield",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 38,
+          "largest_group": 36,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q23-recommendation-to-society",
+          "returned": 40,
+          "distinct_scores": 3,
+          "tied": 39,
+          "largest_group": 35,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q24-nasa-standards",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 38,
+          "largest_group": 36,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q25-no-test-option",
+          "returned": 17,
+          "distinct_scores": 7,
+          "tied": 14,
+          "largest_group": 6,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q26-afrl-testbed",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 37,
+          "largest_group": 26,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q27-data-and-text-mining",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 38,
+          "largest_group": 34,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q28-nasa-definition-across-documents",
+          "returned": 40,
+          "distinct_scores": 3,
+          "tied": 39,
+          "largest_group": 35,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q29-who-named-the-digital-twin",
+          "returned": 40,
+          "distinct_scores": 3,
+          "tied": 39,
+          "largest_group": 35,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.5
+        },
+        {
+          "id": "q30-industry-digital-twins-across-documents",
+          "returned": 40,
+          "distinct_scores": 6,
+          "tied": 36,
+          "largest_group": 34,
+          "expected": 2,
+          "recall_worst": 0.5,
+          "recall_shipped": 0.5,
+          "recall_best": 0.5
+        }
+      ]
+    },
+    "after": {
+      "golden_set": "/home/Adi_mauryaji/AI-Engineering-Projects/KNOWLEDGE-GRAPH-RAG-SYSTEM/backend/evaluation/golden_set.json",
+      "tenant": "default",
+      "at": 10,
+      "pool": 40,
+      "summary": {
+        "k": 10,
+        "questions": 30,
+        "chunks_returned": 976,
+        "tied_share": 0.8596311475409836,
+        "questions_with_a_tie": 29,
+        "questions_decided_by_luck": 2,
+        "largest_tie_group": 31,
+        "median_distinct_scores": 9,
+        "recall10_worst": 0.43333333333333335,
+        "recall10_shipped": 0.5,
+        "recall10_best": 0.5,
+        "pool": 40
+      },
+      "baseline": {
+        "tied_share": 0.9118852459016393,
+        "shipped": 0.48333333333333334
+      },
+      "gate": [
+        {
+          "check": "G1 tied share < 0.40",
+          "pass": false,
+          "detail": "0.860 (baseline 0.912)"
+        },
+        {
+          "check": "G2 shipped recall@10 >= baseline",
+          "pass": true,
+          "detail": "0.500 (baseline 0.483)"
+        },
+        {
+          "check": "G3 worst-case recall@10 >= baseline shipped",
+          "pass": false,
+          "detail": "0.433 (baseline 0.483)"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q01-definition",
+          "returned": 40,
+          "distinct_scores": 5,
+          "tied": 39,
+          "largest_group": 31,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q02-misconceptions",
+          "returned": 40,
+          "distinct_scores": 11,
+          "tied": 31,
+          "largest_group": 29,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q03-manufacturing-driver",
+          "returned": 40,
+          "distinct_scores": 8,
+          "tied": 36,
+          "largest_group": 19,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q04-industry-40",
+          "returned": 22,
+          "distinct_scores": 6,
+          "tied": 20,
+          "largest_group": 10,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q05-healthcare-realtime",
+          "returned": 25,
+          "distinct_scores": 9,
+          "tied": 19,
+          "largest_group": 15,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q06-compute-and-infrastructure",
+          "returned": 40,
+          "distinct_scores": 11,
+          "tied": 35,
+          "largest_group": 23,
+          "expected": 2,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q07-privacy-federated-learning",
+          "returned": 40,
+          "distinct_scores": 13,
+          "tied": 33,
+          "largest_group": 13,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q08-legacy-machines",
+          "returned": 40,
+          "distinct_scores": 9,
+          "tied": 35,
+          "largest_group": 27,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q09-imputation",
+          "returned": 40,
+          "distinct_scores": 11,
+          "tied": 32,
+          "largest_group": 28,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q10-data-quality",
+          "returned": 40,
+          "distinct_scores": 9,
+          "tied": 35,
+          "largest_group": 28,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q11-ai-origin",
+          "returned": 34,
+          "distinct_scores": 9,
+          "tied": 33,
+          "largest_group": 17,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q12-review-size",
+          "returned": 21,
+          "distinct_scores": 10,
+          "tied": 15,
+          "largest_group": 7,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q13-remote-surgery",
+          "returned": 40,
+          "distinct_scores": 9,
+          "tied": 34,
+          "largest_group": 30,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q14-conclusion-focus",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 37,
+          "largest_group": 27,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q15-document-level",
+          "returned": 40,
+          "distinct_scores": 16,
+          "tied": 31,
+          "largest_group": 11,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q16-scoped-to-one-document",
+          "returned": 1,
+          "distinct_scores": 1,
+          "tied": 0,
+          "largest_group": 1,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q17-control-unanswerable",
+          "returned": 15,
+          "distinct_scores": 7,
+          "tied": 13,
+          "largest_group": 4,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q18-risk-without-the-real-asset",
+          "returned": 22,
+          "distinct_scores": 6,
+          "tied": 20,
+          "largest_group": 12,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q19-enabler-categories",
+          "returned": 30,
+          "distinct_scores": 11,
+          "tied": 25,
+          "largest_group": 6,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q20-open-source-libraries",
+          "returned": 14,
+          "distinct_scores": 7,
+          "tied": 12,
+          "largest_group": 3,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q21-cybernetics-error-signal",
+          "returned": 15,
+          "distinct_scores": 8,
+          "tied": 8,
+          "largest_group": 8,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q22-greenfield-and-brownfield",
+          "returned": 40,
+          "distinct_scores": 8,
+          "tied": 36,
+          "largest_group": 25,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q23-recommendation-to-society",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 37,
+          "largest_group": 28,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q24-nasa-standards",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 36,
+          "largest_group": 27,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q25-no-test-option",
+          "returned": 17,
+          "distinct_scores": 8,
+          "tied": 14,
+          "largest_group": 6,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q26-afrl-testbed",
+          "returned": 40,
+          "distinct_scores": 12,
+          "tied": 34,
+          "largest_group": 17,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q27-data-and-text-mining",
+          "returned": 40,
+          "distinct_scores": 10,
+          "tied": 34,
+          "largest_group": 28,
+          "expected": 1,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        },
+        {
+          "id": "q28-nasa-definition-across-documents",
+          "returned": 40,
+          "distinct_scores": 6,
+          "tied": 37,
+          "largest_group": 30,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q29-who-named-the-digital-twin",
+          "returned": 40,
+          "distinct_scores": 9,
+          "tied": 35,
+          "largest_group": 28,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "q30-industry-digital-twins-across-documents",
+          "returned": 40,
+          "distinct_scores": 9,
+          "tied": 33,
+          "largest_group": 31,
+          "expected": 2,
+          "recall_worst": 1.0,
+          "recall_shipped": 1.0,
+          "recall_best": 1.0
+        }
+      ]
+    }
+  },
+  "golden_set_corpus.json": {
+    "before": {
+      "golden_set": "evaluation/golden_set_corpus.json",
+      "tenant": "default",
+      "at": 10,
+      "pool": 40,
+      "summary": {
+        "k": 10,
+        "questions": 14,
+        "chunks_returned": 512,
+        "tied_share": 0.876953125,
+        "questions_with_a_tie": 14,
+        "questions_decided_by_luck": 0,
+        "largest_tie_group": 39,
+        "median_distinct_scores": 8,
+        "recall10_worst": 0.07142857142857142,
+        "recall10_shipped": 0.07142857142857142,
+        "recall10_best": 0.07142857142857142,
+        "pool": 40
+      },
+      "baseline": {
+        "tied_share": 0.729,
+        "shipped": 0.071
+      },
+      "gate": [
+        {
+          "check": "G1 tied share < 0.40",
+          "pass": false,
+          "detail": "0.877 (baseline 0.729)"
+        },
+        {
+          "check": "G2 shipped recall@10 >= baseline",
+          "pass": true,
+          "detail": "0.071 (baseline 0.071)"
+        },
+        {
+          "check": "G3 worst-case recall@10 >= baseline shipped",
+          "pass": true,
+          "detail": "0.071 (baseline 0.071)"
+        }
+      ],
+      "questions": [
+        {
+          "id": "x01-deference-to-an-agency-reading",
+          "returned": 40,
+          "distinct_scores": 6,
+          "tied": 37,
+          "largest_group": 29,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x02-what-courts-do-instead-of-chevron",
+          "returned": 40,
+          "distinct_scores": 2,
+          "tied": 39,
+          "largest_group": 39,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x03-deference-to-a-regulation-reading",
+          "returned": 40,
+          "distinct_scores": 4,
+          "tied": 39,
+          "largest_group": 28,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x04-eavesdropping-without-a-trespass",
+          "returned": 40,
+          "distinct_scores": 8,
+          "tied": 38,
+          "largest_group": 21,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x05-information-handed-to-a-company",
+          "returned": 40,
+          "distinct_scores": 6,
+          "tied": 39,
+          "largest_group": 28,
+          "expected": 3,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x06-model-size-against-training-tokens",
+          "returned": 40,
+          "distinct_scores": 16,
+          "tied": 31,
+          "largest_group": 11,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x07-tokens-for-a-70b-model",
+          "returned": 40,
+          "distinct_scores": 13,
+          "tied": 34,
+          "largest_group": 15,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x08-training-past-compute-optimal",
+          "returned": 40,
+          "distinct_scores": 11,
+          "tied": 34,
+          "largest_group": 19,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x09-is-next-sentence-prediction-necessary",
+          "returned": 40,
+          "distinct_scores": 7,
+          "tied": 36,
+          "largest_group": 31,
+          "expected": 2,
+          "recall_worst": 0.5,
+          "recall_shipped": 0.5,
+          "recall_best": 0.5
+        },
+        {
+          "id": "x10-what-replaced-next-sentence-prediction",
+          "returned": 32,
+          "distinct_scores": 8,
+          "tied": 28,
+          "largest_group": 18,
+          "expected": 2,
+          "recall_worst": 0.5,
+          "recall_shipped": 0.5,
+          "recall_best": 0.5
+        },
+        {
+          "id": "x11-does-a-knowledge-graph-help-rag",
+          "returned": 40,
+          "distinct_scores": 10,
+          "tied": 32,
+          "largest_group": 25,
+          "expected": 3,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x12-graphrag-result-not-reproduced",
+          "returned": 40,
+          "distinct_scores": 10,
+          "tied": 33,
+          "largest_group": 15,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x13-where-graph-methods-win",
+          "returned": 15,
+          "distinct_scores": 8,
+          "tied": 9,
+          "largest_group": 7,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x14-control-no-cross-cluster-link",
+          "returned": 25,
+          "distinct_scores": 9,
+          "tied": 20,
+          "largest_group": 10,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        }
+      ]
+    },
+    "after": {
+      "golden_set": "evaluation/golden_set_corpus.json",
+      "tenant": "default",
+      "at": 10,
+      "pool": 40,
+      "summary": {
+        "k": 10,
+        "questions": 14,
+        "chunks_returned": 512,
+        "tied_share": 0.83203125,
+        "questions_with_a_tie": 14,
+        "questions_decided_by_luck": 0,
+        "largest_tie_group": 35,
+        "median_distinct_scores": 11,
+        "recall10_worst": 0.10714285714285714,
+        "recall10_shipped": 0.10714285714285714,
+        "recall10_best": 0.10714285714285714,
+        "pool": 40
+      },
+      "baseline": {
+        "tied_share": 0.876953125,
+        "shipped": 0.07142857142857142
+      },
+      "gate": [
+        {
+          "check": "G1 tied share < 0.40",
+          "pass": false,
+          "detail": "0.832 (baseline 0.877)"
+        },
+        {
+          "check": "G2 shipped recall@10 >= baseline",
+          "pass": true,
+          "detail": "0.107 (baseline 0.071)"
+        },
+        {
+          "check": "G3 worst-case recall@10 >= baseline shipped",
+          "pass": true,
+          "detail": "0.107 (baseline 0.071)"
+        }
+      ],
+      "questions": [
+        {
+          "id": "x01-deference-to-an-agency-reading",
+          "returned": 40,
+          "distinct_scores": 9,
+          "tied": 36,
+          "largest_group": 24,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x02-what-courts-do-instead-of-chevron",
+          "returned": 40,
+          "distinct_scores": 6,
+          "tied": 35,
+          "largest_group": 35,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x03-deference-to-a-regulation-reading",
+          "returned": 40,
+          "distinct_scores": 10,
+          "tied": 36,
+          "largest_group": 18,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x04-eavesdropping-without-a-trespass",
+          "returned": 40,
+          "distinct_scores": 14,
+          "tied": 35,
+          "largest_group": 9,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x05-information-handed-to-a-company",
+          "returned": 40,
+          "distinct_scores": 11,
+          "tied": 35,
+          "largest_group": 19,
+          "expected": 3,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x06-model-size-against-training-tokens",
+          "returned": 40,
+          "distinct_scores": 18,
+          "tied": 30,
+          "largest_group": 9,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x07-tokens-for-a-70b-model",
+          "returned": 40,
+          "distinct_scores": 13,
+          "tied": 34,
+          "largest_group": 15,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x08-training-past-compute-optimal",
+          "returned": 40,
+          "distinct_scores": 12,
+          "tied": 33,
+          "largest_group": 17,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x09-is-next-sentence-prediction-necessary",
+          "returned": 40,
+          "distinct_scores": 10,
+          "tied": 34,
+          "largest_group": 28,
+          "expected": 2,
+          "recall_worst": 0.5,
+          "recall_shipped": 0.5,
+          "recall_best": 0.5
+        },
+        {
+          "id": "x10-what-replaced-next-sentence-prediction",
+          "returned": 32,
+          "distinct_scores": 9,
+          "tied": 27,
+          "largest_group": 18,
+          "expected": 2,
+          "recall_worst": 0.5,
+          "recall_shipped": 0.5,
+          "recall_best": 0.5
+        },
+        {
+          "id": "x11-does-a-knowledge-graph-help-rag",
+          "returned": 40,
+          "distinct_scores": 12,
+          "tied": 30,
+          "largest_group": 24,
+          "expected": 3,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x12-graphrag-result-not-reproduced",
+          "returned": 40,
+          "distinct_scores": 13,
+          "tied": 32,
+          "largest_group": 14,
+          "expected": 2,
+          "recall_worst": 0.5,
+          "recall_shipped": 0.5,
+          "recall_best": 0.5
+        },
+        {
+          "id": "x13-where-graph-methods-win",
+          "returned": 15,
+          "distinct_scores": 9,
+          "tied": 9,
+          "largest_group": 5,
+          "expected": 2,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        },
+        {
+          "id": "x14-control-no-cross-cluster-link",
+          "returned": 25,
+          "distinct_scores": 9,
+          "tied": 20,
+          "largest_group": 10,
+          "expected": 1,
+          "recall_worst": 0.0,
+          "recall_shipped": 0.0,
+          "recall_best": 0.0
+        }
+      ]
+    }
+  }
+}

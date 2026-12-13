@@ -35,6 +35,48 @@ def ents(*names):
 
 
 @pytest.mark.integration
+def test_a_rare_entity_outranks_a_hub_one_and_the_document_filter_does_not_reprice_it(store):
+    """ADR-046: the chunk score is `sum(weight * log(1 + N/df))`, not `sum(weight)`.
+
+    Both entity names are two tokens holding `zebra` once, so the full-text index scores the
+    names identically and the OLD formula gave all six chunks the same score - leaving the
+    order to `chunk_id`, which is creation time. The rare entity's chunk is written LAST here
+    on purpose, so under the old tie-break it came last and under IDF it comes first.
+    """
+    import math
+
+    tenant = f"t-{uuid.uuid4()}"
+    doc_hub, doc_rare = str(uuid7()), str(uuid7())
+    hub_chunks = [str(uuid7()) for _ in range(5)]
+    rare_chunk = str(uuid7())
+    try:
+        for chunk in hub_chunks:  # df 5
+            store.build_from_extraction([Entity(name="zebra habitat", type="Concept")], [],
+                                        doc_hub, chunk, tenant)
+        store.build_from_extraction([Entity(name="zebra crossing", type="Concept")], [],
+                                    doc_rare, rare_chunk, tenant)  # df 1, newest chunk_id
+
+        hits = dict(store.search("zebra", 10, None, tenant))
+        assert set(hits) == {rare_chunk, *hub_chunks}
+        # the singleton wins, although its chunk_id sorts last of the six
+        assert max(hits, key=lambda c: (hits[c], c)) == rare_chunk
+        # and it wins by the ratio the formula predicts: N=6, so log(7)/log(1+6/5)
+        expected = math.log(1 + 6 / 1) / math.log(1 + 6 / 5)
+        assert hits[rare_chunk] / hits[hub_chunks[0]] == pytest.approx(expected, rel=0.02)
+        # the five hub chunks share a score, so IDF separates entities and not chunks
+        assert len({round(hits[c], 9) for c in hub_chunks}) == 1
+
+        # df is corpus-wide: narrowing to one document changes WHICH chunks come back, never
+        # what an entity is worth, so a returned chunk keeps the score it had unfiltered
+        filtered = dict(store.search("zebra", 10, [doc_hub], tenant))
+        assert set(filtered) == set(hub_chunks)
+        assert filtered[hub_chunks[0]] == pytest.approx(hits[hub_chunks[0]], rel=1e-9)
+    finally:
+        for doc in (doc_hub, doc_rare):
+            store.delete_document_graph(doc)
+
+
+@pytest.mark.integration
 def test_write_search_filter_and_delete(store):
     tenant, other = f"t-{uuid.uuid4()}", f"t-{uuid.uuid4()}"
     doc_a, doc_b, doc_other = (str(uuid7()) for _ in range(3))

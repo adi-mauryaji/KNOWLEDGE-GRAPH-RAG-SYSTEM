@@ -276,28 +276,52 @@ class Neo4jGraphStore:
 
     def search(self, query: str, top_k: int, doc_ids: list[str] | None,
                tenant_id: str) -> list[tuple[str, float]]:
-        """Entities whose names match the question (full-text, any case) → chunks that mention them
-        or their neighbours, restricted to the tenant and the selected documents"""
+        """Entities whose names match the question (full-text, any case) → chunks that mention
+        them or their neighbours, restricted to the tenant and the selected documents.
+
+        A chunk's score is `sum(weight * idf)` over the matched entities it mentions, where
+        the full-text score says how well the NAME matched the question and the IDF says how
+        discriminating that entity is across the corpus (ADR-046).
+
+        The IDF is why this is not just `sum(weight)`. The full-text index scores an entity's
+        name as a document of its own, so it cannot see how much of the corpus an entity
+        covers: on the live graph `digital twin` (mentioned in 111 chunks) and `Digital-Twin`
+        (1 chunk) both score 5.6028 for the same question, and eight further variants tie at
+        4.6539. Without IDF a hub entity's hundred chunks and a singleton's one arrive with
+        identical weight, so the ordering between them falls through to `chunk_id` - a uuid7,
+        which is creation time, which is the order the PDFs happened to be uploaded in.
+
+        `log(1 + N/df)` is the textbook form and `N` is counted in this query rather than
+        cached, so a newly ingested document is reflected at once and two identical calls
+        cannot disagree. Measured at +4 ms on a 12 ms stage (ADR-039 prices a whole question
+        at 3.4-3.8 s). `1/log(e+df)` needs no `N` and scored the same recall, but lower mrr
+        on both golden sets, so the cheaper form was not worth its loss.
+        """
         lucene = lucene_query(query)
         if not lucene:
             return []
         with get_neo4j_session() as session:
             records = session.run("""
                 CYPHER 25
+                CALL () { MATCH (c:Chunk {tenantId: $tenant_id}) RETURN count(c) AS corpus }
                 MATCH (e:Entity)
                 SEARCH e IN (FULLTEXT INDEX entity_name_fulltext FOR $lucene LIMIT $search_limit)
                 SCORE AS score
                 WHERE e.tenantId = $tenant_id
-                WITH e, score ORDER BY score DESC LIMIT $max_entities
+                WITH corpus, e, score ORDER BY score DESC LIMIT $max_entities
                 CALL (e, score) {
                   RETURN e AS hit, score AS weight
                   UNION
                   MATCH (e)--(n:Entity)
                   RETURN n AS hit, score * $neighbor_weight AS weight
                 }
+                // df is corpus-wide on purpose: a request's document filter must change WHICH
+                // chunks come back, never what an entity is worth.
+                WITH corpus, hit, weight, COUNT { (:Chunk)-[:MENTIONS]->(hit) } AS df
                 MATCH (c:Chunk)-[:MENTIONS]->(hit)
                 WHERE $doc_ids IS NULL OR c.documentId IN $doc_ids
-                RETURN c.id AS chunk_id, sum(weight) AS score
+                RETURN c.id AS chunk_id,
+                       sum(weight * log(1 + toFloat(corpus) / df)) AS score
                 ORDER BY score DESC, chunk_id LIMIT $limit
             """, lucene=lucene, tenant_id=tenant_id, doc_ids=doc_ids or None, limit=top_k,
                  max_entities=MAX_MATCHED_ENTITIES, neighbor_weight=NEIGHBOR_WEIGHT, search_limit=FULLTEXT_CANDIDATES)

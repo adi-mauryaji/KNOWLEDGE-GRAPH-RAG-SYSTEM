@@ -1,0 +1,160 @@
+{
+  "evaluation/golden_set.json": {
+    "A  sum(weight), id            (the pre-046 formula)": {
+      "recall10": 0.48333333333333334,
+      "mrr10": 0.3222222222222222,
+      "hit10": 0.5,
+      "tied_share": 0.9118852459016393,
+      "questions_decided_by_luck": 4
+    },
+    "B  * log(1+N/df), id          SHIPPED": {
+      "recall10": 0.5,
+      "mrr10": 0.30777777777777776,
+      "hit10": 0.5,
+      "tied_share": 0.8596311475409836,
+      "questions_decided_by_luck": 0
+    },
+    "F  / log(e+df), id": {
+      "recall10": 0.5,
+      "mrr10": 0.2953174603174603,
+      "hit10": 0.5,
+      "tied_share": 0.8586065573770492,
+      "questions_decided_by_luck": 1
+    },
+    "G  / sqrt(df), id": {
+      "recall10": 0.4666666666666667,
+      "mrr10": 0.25305555555555553,
+      "hit10": 0.4666666666666667,
+      "tied_share": 0.8586065573770492,
+      "questions_decided_by_luck": 0
+    },
+    "C  sum(weight), coverage": {
+      "recall10": 0.48333333333333334,
+      "mrr10": 0.3222222222222222,
+      "hit10": 0.5,
+      "tied_share": 0.9118852459016393,
+      "questions_decided_by_luck": 4
+    },
+    "E  * log(1+N/df), coverage": {
+      "recall10": 0.5,
+      "mrr10": 0.30777777777777776,
+      "hit10": 0.5,
+      "tied_share": 0.8596311475409836,
+      "questions_decided_by_luck": 0
+    },
+    "D  * log(1+N/df) / mentions, id": {
+      "recall10": 0.45,
+      "mrr10": 0.3161904761904762,
+      "hit10": 0.5,
+      "tied_share": 0.5942622950819673,
+      "questions_decided_by_luck": 0
+    },
+    "H  / log(e+df), coverage": {
+      "recall10": 0.5,
+      "mrr10": 0.2953174603174603,
+      "hit10": 0.5,
+      "tied_share": 0.8586065573770492,
+      "questions_decided_by_luck": 1
+    },
+    "J  * log(1+N/df), specificity": {
+      "recall10": 0.4666666666666667,
+      "mrr10": 0.3214814814814815,
+      "hit10": 0.4666666666666667,
+      "tied_share": 0.8596311475409836,
+      "questions_decided_by_luck": 1
+    },
+    "K  * log(1+N/df), specificity+coverage": {
+      "recall10": 0.4666666666666667,
+      "mrr10": 0.3214814814814815,
+      "hit10": 0.4666666666666667,
+      "tied_share": 0.8596311475409836,
+      "questions_decided_by_luck": 1
+    },
+    "L  sum(weight), specificity": {
+      "recall10": 0.5,
+      "mrr10": 0.33170634920634917,
+      "hit10": 0.5333333333333333,
+      "tied_share": 0.9118852459016393,
+      "questions_decided_by_luck": 7
+    }
+  },
+  "evaluation/golden_set_corpus.json": {
+    "A  sum(weight), id            (the pre-046 formula)": {
+      "recall10": 0.07142857142857142,
+      "mrr10": 0.02806122448979592,
+      "hit10": 0.14285714285714285,
+      "tied_share": 0.876953125,
+      "questions_decided_by_luck": 0
+    },
+    "B  * log(1+N/df), id          SHIPPED": {
+      "recall10": 0.10714285714285714,
+      "mrr10": 0.042346938775510205,
+      "hit10": 0.21428571428571427,
+      "tied_share": 0.83203125,
+      "questions_decided_by_luck": 0
+    },
+    "F  / log(e+df), id": {
+      "recall10": 0.10714285714285714,
+      "mrr10": 0.036394557823129246,
+      "hit10": 0.21428571428571427,
+      "tied_share": 0.83203125,
+      "questions_decided_by_luck": 0
+    },
+    "G  / sqrt(df), id": {
+      "recall10": 0.10714285714285714,
+      "mrr10": 0.043650793650793655,
+      "hit10": 0.21428571428571427,
+      "tied_share": 0.83203125,
+      "questions_decided_by_luck": 0
+    },
+    "C  sum(weight), coverage": {
+      "recall10": 0.07142857142857142,
+      "mrr10": 0.02806122448979592,
+      "hit10": 0.14285714285714285,
+      "tied_share": 0.876953125,
+      "questions_decided_by_luck": 0
+    },
+    "E  * log(1+N/df), coverage": {
+      "recall10": 0.10714285714285714,
+      "mrr10": 0.042346938775510205,
+      "hit10": 0.21428571428571427,
+      "tied_share": 0.83203125,
+      "questions_decided_by_luck": 0
+    },
+    "D  * log(1+N/df) / mentions, id": {
+      "recall10": 0.03571428571428571,
+      "mrr10": 0.008928571428571428,
+      "hit10": 0.07142857142857142,
+      "tied_share": 0.560546875,
+      "questions_decided_by_luck": 0
+    },
+    "H  / log(e+df), coverage": {
+      "recall10": 0.10714285714285714,
+      "mrr10": 0.036394557823129246,
+      "hit10": 0.21428571428571427,
+      "tied_share": 0.83203125,
+      "questions_decided_by_luck": 0
+    },
+    "J  * log(1+N/df), specificity": {
+      "recall10": 0.10714285714285714,
+      "mrr10": 0.042346938775510205,
+      "hit10": 0.21428571428571427,
+      "tied_share": 0.83203125,
+      "questions_decided_by_luck": 1
+    },
+    "K  * log(1+N/df), specificity+coverage": {
+      "recall10": 0.10714285714285714,
+      "mrr10": 0.042346938775510205,
+      "hit10": 0.21428571428571427,
+      "tied_share": 0.83203125,
+      "questions_decided_by_luck": 1
+    },
+    "L  sum(weight), specificity": {
+      "recall10": 0.07142857142857142,
+      "mrr10": 0.02806122448979592,
+      "hit10": 0.14285714285714285,
+      "tied_share": 0.876953125,
+      "questions_decided_by_luck": 1
+    }
+  }
+}
