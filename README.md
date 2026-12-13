@@ -2,7 +2,7 @@
 
 Upload PDFs and ask questions about them. The system searches a vector database and a knowledge graph together, then answers with citations to the source documents.
 
-Retrieval and answer quality are **measured**, not asserted: two golden sets, a harness that re-scores any recorded run for free, and [`docs/PRESENTATION.md`](docs/PRESENTATION.md) for what the numbers say — including the parts that did not work.
+Retrieval and answer quality are **measured**, not asserted: two golden sets and a harness that re-scores any recorded run without calling an LLM — see [Retrieval quality](#retrieval-quality).
 
 ## Features
 

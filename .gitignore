@@ -29,6 +29,9 @@ Thumbs.db
 
 KG-RAG.md
 
+# Interview prep, kept on the laptop and not published
+docs/
+
 # Generated at runtime: pyvis writes its vendored JS/CSS next to the graph page
 frontend/lib/
 .playwright-mcp/
