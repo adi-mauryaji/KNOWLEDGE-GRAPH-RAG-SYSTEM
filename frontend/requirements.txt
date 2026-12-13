@@ -1,5 +1,5 @@
 # Pura frontend framework python code se directly web UI banane ke liye
-streamlit==1.39.0
+streamlit==1.68.0
 
 # Backend fastAPI ke sath http calls krne ke liye - btaya to tha guchu guchu
 httpx==0.27.2
