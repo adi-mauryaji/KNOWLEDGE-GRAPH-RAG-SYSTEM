@@ -78,6 +78,7 @@ jobs:
           cache-dependency-path: |
             backend/requirements.txt
             backend/requirements-dev.txt
+            frontend/requirements.txt
 
       - name: Create the virtualenv
         # .venv312 by name: pyrightconfig.json looks for it there, same as the laptop.
@@ -89,7 +90,13 @@ jobs:
           # torch from PyTorch's CPU index; the default PyPI wheel drags the CUDA
           # runtime (about 2.5 GB) onto a runner that has no GPU.
           .venv312/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1+cpu
-          .venv312/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+          # The frontend's requirements belong in a job that looks like the backend's,
+          # because pyrightconfig.json checks the whole tree and frontend/ is one of its
+          # execution environments: without streamlit and pyvis here, every `import
+          # streamlit` is an unresolved-import ERROR and the ratchet counts it. That is
+          # why CI read 35 while the laptop read 29. One pip call, so a genuine version
+          # conflict between the two trees fails loudly instead of being overwritten.
+          .venv312/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt -r frontend/requirements.txt
 
       - name: Wait for Qdrant, Neo4j and Postgres
         working-directory: backend
