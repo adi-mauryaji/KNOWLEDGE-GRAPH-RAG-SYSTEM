@@ -2,14 +2,16 @@
 
 Upload PDFs and ask questions about them. The system searches a vector database and a knowledge graph together, then answers with citations to the source documents.
 
+Retrieval and answer quality are **measured**, not asserted: two golden sets, a harness that re-scores any recorded run for free, and [`docs/PRESENTATION.md`](docs/PRESENTATION.md) for what the numbers say — including the parts that did not work.
+
 ## Features
 
 - **PDF ingestion:** parses, cleans and chunks uploaded PDFs.
 - **Vector search:** stores chunk embeddings in Qdrant.
-- **Knowledge graph:** an LLM extracts entities and relationships from each chunk and stores them in Neo4j.
+- **Knowledge graph:** entities are extracted from each chunk into Neo4j, alongside a citation graph built from the arXiv ids, DOIs and case citations found in the text. The default extractor runs locally on the CPU and finds **entities only**; relationships need `EXTRACTION_PROVIDER=llm` (see Limitations).
 - **Hybrid retrieval:** runs vector, keyword (BM25) and graph search in parallel, then merges them with reciprocal rank fusion.
 - **Cited answers:** generates answers with Gemini or OpenAI and links them back to their sources.
-- **Graph view:** explores the extracted entities and relationships in an interactive Streamlit page.
+- **Graph view:** explores the extracted entities, and their relationships where the LLM extractor built them, in an interactive Streamlit page.
 - **Local embeddings:** can use BGE embeddings on your own machine, with no embedding API costs.
 - **Tenants:** an API key decides whose documents a request can see, and every store is scoped by it.
 
@@ -277,7 +279,7 @@ and therefore not in the image.
 
 1. **Upload:** add a PDF. It's processed in the background; click **Refresh** to see its status in the list. Large PDFs take longer because every chunk is embedded and then read for entities, one at a time — about a second a chunk on a laptop CPU with the default local extractor.
 2. **Chat:** ask a question about your documents and check the citations under the answer.
-3. **Graph:** generate an interactive view of the extracted entities and relationships.
+3. **Graph:** generate an interactive view of the extracted entities, with relationship edges if they were extracted by `EXTRACTION_PROVIDER=llm`.
 
 ### Filling the graph for documents you already uploaded
 
