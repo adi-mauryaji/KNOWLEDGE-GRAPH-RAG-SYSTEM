@@ -51,20 +51,6 @@ class APIClient:
             response.raise_for_status()
             return response.json()
 
-    def chat(self, query: str, doc_ids: list[str] | None = None, top_k: int = 5) -> dict:
-        with httpx.Client(timeout = 60) as client:
-            response = client.post(
-                f"{self.base}/chat",
-                json = {
-                    "query": query,
-                    "doc_ids": doc_ids,
-                    "top_k": top_k
-                },
-                headers = self.headers,
-            )
-            response.raise_for_status()
-            return response.json()
-
     def chat_stream(self, query: str, doc_ids: list[str] | None = None,
                     top_k: int = 5) -> Iterator[tuple[str, dict]]:
         """`POST /chat/stream` as `(event, payload)` pairs (ADR-045).
@@ -99,8 +85,40 @@ class APIClient:
             response.raise_for_status()
             return response.json()
 
-    def get_graph(self, doc_id: str | None = None) -> dict:
-        params = {"doc_id": doc_id} if doc_id else {}
+    def document_status(self, doc_id: str) -> dict:
+        """`GET /document/{id}`: the per-stage ingestion record behind one document.
+
+        The list endpoint carries a single `status` for the whole document, so a
+        failure there says only that something went wrong. This says which of the
+        five stages it was, with the error the stage recorded and the attempt count
+        of the job that ran it.
+        """
+        with httpx.Client(timeout=30) as client:
+            response = client.get(f"{self.base}/document/{doc_id}", headers=self.headers)
+            response.raise_for_status()
+            return response.json()
+
+    def delete_document(self, doc_id: str) -> dict:
+        """`DELETE /document/{id}`: remove it from Postgres, Qdrant and Neo4j.
+
+        The backend refuses a re-upload of bytes it already holds and tells the
+        caller to delete the document first (ADR-044). Until this existed the UI
+        gave that instruction and no way to follow it.
+        """
+        with httpx.Client(timeout=60) as client:
+            response = client.delete(f"{self.base}/document/{doc_id}", headers=self.headers)
+            response.raise_for_status()
+            return response.json()
+
+    def get_graph(self, doc_id: str | None = None, entity_type: str | None = None,
+                  limit: int = 100) -> dict:
+        """`GET /graph`. `entity_type` and `limit` are the endpoint's own parameters;
+        the UI pinned them at "any" and 100 and never offered either."""
+        params: dict[str, str | int] = {"limit": limit}
+        if doc_id:
+            params["doc_id"] = doc_id
+        if entity_type:
+            params["entity_type"] = entity_type
         with httpx.Client(timeout=30) as client:
             response = client.get(f"{self.base}/graph", params=params, headers=self.headers)
             response.raise_for_status()
@@ -114,6 +132,3 @@ class APIClient:
                 return response.status_code == 200
         except httpx.RequestError:
             return False
-
-    
-

@@ -31,6 +31,9 @@ RETRIEVER_COLOUR: dict[str, BadgeColour] = {
 
 st.title("Ask")
 
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
 docs = completed(documents())
 if not docs:
     st.caption("No document has finished ingesting yet, so there is nothing to search.")
@@ -85,9 +88,6 @@ def show_citations(citations: list[dict], check: dict | None) -> None:
             problems.append(f"markers whose passage shares no content word: {check['weak_support']}")
         st.warning("; ".join(problems), icon=":material/warning:", title="Citation check failed")
 
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
 
 if not st.session_state.messages:
     # Without this the page is a title and eight hundred pixels of nothing. It
@@ -157,3 +157,14 @@ if prompt := st.chat_input("Ask a question about the corpus"):
                 "citations": citations,
                 "check": check,
             })
+
+with st.sidebar:
+    if st.session_state.messages and st.button(
+        "Clear conversation", icon=":material/delete_sweep:", width="stretch"
+    ):
+        st.session_state.messages = []
+        st.rerun()
+    st.caption(
+        "Nothing is sent back with the next question: each one is answered from the "
+        "corpus alone, so the thread above is a record, not context."
+    )

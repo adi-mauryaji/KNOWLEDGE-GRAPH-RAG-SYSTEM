@@ -12,6 +12,7 @@ Retrieval and answer quality are **measured**, not asserted: two golden sets and
 - **Hybrid retrieval:** runs vector, keyword (BM25) and graph search in parallel, then merges them with reciprocal rank fusion.
 - **Cited answers:** generates answers with Gemini or OpenAI and links them back to their sources.
 - **Graph view:** explores the extracted entities, and their relationships where the LLM extractor built them, in an interactive Streamlit page.
+- **A UI that shows its work:** four pages - the corpus at a glance, documents with the status of each ingestion stage behind every row, questions whose retrieved passages appear before the answer is written, and the entity graph. Answers stream; a document can be deleted from all three stores from the page that lists it.
 - **Local embeddings:** can use BGE embeddings on your own machine, with no embedding API costs.
 - **Tenants:** an API key decides whose documents a request can see, and every store is scoped by it.
 
@@ -88,8 +89,19 @@ cd KNOWLEDGE-GRAPH-RAG-SYSTEM
 
 python3.12 -m venv .venv312
 source .venv312/bin/activate    # Windows: .venv312\Scripts\activate
+pip install -r backend/requirements.txt
+deactivate
+```
 
-pip install -r backend/requirements.txt -r frontend/requirements.txt
+The frontend gets an environment of its own, and this is not optional: Streamlit 1.68
+needs `starlette>=0.46`, and FastAPI 0.115 holds it below 0.39. One `pip install` with
+both requirement files in it breaks whichever is resolved second.
+
+```bash
+python3.12 -m venv .venv-frontend
+source .venv-frontend/bin/activate
+pip install -r frontend/requirements.txt
+deactivate
 ```
 
 ### 2. Create the `.env` file
@@ -184,10 +196,12 @@ cd backend
 uvicorn main:app --reload
 ```
 
-**3. Start the frontend in a second terminal.** Run it from `frontend/`.
+**3. Start the frontend in a second terminal.** Run it from `frontend/`, with the
+frontend's own environment. Running it from the repository root instead would leave
+`.streamlit/config.toml` unread, and the app unthemed.
 
 ```bash
-source .venv312/bin/activate
+source .venv-frontend/bin/activate
 cd frontend
 streamlit run app.py
 ```
@@ -489,10 +503,12 @@ what the numbers mean.
 │   ├── evaluation/         # Retrieval eval harness and the golden set
 │   └── tests/unit/         # Unit tests
 ├── frontend/
-│   ├── app.py              # Streamlit home page
-│   ├── pages/              # Upload, Chat and Graph pages
-│   ├── components/         # Citation display and graph view
-│   └── utils/api_client.py # Calls to the backend
+│   ├── app.py              # Entry point: page config, navigation, backend check
+│   ├── app_pages/          # Overview, Documents, Ask and Graph
+│   ├── components/         # The pyvis graph drawing
+│   ├── utils/              # The API client and its cached reads
+│   ├── tests/              # The four pages, headless and with no backend
+│   └── .streamlit/         # The theme: fonts, colours, light and dark
 ├── docker/                 # Dockerfiles, the readiness wait and the entrypoint
 ├── docker-compose.yml      # The five services, one command
 ├── .github/workflows/      # CI: the suite against real databases, on every push

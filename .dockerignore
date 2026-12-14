@@ -24,8 +24,11 @@ __pycache__
 backend/uploads
 **/*.pdf
 
-# Generated at run time: pyvis writes its vendored JS/CSS next to the graph page.
-frontend/lib
+# The frontend's tests and the tooling they need. They stub the backend away and
+# run in CI, so nothing in the image ever calls them. (backend/tests is still
+# copied into the backend image - an older asymmetry, not a decision.)
+frontend/tests
+frontend/requirements-dev.txt
 
 # Local tooling and notes, none of it needed to run the app.
 .claude

@@ -8,6 +8,7 @@ here instead is the state of the corpus and an honest account of the
 retrieval path, because that is what someone opening this app wants to know.
 """
 
+import pandas as pd
 import streamlit as st
 
 from utils.data import completed, documents
@@ -22,15 +23,17 @@ docs = documents()
 done = completed(docs)
 chunks = sum(d.get("total_chunks") or 0 for d in docs)
 entities = sum(d.get("entities_extracted") or 0 for d in docs)
+pages = sum(d.get("total_pages") or 0 for d in docs)
 pending = len(docs) - len(done)
 
-# Four columns rather than a horizontal container: these must share a width to
-# read as one row of cards, which is the case st.columns is for. `border=True`
-# on the metric itself does the framing - no wrapper container needed.
-corpus = st.columns(4)
+# Columns rather than a horizontal container: these must share a width to read
+# as one row of cards, which is the case st.columns is for. `border=True` on
+# the metric itself does the framing - no wrapper container needed.
+corpus = st.columns(5)
 corpus[0].metric("Documents", f"{len(docs):,}", border=True)
-corpus[1].metric("Indexed chunks", f"{chunks:,}", border=True)
-corpus[2].metric(
+corpus[1].metric("Pages", f"{pages:,}", border=True)
+corpus[2].metric("Indexed chunks", f"{chunks:,}", border=True)
+corpus[3].metric(
     # Deliberately NOT "Entities". The API's per-document `entities_extracted`
     # counts mentions inside that document, so summing it across the corpus
     # counts an entity once per document it appears in: this corpus sums to
@@ -45,7 +48,7 @@ corpus[2].metric(
         "entities in the graph."
     ),
 )
-corpus[3].metric("Still ingesting", f"{pending:,}", border=True)
+corpus[4].metric("Still ingesting", f"{pending:,}", border=True)
 
 if pending:
     st.caption(
@@ -77,3 +80,34 @@ with path[2]:
             "The model answers only from the passages it was given, and each marker "
             "is checked against the text it points at before the answer is shown."
         )
+
+st.page_link(
+    "app_pages/chat.py",
+    label="Ask a question",
+    icon=":material/forum:",
+    help="Put a question to the whole corpus and watch the passages arrive first.",
+)
+
+st.header("What is in the corpus")
+st.caption(
+    "One point per document: how many passages it was split into, against how many "
+    "entity mentions the extractor found in it. The two rise together, but not at one "
+    "rate - a document that sits below the rest is prose the extractor finds few named "
+    "things in, and the entity retriever has correspondingly little to match on there."
+)
+st.scatter_chart(
+    pd.DataFrame(
+        [
+            {
+                "Passages": d.get("total_chunks") or 0,
+                "Entity mentions": d.get("entities_extracted") or 0,
+                "Document": d.get("filename"),
+            }
+            for d in done
+        ]
+    ),
+    x="Passages",
+    y="Entity mentions",
+    height=320,
+    alt="Each document's passage count against its entity-mention count",
+)

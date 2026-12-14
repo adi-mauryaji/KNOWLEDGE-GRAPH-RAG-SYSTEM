@@ -1,0 +1,7 @@
+# Development and testing only, and installed into .venv-frontend rather than
+# .venv312: streamlit 1.68 and fastapi 0.115 cannot share an environment
+# (ADR-048), so the frontend's tests cannot run in the backend's.
+#
+# Pinned to the version backend/requirements.txt already uses, so the two
+# suites are the same tool and cannot drift apart.
+pytest==8.3.3

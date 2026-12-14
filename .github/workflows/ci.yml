@@ -101,7 +101,7 @@ jobs:
           # 0.39, so no one environment can hold both. That is not a workaround - it is
           # what docker/frontend.Dockerfile already does, which builds the frontend from
           # frontend/requirements.txt into an image of its own (ADR-048).
-          .venv-frontend/bin/pip install -r frontend/requirements.txt
+          .venv-frontend/bin/pip install -r frontend/requirements.txt -r frontend/requirements-dev.txt
 
       - name: Wait for Qdrant, Neo4j and Postgres
         working-directory: backend
@@ -127,6 +127,14 @@ jobs:
             echo "::error::a test skipped for a reason other than an unfetched corpus PDF, which here means a database was unreachable"
             exit 1
           fi
+
+      - name: Frontend pages, headless and with no backend
+        working-directory: frontend
+        # They stub every call that would leave the process, so they need none of
+        # the services above and cannot be made green by one being up. What they
+        # catch is the frontend's own kind of bug: a page that raises on load, a
+        # Streamlit call used wrongly, a drawing handed a path instead of markup.
+        run: ../.venv-frontend/bin/python -m pytest tests -q
 
       - uses: actions/setup-node@v4
         with:
