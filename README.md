@@ -51,9 +51,14 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 **When you ask a question:**
 
 1. Three searches run in parallel: vector similarity and BM25 keyword search in Qdrant, and a graph search in Neo4j that finds the entities named in the question and the chunks that mention them or their neighbours.
-2. The three ranked lists are merged with reciprocal rank fusion, so a chunk that several searches find rises to the top.
-3. The top chunks are sent to the LLM as context.
-4. The answer is returned with citations, and the response says how many of the chunks each search found.
+2. A fourth search follows them: the best few documents of the dense list are expanded along the citation graph, and the papers they cite are searched too.
+3. The four ranked lists are merged with reciprocal rank fusion, so a chunk that several searches find rises to the top.
+4. A cross-encoder rereads the leading candidates against the question and reorders them. It is the largest single stage of a question, and the one that changed the measured numbers most.
+5. The surviving chunks are built into numbered context blocks and sent to the LLM.
+6. The answer is returned with citations, every `[n]` marker is checked against the passage it points at, and the response says how many of the chunks each search found.
+
+Both paths — ingestion and query — are drawn message by message, with the shipped figures, in
+[`docs/data-flow.png`](docs/data-flow.png) (Mermaid source: [`docs/data-flow.mmd`](docs/data-flow.mmd)).
 
 ## Tech stack
 
