@@ -16,6 +16,15 @@
 # chrome is quiet and the evidence is loud - citations, counts and the graph
 # carry the colour, and nothing else competes with them.
 
+[client]
+# "auto" puts a Deploy button and a developer menu in the top-right corner of
+# every page. Both are Streamlit Community Cloud's, not this app's: this one is
+# deployed with `docker compose up`, so the button offers a deployment that is
+# not how it ships, and the menu offers "Rerun" and "Clear cache" to people
+# using the app rather than building it. "minimal" leaves the corner to the
+# app, and keeps the theme selector when there is more than one theme.
+toolbarMode = "minimal"
+
 [theme]
 # One superfamily, three voices: a serif for headings because the subject is
 # papers, a sans for reading, a mono for the things that must be read exactly
