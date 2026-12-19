@@ -58,7 +58,9 @@ Postgres records each step's status (`parse`, `chunk`, `embed`, `extract`) and i
 6. The answer is returned with citations, every `[n]` marker is checked against the passage it points at, and the response says how many of the chunks each search found.
 
 Both paths — ingestion and query — are drawn message by message, with the shipped figures, in
-[`docs/data-flow.png`](docs/data-flow.png) (Mermaid source: [`docs/data-flow.mmd`](docs/data-flow.mmd)).
+[`docs/data-flow.png`](docs/data-flow.png), or as two halves that are easier to read on a screen:
+[ingestion](docs/data-flow-part1-ingestion.png) and [answering a question](docs/data-flow-part2-query.png).
+The Mermaid sources sit beside them.
 
 ## Tech stack
 

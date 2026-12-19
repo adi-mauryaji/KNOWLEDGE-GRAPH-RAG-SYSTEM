@@ -33,8 +33,7 @@ KG-RAG.md
 # Interview prep, kept on the laptop and not published - except the two
 # diagram files below, which the README links and which belong in the repo.
 docs/*
-!docs/data-flow.mmd
-!docs/data-flow.png
+!docs/data-flow*
 
 .playwright-mcp/
 

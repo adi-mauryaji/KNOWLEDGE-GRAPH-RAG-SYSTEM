@@ -1,0 +1,52 @@
+%% Knowledge graph RAG - end-to-end data flow, as the code runs it.
+%% Values in the labels are the shipped defaults in backend/utils/config.py.
+%% Part 2 of 2: answering a question. The other half is in docs/data-flow-part1-ingestion.mmd.
+sequenceDiagram
+    autonumber 25
+    actor U as Browser<br/>Streamlit
+    participant API as FastAPI<br/>/api/v1
+    participant PG as Postgres<br/>documents · stages<br/>jobs · quotas
+    participant W as Worker<br/>Procrastinate
+    participant RET as Retrieval<br/>hybrid + RRF
+    participant ML as Local CPU models<br/>BGE · GLiNER<br/>cross-encoder
+    participant VDB as Qdrant<br/>documents_bge
+    participant KG as Neo4j<br/>entity + citation graph
+    participant LLM as Gemini<br/>3.5-flash-lite
+
+    rect rgb(237, 244, 245)
+    Note over U,LLM: B · Query — server-sent events, the passages before the first token
+    U->>API: POST /chat/stream · query, top_k, doc_ids
+    API->>PG: resolve tenant · charge ChatQuota
+    PG-->>API: 429 over budget · a counter outage fails open
+    API->>RET: retrieve · tenant-scoped, pool = max(4 × top_k, 20)
+    par three retrievers at once, in threads
+        RET->>ML: embed the query · retrieval instruction
+        ML-->>RET: query vector
+        RET->>VDB: dense ANN · cosine ≥ 0.5
+        VDB-->>RET: candidate chunks
+    and
+        RET->>VDB: BM25 over the text payload index
+        VDB-->>RET: candidate chunks
+    and
+        RET->>KG: fulltext entity search → 1 hop → chunks<br/>scored sum w · log(1 + N/df)
+        KG-->>RET: candidate chunks
+    end
+    RET->>KG: citation expansion · 3 best dense documents<br/>Document → Work → Document, both ways
+    KG-->>RET: related documents
+    RET->>VDB: query scoped to them · ≤ 5 chunks per document
+    VDB-->>RET: candidate chunks
+    RET->>RET: weighted RRF, k = 60<br/>vector 1.0 · keyword 1.0 · graph 0.1 · citation 0.25
+    RET->>VDB: hydrate graph-only ids
+    VDB-->>RET: their text and payload
+    RET->>ML: cross-encoder reranks the top 40<br/>ms-marco-MiniLM-L-6-v2, point-wise
+    ML-->>RET: reordered candidates
+    RET->>RET: top_k → context blocks<br/>[i] Source: file | Page: n, under 4000 tokens
+    RET-->>API: context, chunks, per-retriever breakdown
+    API-->>U: event sources · what was retrieved, before any generation
+    API->>LLM: generate · system prompt + context + question
+    LLM-->>API: streamed tokens
+    API-->>U: event delta · n times, written as they arrive
+    API->>API: [n] markers → citations<br/>every sentence checked against the chunk it cites
+    API-->>U: event done · answer, citations, citation check
+    API->>PG: usage counters · one trace id across every span
+    end

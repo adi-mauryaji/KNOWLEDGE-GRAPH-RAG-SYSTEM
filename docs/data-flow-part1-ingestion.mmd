@@ -1,0 +1,43 @@
+%% Knowledge graph RAG - end-to-end data flow, as the code runs it.
+%% Values in the labels are the shipped defaults in backend/utils/config.py.
+%% Part 1 of 2: ingestion. The other half is in docs/data-flow-part2-query.mmd.
+sequenceDiagram
+    autonumber
+    actor U as Browser<br/>Streamlit
+    participant API as FastAPI<br/>/api/v1
+    participant PG as Postgres<br/>documents · stages<br/>jobs · quotas
+    participant W as Worker<br/>Procrastinate
+    participant RET as Retrieval<br/>hybrid + RRF
+    participant ML as Local CPU models<br/>BGE · GLiNER<br/>cross-encoder
+    participant VDB as Qdrant<br/>documents_bge
+    participant KG as Neo4j<br/>entity + citation graph
+    participant LLM as Gemini<br/>3.5-flash-lite
+
+    rect rgb(246, 247, 248)
+    Note over U,KG: A · Ingestion — one background job per PDF, four stages, resumable
+    U->>API: POST /upload · PDF, multipart
+    API->>PG: resolve tenant from API key · charge UploadQuota
+    PG-->>API: tenant, or 401 · 429 over budget
+    API->>PG: md5 of the bytes → find_by_hash
+    PG-->>API: a match returns 409 + Location of the document held
+    API->>PG: document row + 4 pending stages<br/>parse · chunk · embed · extract
+    API->>API: blob written to UPLOAD_DIR/tenant/doc_id.pdf
+    API->>PG: defer kgrag:ingest_document<br/>lock = doc_id · 3 attempts at +30 s, +60 s
+    API-->>U: 202 Accepted · document_id, job_id
+    W->>PG: poll the ingestion queue
+    PG-->>W: job · doc_id
+    Note over W,KG: run_pipeline skips any stage already done, so a retry resumes
+    W->>W: parse · one document per page, then clean
+    W->>W: chunk · SentenceSplitter, 390 chars, 50 overlap
+    W->>ML: embed · BGE-small-en-v1.5
+    ML-->>W: 384-dim vectors
+    W->>VDB: upsert chunks · text, doc_id, tenant_id, filename, page
+    W->>PG: chunk rows replaced
+    W->>ML: extract · GLiNER, 5 labels, 5 chunks at a time
+    ML-->>W: entity spans per chunk
+    W->>KG: (:Document)-[:HAS_CHUNK]->(:Chunk)-[:MENTIONS]->(:Entity)
+    W->>KG: (:Document)-[:CITES]->(:Work) · arXiv, DOI and case citations
+    W->>PG: four stages done · counts · status completed
+    U->>API: GET /document/doc_id
+    API-->>U: stage list, job attempts, pages, chunks, mentions
+    end
