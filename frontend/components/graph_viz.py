@@ -15,6 +15,8 @@ page. These hues are the same ones `chartCategoricalColors` uses in
 
 from __future__ import annotations
 
+import html
+
 from pyvis.network import Network
 
 # Ordered to match the five entity types the extractor produces. Kept in step
@@ -42,6 +44,46 @@ _SURFACE = {
 }
 
 
+#: pyvis's own switch, mirrored. `Network.generate_html` scans every node title
+#: and, on the FIRST one containing this substring, renders the whole document
+#: with its `tooltip_link` template instead of vis-network's popup
+#: (pyvis/network.py:450-460, case-sensitive `if "href" in title`).
+_PYVIS_LINK_TOOLTIP_TRIGGER = "href"
+
+
+def _tooltip_is_an_html_sink(titles: list[str]) -> bool:
+    """Whether pyvis will put these titles into `innerHTML` rather than `innerText`.
+
+    An entity name comes from the text of an uploaded PDF, so it is attacker-
+    influenced data heading for a browser, and the two pyvis tooltip templates
+    want opposite things from it:
+
+    * vis-network's own popup sets `this.frame.innerText = t` (verified in the
+      bundled vis-9.1.2: the file contains no `innerHTML` at all). Text is inert
+      there, and must be RAW - `innerText` does not decode entities, so an escaped
+      `&amp;` would be displayed literally. On this corpus that is not
+      hypothetical: 81 of 17 639 entities are names like "Howard & Ruder" and
+      "Le & Mikolov".
+    * pyvis's `tooltip_link` template sets `popup.innerHTML = nodeData[0].title`
+      (templates/template.html:506). There the title MUST be escaped: `innerHTML`
+      will not run a bare `<script>`, but it fires `<img onerror>` / `<svg onload>`
+      on insertion, and Streamlit serves this document in a `srcDoc` iframe
+      sandboxed `allow-same-origin allow-scripts`, so the frame is not a boundary -
+      the script would run with the Streamlit app's own origin.
+
+    Escaping unconditionally is safe but breaks those 81 tooltips; escaping never
+    is a stored XSS. So the decision mirrors pyvis's own predicate, and it is a
+    whole-document decision because pyvis's scan is: any title, all titles.
+
+    Escaping cannot dodge the trigger, which is why this function exists rather
+    than a sanitiser: "Ahrefs" is an ordinary Organization and `html.escape`
+    leaves its letters alone. Both branches are pinned by
+    tests/test_graph_viz_escaping.py, so a pyvis change fails loudly instead of
+    quietly moving the sink.
+    """
+    return any(_PYVIS_LINK_TOOLTIP_TRIGGER in title for title in titles)
+
+
 def build_graph_html(graph_data: dict, dark: bool = False) -> str:
     """Build a pyvis network and return it as one self-contained HTML document.
 
@@ -65,13 +107,19 @@ def build_graph_html(graph_data: dict, dark: bool = False) -> str:
     net = Network(height="620px", width="100%", bgcolor=background, directed=False,
                   cdn_resources="in_line")
 
-    for node in graph_data["nodes"]:
-        if node["id"] is None:
-            continue
+    nodes = [n for n in graph_data["nodes"] if n["id"] is not None]
+    titles = [f"{n['name']} · {n.get('type', 'unknown')}" for n in nodes]
+    escape = _tooltip_is_an_html_sink(titles)
+
+    for node, title in zip(nodes, titles):
         net.add_node(
             node["id"],
             label=node["name"],
-            title=f"{node['name']} · {node.get('type', 'unknown')}",
+            # `label` needs no escaping: vis-network draws labels on canvas, and
+            # `font.multi: "html"` is never set in the options below. The title
+            # is the one value here that can reach HTML - see
+            # `_tooltip_is_an_html_sink` for when, and why this is conditional.
+            title=html.escape(title) if escape else title,
             color=palette.get(node.get("type", ""), unknown),
             size=18,
         )
