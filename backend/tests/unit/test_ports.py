@@ -268,6 +268,10 @@ class FakeExtractor:
     def __init__(self, error=None):
         self.error = error
 
+    def warm(self):
+        """Nothing to load, and the fake has to say so: `warm` joined the Extractor port
+        in ADR-051 and a fake that drifts from its port makes every test using it lie."""
+
     def extract(self, text, chunk_id):
         if self.error:
             return ExtractionResult(chunk_id=chunk_id, error=self.error)

@@ -82,6 +82,16 @@ class EntityExtractor:
         #self.client = OpenAI(api_key=settings.OPENAI_API_KEY)
         #self.model = settings.EXTRACTION_MODEL
 
+    def warm(self) -> None:
+        """Nothing to load: this adapter is an HTTP client, and the model is the provider's.
+
+        A no-op rather than an absent method, so whatever starts ingestion can warm its
+        extractor without first asking which one it has (`PassThroughReranker.warm` is the
+        same idea). Deliberately does NOT send a probe request: on the free tier every call
+        is one of 500 a day (ADR-028), and spending one to prove the key works would charge
+        the quota at every restart.
+        """
+
     def extract(self, text: str, chunk_id: str) -> ExtractionResult:
         text = text[:3000]   # Save tokens, focus extraction
 

@@ -400,10 +400,11 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `OPENAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI model for answers |
 | `EXTRACTION_MODEL` | `gpt-4o-mini` | OpenAI model for entity extraction, when `EXTRACTION_PROVIDER=llm` |
 | `EXTRACTION_PROVIDER` | `gliner` | Who reads the entities out of a chunk. `gliner`: a local CPU model — free, offline, repeatable, entities only. `llm`: one API call per chunk, entities *and* relationships |
-| `GLINER_MODEL` | `gliner-community/gliner_medium-v2.5` | The weights. Apache-2.0, 843 MB, downloaded on first use into the Hugging Face cache |
+| `GLINER_MODEL` | `gliner-community/gliner_medium-v2.5` | The weights. Apache-2.0, 843 MB, downloaded on first use into the Hugging Face cache, then loaded at startup by whichever process ingests, so no upload pays for it |
 | `GLINER_THRESHOLD` | `0.35` | How confident a span must be to become an entity. Measured on this corpus against the same chunks' LLM extraction |
 | `GLINER_MAX_ENTITIES_PER_CHUNK` | `20` | Entities kept per chunk, best score first. `0` for no cap |
 | `GLINER_THREADS` | `0` | CPU threads for the model. `0` means one per core; lower it to leave the machine usable |
+| `HF_HUB_OFFLINE` | `0` | Read by `huggingface_hub`, not by this app, so `docker compose` passes it through but a local `uvicorn` needs it exported. Every model load otherwise asks huggingface.co for a newer revision first, about 1–1.7 s even when the file is already cached. `1` loads from the cache alone — and so fails instead of downloading a model that isn't there yet, which is why it's off until the models have been fetched once |
 | `NEO4J_PASSWORD` | `password` | Must match the Neo4j container |
 | `POSTGRES_PASSWORD` | `password` | Must match the Postgres container |
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_DB` | `localhost`, `5433`, `kgrag`, `kgrag` | Where Postgres runs |
@@ -430,7 +431,7 @@ Settings are read from `.env`. These are the ones you're most likely to change:
 | `EXTRACTION_RETRY_MAX_WAIT` | `70.0` | Longest single wait between those retries, in seconds |
 | `AUTH_REQUIRED` | `false` | `true` makes an API key mandatory on every `/api/v1` route. Either way a key that is presented must resolve, so a wrong one is `401` |
 | `DEFAULT_TENANT_ID` | `default` | The tenant of a request with no key, while `AUTH_REQUIRED` is `false` |
-| `RUN_WORKER_IN_API` | `true` | Runs the upload worker inside the backend. Set to `false` and run `python worker.py` to keep them separate |
+| `RUN_WORKER_IN_API` | `true` | Runs the upload worker inside the backend. Set to `false` and run `python worker.py` to keep them separate. It also decides which process loads the entity model at startup: the backend while the worker is inside it, the worker once it isn't — an API that never ingests doesn't hold weights it will never use |
 | `UPLOAD_DIR` | `/app/uploads` | Folder for uploaded PDFs, kept as `<tenant>/<doc_id>.pdf`. Use `uploads` when running locally |
 | `MAX_FILE_SIZE_MB` | `50` | Largest PDF the upload accepts |
 

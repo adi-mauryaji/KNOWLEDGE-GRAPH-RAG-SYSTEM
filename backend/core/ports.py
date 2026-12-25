@@ -150,6 +150,13 @@ class Parser(Protocol):
 class Extractor(Protocol):
     def extract(self, text: str, chunk_id: str) -> ExtractionResult: ...
 
+    # On the port for the same reason as `Reranker.warm`: whatever starts ingestion calls it
+    # without asking which adapter it got. The local adapter pulls ~350 MB of weights off
+    # disk on first use, so without this the first chunk of the first upload pays the load
+    # inline - and that chunk is a person waiting on an upload (measured 2026-12-14, ADR-051).
+    # An adapter with nothing to load implements it as a no-op.
+    def warm(self) -> None: ...
+
 
 class VectorIndex(Protocol):
     """Chunk vectors plus a BM25 keyword index over the same chunks, filtered by tenant"""

@@ -125,9 +125,20 @@ class GLiNERExtractor:
 
     # ── the model ────────────────────────────────────────────────────────────────────────
     def warm(self) -> None:
-        """Load the weights now. Not on the Extractor port; the backfill and the worker call
-        it so the first chunk is not charged ~10 s of model load (the mistake ADR-039 fixed
-        for the reranker)."""
+        """Load the weights now, so the first chunk of the first upload is not charged for it.
+
+        This used to say the worker called it. Nothing did: `main.py` warmed only the
+        reranker and `worker.py` warmed nothing, so for the whole life of this adapter the
+        first upload after a restart paid the load inline - ~350 MB off disk, measured at
+        **3.0-4.7 s** warm and far worse under memory pressure, where the same load once took
+        992 s on a host with 459 MB free (ADR-051). Whoever starts ingestion calls this now;
+        the load being on the Extractor port is what lets them do it without a `getattr`.
+
+        A failure is NOT swallowed, unlike the reranker's: a question can still be answered
+        without a reranker, but an extractor that cannot load has no fallback and every
+        chunk it is handed would fail one at a time, which reads downstream as an empty
+        graph - the state ADR-042 exists to end.
+        """
         self._load()
 
     def _load(self) -> SpanModel:

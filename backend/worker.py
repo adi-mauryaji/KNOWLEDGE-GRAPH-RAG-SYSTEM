@@ -17,6 +17,10 @@ async def main() -> None:
     init_neo4j()
     services = build_services(settings)
     await check_schema(services.engine)
+    # This process exists to ingest, so it always pays the extractor's model load up front
+    # rather than charging it to the first chunk of the first job (ADR-051). No reranker
+    # warm here: a worker never answers a question.
+    await asyncio.to_thread(services.ingestion.extractor.warm)
     async with services.queue_app.open_async():
         await services.queue_app.run_worker_async(additional_context={"ingestion": services.ingestion, "usage": services.usage})
     await services.engine.dispose()

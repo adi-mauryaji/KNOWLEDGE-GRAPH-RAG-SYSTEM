@@ -178,11 +178,11 @@ async def backfill(args) -> int:
             print("nothing to do: every chunk already has entities or a recorded skip")
             return 0
 
-        warm = getattr(runner.extractor, "warm", None)
-        if callable(warm):
-            started = time.perf_counter()
-            await asyncio.to_thread(warm)
-            print(f"extractor warm in {time.perf_counter() - started:.1f}s")
+        # `warm` is on the Extractor port now, so this no longer has to ask whether the
+        # adapter has one - the LLM adapter's is a no-op and prints a 0.0 s it earned.
+        started = time.perf_counter()
+        await asyncio.to_thread(runner.extractor.warm)
+        print(f"extractor warm in {time.perf_counter() - started:.1f}s")
         runner.started = time.perf_counter()
 
         per_document = []

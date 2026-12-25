@@ -108,6 +108,12 @@ services:
       QUOTA_CHAT_PER_DAY: ${QUOTA_CHAT_PER_DAY:-300}
       QUOTA_UPLOAD_PER_MINUTE: ${QUOTA_UPLOAD_PER_MINUTE:-5}
       QUOTA_UPLOAD_PER_DAY: ${QUOTA_UPLOAD_PER_DAY:-50}
+      # Read by huggingface_hub itself, not by this app's settings. Every model load
+      # otherwise checks huggingface.co for a newer revision first, measured at 1-1.7 s
+      # even when the cache already has the file (ADR-051). 1 skips the check and loads
+      # from the cache alone - which also means a model that is NOT cached fails instead
+      # of downloading, so it stays off until the volume below is warm.
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
     depends_on:
       postgres:
         condition: service_healthy
@@ -173,6 +179,9 @@ services:
       UPLOAD_DIR: /app/uploads
       # The backend already migrated; two of them at once fight over the same tables.
       RUN_MIGRATIONS: "false"
+      # Same as the backend's: skip huggingface.co's revision check on every model load.
+      # This process loads the extractor at startup, so it is the one that gains most.
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
     depends_on:
       backend:
         condition: service_healthy

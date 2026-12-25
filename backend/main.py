@@ -41,6 +41,13 @@ async def lifespan(app: FastAPI):
     # the download on a fresh container (measured 2026-12-12). In a thread because the load
     # is CPU-bound and blocking, and off the event loop is where blocking work belongs.
     await asyncio.to_thread(services.reranker.warm)
+    # The extractor is warmed only where ingestion actually runs. With the worker in this
+    # process (the default) the first upload would otherwise pay the model load inline; with
+    # RUN_WORKER_IN_API=false it is worker.py that ingests, and an API that never extracts
+    # must not hold ~350 MB of weights it will never use - this process "needs neither torch
+    # nor 843 MB of weights to serve a query" (gliner_extractor.py) and that stays true.
+    if settings.RUN_WORKER_IN_API:
+        await asyncio.to_thread(services.ingestion.extractor.warm)
     print("💚 All connections are initialized")
     yield
     if worker:
